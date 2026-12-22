@@ -88,6 +88,7 @@ public sealed partial class Probe
             case 3:
                 if (Mission.Current == null || ConsoleWindow3.Instance == null || frames < 120) return;
                 if (!Mission.Current.HasStarted) Ok(MissionControl.Start(true), "mission start");
+                if (scenario == "campaign" && (frames < 320 || !CheckRevisit())) return;
                 break;
             case 4:
                 if (Mission.Current == null || !Mission.Current.HasStarted || frames < 250) return;
@@ -105,16 +106,31 @@ public sealed partial class Probe
                     Check(destination.IsDocked && leftDock > 0 && redocked > 0, "redock events " + leftDock + " / " + redocked);
                     Log("redocked at " + destination.Label);
                 }
+                SpawnEnemies();
+                break;
+            case 6:
+                if (frames < 12) return;
+                EnemyBehaviors();
+                break;
+            case 7:
+                if (frames < 12) return;
+                FinishEnemies();
+                break;
+            case 8:
+                if (frames < 24) return;
+                GatherDrop();
                 Ok(MissionControl.SetSpeed(3), "extraction speed");
                 var result = MissionControl.Extract();
                 if (!result.Succeeded) Ok(MissionControl.Extract(), "exit after warning");
                 break;
-            case 6:
+            case 9:
                 if (frames % 180 == 0 && DungeonManager.Instance != null)
                     Log("exit " + DungeonManager.Instance.IsExiting + " paused " + GlobalSettings.IsGamePaused + " window " + GameplayManager.Instance.WindowState);
                 if (map == null || map.SelectedDungeon == null || frames < 90) return;
                 Check(Cargo.Get(Supply.Rations) == 8 && Cargo.Capacity == 25, "saved stock on the map");
                 CheckReport();
+                Check(delivered == 2 && Equipment.Current.Count(mod.ContentIdFor("part")) == 2 &&
+                    MissionControl.Last.ScrapCollected == 1, "custom salvage delivery " + delivered);
                 SaveCampaignIdentity(player);
                 Finish("PASS");
                 return;

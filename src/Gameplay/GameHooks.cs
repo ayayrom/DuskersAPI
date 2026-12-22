@@ -18,9 +18,20 @@ namespace DuskersAPI
             Api.Install(harmony, "mission-control", typeof(ExitCommandPatch), typeof(DeparturePatch),
                 typeof(SummaryPatch), typeof(ReturnPatch), typeof(DefeatPatch), typeof(MissionMenuPatch));
             Api.Install(harmony, "equipment", typeof(EquipmentTravelPatch));
+            Api.Install(harmony, "enemies", typeof(EnemyStartPatch), typeof(EnemyRoomPatch),
+                typeof(SightPatch), typeof(LostSightPatch), typeof(BehaviorPatch), typeof(EnemyTargetPatch),
+                typeof(EnemyDeathPatch), typeof(EnemyAttackPatch), typeof(ChargePatch), typeof(PatrolScanPatch));
+            Api.Install(harmony, "vents", typeof(VentPatch));
+            Api.Install(harmony, "loot", typeof(LootTransferPatch));
         }
 
-        internal static void Load() => MissionControl.Load();
+        internal static void Load()
+        {
+            MissionControl.Load();
+            foreach (var enemy in Enemies.All)
+                if (enemy.IsCurrent) Enemies.Ready(enemy.Native);
+            Enemies.LoadShip();
+        }
         internal static void Campaign(string id) => Equipment.OnCampaign(id);
         internal static void Stop() => Equipment.Exit();
 
@@ -34,6 +45,8 @@ namespace DuskersAPI
         internal static void Unload()
         {
             MissionControl.Unload();
+            Enemies.Clear();
+            Loot.bonuses.Clear();
             Equipment.Exit();
             DroneDeathPatch.Clear();
             Navigation.Clear();

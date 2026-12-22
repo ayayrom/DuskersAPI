@@ -127,6 +127,7 @@ namespace DuskersAPI
         {
             if (record == null || record.Finished) return;
             record.Depart(transported, upgrades, collected);
+            Enemies.SaveShip();
             record.LockDeparture();
             Exiting.Raise(record.Snapshot());
         }

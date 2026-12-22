@@ -9,6 +9,7 @@ and F3 management](modded-runs.md) and the features marked below.
 See [custom equipment](equipment.md) for upgrades, recipes and missing content.
 See [drone controls](drone-control.md) for live handles, routing and events.
 See [rooms and doors](rooms-and-doors.md) for power, airlocks and redocking.
+See [enemies and salvage](enemies.md) for AI, variants, persistence and loot.
 Run the [isolated game checks](../tests/Integration/README.md) against a local installation.
 
 - [API foundations](#api-foundations) cover shared needs across mods.
@@ -173,17 +174,17 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Modification eligibility and stacking
 
 ### Enemies and AI
-- [ ] Custom enemy types and attributes
-- [ ] Enemy locations and condition
-- [ ] Spawning, relocation and removal
-- [ ] Infestation density and placement
-- [ ] Enemy room changes
-- [ ] Custom AI states and transitions
-- [ ] Perception and target selection
-- [ ] Patrol and investigation
-- [ ] Pursuit, retreat and attacks
-- [ ] Door access and breaching
-- [ ] Lure, stealth and probe reactions
+- [x] Custom enemy types and attributes
+- [x] Enemy locations and condition
+- [x] Spawning, relocation and removal
+- [x] Infestation density and placement
+- [x] Enemy room changes
+- [x] Custom AI states and transitions
+- [x] Perception and target selection
+- [x] Patrol and investigation
+- [x] Pursuit, retreat and attacks
+- [x] Door access and breaching
+- [x] Lure, stealth and probe reactions
 
 ### Hazards and timed events
 - [ ] Custom environmental events
@@ -195,7 +196,7 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [ ] Decontamination
 - [ ] Asteroid impacts and debris
 - [ ] Hull breaches and room destruction
-- [ ] Vent activity and outbreaks
+- [x] Vent activity and outbreaks
 - [ ] Hazard change events
 
 ### Ship generation
@@ -245,7 +246,7 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Manual and autonomous control
 - [x] Self-destruction
 - [x] Abandoned drone salvage
-- [ ] Companion encounters and rescue
+- [x] Companion encounters and rescue
 - [x] Damage, destruction and recovery events
 
 ### Navigation
@@ -268,7 +269,7 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 
 ### Drone abilities
 - [ ] Hidden salvage scans
-- [ ] Gathering
+- [x] Gathering
 - [ ] Motion and area sensors
 - [ ] Probes and connection status
 - [ ] Sensor readings
@@ -295,13 +296,13 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [ ] Soder door controls
 
 ### Enemy behaviors
-- [ ] Sightings and last known positions
-- [ ] Swarm coordination and vent spawning
-- [ ] Brute charges and impacts
-- [ ] Patrol bot scans and targeting
-- [ ] Slime growth, hibernation and replication
-- [ ] Boarding vessel infestations
-- [ ] Enemy persistence across visits
+- [x] Sightings and last known positions
+- [x] Swarm coordination and vent spawning
+- [x] Brute charges and impacts
+- [x] Patrol bot scans and targeting
+- [x] Slime growth, hibernation and replication
+- [x] Boarding vessel infestations
+- [x] Enemy persistence across visits
 
 ### Combat
 - [ ] Custom weapons and projectiles
@@ -313,12 +314,12 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Damage interception
 - [ ] Resistances, immunities and stuns
 - [ ] Combat and death events
-- [ ] Enemy salvage drops
+- [x] Enemy salvage drops
 
 ### Loot and crafting
 - [x] Custom items and resources
-- [ ] Loot visibility and contents
-- [ ] Salvage placement and loot tables
+- [x] Loot visibility and contents
+- [x] Salvage placement and loot tables
 - [x] Crafting and modification recipes
 - [x] Crafting costs and yields
 - [x] Repair and resupply prices

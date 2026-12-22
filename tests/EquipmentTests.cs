@@ -33,6 +33,8 @@ static class EquipmentTests
     internal static void Run(ModContext a, ModContext b)
     {
         var host = new Host();
+        var table = new LootTable(new LootEntry(null), new LootEntry(new Ingredient("test.a:metal", 2), 2));
+        Check(table.Roll(12) == table.Roll(12), "Loot stream changed for identical seeds");
         var bag = new Loadout(host, null);
         const string metal = "test.a:metal", tool = "test.b:tool", cell = "test.a:cell";
         using var supplies = Equipment.Items.Register(a, "metal", new ItemSpec("Metal", price: 2, weight: 1.5f));
