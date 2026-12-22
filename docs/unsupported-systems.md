@@ -277,21 +277,24 @@ See [ship systems and devices](ship-systems.md) for terminal links and device co
 - [x] Scanner and sensor outages
 
 ### Drone abilities
-- [ ] Hidden salvage scans
+
+See [drone abilities and deployables](drone-abilities.md).
+
+- [x] Hidden salvage scans
 - [x] Gathering
-- [ ] Motion and area sensors
-- [ ] Probes and connection status
-- [ ] Sensor readings
-- [ ] Field repairs
-- [ ] Speed boosts
-- [ ] Teleport targeting
-- [ ] Turret targeting and ammunition
-- [ ] Lures
-- [ ] Mines and traps
-- [ ] Stun and sonic devices
-- [ ] Stealth and detection
-- [ ] Shields and radiation protection
-- [ ] Deployable placement and retrieval
+- [x] Motion and area sensors
+- [x] Probes and connection status
+- [x] Sensor readings
+- [x] Field repairs
+- [x] Speed boosts
+- [x] Teleport targeting
+- [x] Turret targeting and ammunition
+- [x] Lures
+- [x] Mines and traps
+- [x] Stun and sonic devices
+- [x] Stealth and detection
+- [x] Shields and radiation protection
+- [x] Deployable placement and retrieval
 
 ### Ship abilities
 

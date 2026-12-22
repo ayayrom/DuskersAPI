@@ -31,6 +31,8 @@ namespace DuskersAPI
             Api.Install(harmony, "travel", typeof(VisitPatch), typeof(JumpPatch), typeof(FleetRepairPatch));
             Api.Install(harmony, "devices", typeof(DevicePatch));
             Api.Install(harmony, "ship-systems", typeof(RecoveryRollPatch), typeof(CollectorPatch));
+            Api.Install(harmony, "deployables", typeof(DropPatch), typeof(DeviceLinkPatch));
+            Api.Install(harmony, "turrets", typeof(TurretAimPatch));
         }
 
         internal static void Load()
@@ -75,6 +77,7 @@ namespace DuskersAPI
             Enemies.Clear();
             Combat.Clear();
             Hazards.ClearTimers();
+            DroneAbilities.Clear();
             Loot.bonuses.Clear();
             Equipment.Exit();
             DroneDeathPatch.Clear();

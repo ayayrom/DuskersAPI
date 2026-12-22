@@ -122,7 +122,8 @@ try
         string supplier = Path.Combine(plugins, "Supplier.dll");
         string removed = Path.Combine(scratch, "Supplier.disabled");
         File.Copy(Path.Combine(AppContext.BaseDirectory, "validation", "Supplier.dll"), supplier);
-        Run(args.Contains("--systems") ? "campaign-systems-" +
+        Run(args.Contains("--abilities") ? "campaign-abilities" : args.Contains("--drops") ? "campaign-drops" :
+            args.Contains("--systems") ? "campaign-systems-" +
             (args.Contains("--overload") ? "overload" : args.Contains("--collector") ? "collector" :
              args.Contains("--soder") ? "soder" : "cannon") :
             args.Contains("--travel") ? "campaign-travel" : args.Contains("--board") ? "campaign-board" :

@@ -65,6 +65,11 @@ public sealed partial class Probe
                 mod.Patch(typeof(ReadLogs));
                 if (scenario == "campaign-board" || scenario.StartsWith("campaign-systems-")) PrepareBoard(map.SelectedDungeon);
                 if (scenario.StartsWith("campaign-systems-")) ConfigureSystems(map.SelectedDungeon);
+                if (scenario == "campaign-abilities" || scenario == "campaign-drops")
+                {
+                    PrepareBoard(map.SelectedDungeon);
+                    PrepareAbilities(player);
+                }
                 if (scenario == "campaign-generated")
                 {
                     ConfigureGeneration(map.SelectedDungeon);
@@ -87,6 +92,18 @@ public sealed partial class Probe
                 if (Mission.Current == null || !Mission.Current.HasStarted || frames < 250) return;
                 Log("boarded " + Mission.Current.Rooms.Count + " rooms " + Mission.Current.Drones.Count + " drones");
                 CheckMission();
+                if (scenario == "campaign-drops")
+                {
+                    CheckDrops();
+                    phase = 39;
+                    break;
+                }
+                if (scenario == "campaign-abilities")
+                {
+                    CheckAbilities();
+                    phase = 41;
+                    break;
+                }
                 if (scenario.StartsWith("campaign-systems-"))
                 {
                     CheckSystems();
@@ -178,6 +195,19 @@ public sealed partial class Probe
             case 32:
                 if (frames < 100) return;
                 if (scenario.EndsWith("collector")) Check(recovered > 0, "ejected salvage");
+                Finish("PASS");
+                return;
+            case 40:
+                if (frames < 20) return;
+                CheckRetrieval();
+                break;
+            case 41:
+                if (frames < 30) return;
+                Finish("PASS");
+                return;
+            case 42:
+                if (frames < 30 || shotsRedirected == 0 && frames < 120) return;
+                CheckTurret();
                 Finish("PASS");
                 return;
         }
