@@ -152,6 +152,7 @@ public sealed partial class Probe : BaseUnityPlugin
                 Check(mission.Read("name") == "training" && Mission.Current.Id == mission.ScopeId, "mission");
                 Check(Mission.Current.Drones.Count == 2 && Mission.Current.Rooms.Count == 5, "training snapshot");
                 CheckLessons();
+                CheckConsole();
                 CheckRooms();
                 CheckDoors();
                 CheckDrones();
@@ -161,6 +162,7 @@ public sealed partial class Probe : BaseUnityPlugin
             case 3:
                 if (frames < 100 || !RoutesComplete() || !DoorsComplete()) return;
                 Check(commands == 1, "native terminal call");
+                Check(Terminal.Available, "terminal restored after editor input cooldown");
                 Check(lessonsDone == 1, "lesson completion");
                 attempt = Mission.Id;
                 Ok(MissionControl.Restart(), "restart");

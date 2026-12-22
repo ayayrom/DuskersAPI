@@ -7,12 +7,19 @@ namespace DuskersAPI
     internal sealed class TerminalAdapter : ICommandable
     {
         private readonly ConsoleWindow3 console;
-        private readonly HashSet<string> builtIns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> builtIns;
         private readonly List<CommandDefinition> available = new List<CommandDefinition>();
+        private string pending;
 
         internal TerminalAdapter(ConsoleWindow3 console)
         {
             this.console = console;
+            builtIns = ReadLibrary();
+        }
+
+        internal static HashSet<string> ReadLibrary()
+        {
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             // GetCommands requires a group name. Read all groups once, including
             // inactive upgrades, without adding anything to the game's library.
             CommandHelper.Initialize();
@@ -22,7 +29,8 @@ namespace DuskersAPI
                 throw new InvalidOperationException("Cannot check Duskers command names. Mod commands disabled.");
             foreach (var group in library.Values)
                 foreach (var command in group)
-                    builtIns.Add(command.CommandName);
+                    names.Add(command.CommandName);
+            return names;
         }
 
         public string CommandHeader => "Mods";
@@ -84,7 +92,11 @@ namespace DuskersAPI
             if (mission == null || !CanRun(entry, mission)) return;
 
             command.Handled = true;
-            var context = new CommandContext(console, command, partOfMultiCommand, mission);
+            bool confirmed = command.RequestConfirmed && !partOfMultiCommand && !string.IsNullOrEmpty(pending) &&
+                string.Equals(pending, command.RawCommandLine, StringComparison.Ordinal);
+            pending = null;
+            command.RequestConfirmed = confirmed;
+            var context = new CommandContext(console, command, partOfMultiCommand, mission, confirmed);
             try
             {
                 var owner = Mods.Find(entry.Owner);
@@ -98,7 +110,11 @@ namespace DuskersAPI
                 Mission.ReportError?.Invoke(new InvalidOperationException(message, error));
                 ConsoleWindow3.SendConsoleResponse(message, ConsoleMessageType.Error);
             }
-            finally { context.Close(); }
+            finally
+            {
+                if (command.RequestConfirmation) pending = command.RawCommandLine;
+                context.Close();
+            }
         }
     }
 }

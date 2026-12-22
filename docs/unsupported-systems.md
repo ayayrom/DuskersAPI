@@ -468,13 +468,15 @@ See [challenges and records](challenges.md) for seeded runs, scoring and profile
 ## Interface and assets
 
 ### Console extensions
-- [ ] Built-in command execution
-- [ ] Command interception
-- [ ] Sequences and confirmations
-- [ ] Alias registration and editing
-- [ ] Command history and usage counts
-- [ ] Console layout and scrolling
-- [ ] Text prediction
+
+See [terminal commands](terminal-commands.md) for registration, execution and interception.
+- [x] Built-in command execution
+- [x] Command interception
+- [x] Sequences and confirmations
+- [x] Alias registration and editing
+- [x] Command history and usage counts
+- [x] Console layout and scrolling
+- [x] Text prediction
 
 ### Input and menus
 - [ ] Keyboard and controller bindings
@@ -523,7 +525,7 @@ See [challenges and records](challenges.md) for seeded runs, scoring and profile
 - [ ] Gameplay examples
 - [x] [Command examples](terminal-commands.md)
 
-Example commands from the roadmap include `mods`, `help`, `commands`, `apiinfo`, `health`, `fleet` and `roominfo`.
+The `whereis` example belongs to a mod. DuskersAPI adds no gameplay commands.
 
 ### Verification
 - [ ] Public API compatibility tests

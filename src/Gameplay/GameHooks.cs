@@ -46,6 +46,7 @@ namespace DuskersAPI
             Api.Install(harmony, "training", typeof(TrainingPlanPatch), typeof(TrainingStartPatch), typeof(TrainingEndPatch));
             Api.Install(harmony, "guidance", typeof(ManualPatch), typeof(HintStartPatch), typeof(NoticePatch), typeof(AnswerPatch));
             Api.Install(harmony, "records", typeof(AchievementPatch));
+            Api.Install(harmony, "console", typeof(SubmitPatch), typeof(CommandPatch), typeof(CommandResultPatch), typeof(PredictionPatch));
         }
 
         internal static void Load()
@@ -91,6 +92,7 @@ namespace DuskersAPI
         internal static void Unload()
         {
             Training.Current = null;
+            Terminal.ClearSession();
             MissionControl.Unload();
             Takeover.Unload();
             Boards.Unload();

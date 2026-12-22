@@ -13,13 +13,17 @@ namespace DuskersAPI
         public ReadOnlyCollection<string> Arguments { get; }
         public ReadOnlyCollection<int> DroneNumbers { get; }
         public bool IsPartOfSequence { get; }
+        public bool IsConfirmed { get; }
+        private readonly ExecutedCommand native;
 
         private ConsoleWindow3 console;
         private readonly string example;
 
         internal CommandContext(ConsoleWindow3 console, ExecutedCommand command, bool partOfSequence,
-            MissionSnapshot mission)
+            MissionSnapshot mission, bool confirmed)
         {
+            native = command;
+            IsConfirmed = confirmed;
             this.console = console;
             Mission = mission;
             Name = command.Command.CommandName;
@@ -31,6 +35,20 @@ namespace DuskersAPI
         }
 
         public void Reply(string message) => Send(message, ConsoleMessageType.Info);
+
+        /// <summary>Return false until the player repeats the same command and arguments outside a sequence.</summary>
+        public bool Confirm(string question)
+        {
+            if (console == null) throw new InvalidOperationException("Confirm during the command handler only.");
+            if (IsConfirmed) return true;
+            if (IsPartOfSequence) Alert("Run this command separately to confirm.");
+            else
+            {
+                Alert(question);
+                native.RequestConfirmation = true;
+            }
+            return false;
+        }
         public void Alert(string message) => Send(message, ConsoleMessageType.Warning);
 
         /// <summary>Check non-target arguments and show the command example on failure.</summary>

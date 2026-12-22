@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace DuskersAPI
 {
     /// <summary>Register once during plugin startup or on the main thread. Dispose on shutdown.</summary>
-    public static class Terminal
+    public static partial class Terminal
     {
         internal sealed class Registration : IDisposable
         {
@@ -69,6 +69,16 @@ namespace DuskersAPI
             if (string.IsNullOrEmpty(ownerId) || ownerId.Trim().Length == 0)
                 throw new ArgumentException("Supply the mod's plugin ID.", nameof(ownerId));
             if (handler == null) throw new ArgumentNullException(nameof(handler));
+            name = CheckName(name);
+            if (Aliases.Find(name) != null) throw new InvalidOperationException(name + " is already an alias.");
+            var registration = new Registration(ownerId, name, description ?? "", example ?? "", handler, availableWhen);
+            Commands.Add(name, registration);
+            entries = null;
+            return registration;
+        }
+
+        internal static string CheckName(string name)
+        {
             if (string.IsNullOrEmpty(name) || name.Length > 100)
                 throw new ArgumentException("Supply a command name of 1 to 100 characters.", nameof(name));
 
@@ -88,10 +98,7 @@ namespace DuskersAPI
             if (Commands.TryGetValue(name, out var existing))
                 throw new InvalidOperationException(name + " is already registered by " + existing.Owner + ".");
 
-            var registration = new Registration(ownerId, name, description ?? "", example ?? "", handler, availableWhen);
-            Commands.Add(name, registration);
-            entries = null;
-            return registration;
+            return name;
         }
 
         // Attach from the mission monitor. Plugin Awake can run on the loader thread.

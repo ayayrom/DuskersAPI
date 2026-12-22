@@ -17,6 +17,7 @@ class ExecutedCommand(CommandDefinition definition)
 {
     public CommandDefinition Command = definition;
     public bool Handled;
+    public bool RequestConfirmation, RequestConfirmed = false;
     public List<string> Arguments = new();
     public List<int> DroneNumbers = new();
     public string RawCommandLine;
@@ -55,6 +56,29 @@ static class CommandTests
         try { action(); }
         catch (T) { return; }
         throw new Exception("Expected " + typeof(T).Name);
+    }
+
+    public static void CheckAliases(ModContext first, ModContext second)
+    {
+        using var a = Aliases.Register(first, "roster", "greet $1;greet $2");
+        using var b = Aliases.Register(second, "pair", "roster $*");
+        Check(Aliases.Expand("pair 1 2", out string text) && text == "greet 1;greet 2", "Alias substitution");
+        Check(!Aliases.Expand("pair 1", out _) && Aliases.Expand("greet 1; ", out text) && text == "greet 1; ",
+            "Missing argument or altered native line");
+        Throws<InvalidOperationException>(() => Aliases.Register(first, "GREET", "roster 1 2"));
+        Throws<InvalidOperationException>(() => Terminal.Register("other", "pAir", "", "", _ => { }));
+        Throws<ArgumentException>(() => b.Set("two\nlines"));
+        a.Set("PAIR $*");
+        Check(!Aliases.Expand("pair 1 2", out _), "Alias cycle");
+        a.Set("greet $*");
+        CommandHelper.GetAliasCommands().Add(new("ROSTER"));
+        Check(!a.Active && Aliases.Expand("roster 1", out text) && text == "roster 1", "Player alias shadowed");
+        CommandHelper.GetAliasCommands().Clear();
+        using var occupied = Aliases.Register(first, "scan", "greet");
+        Check(!occupied.Active && a.Active, "Inactive upgrade alias conflict");
+        b.Dispose();
+        Throws<ObjectDisposedException>(() => b.Set("expired"));
+        Console.WriteLine("Alias edits, collision handling, expansion and loop guards passed.");
     }
 
     public static void Run()
