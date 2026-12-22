@@ -87,17 +87,21 @@ void Run(string scenario)
     {
         FileName = Path.Combine(copy, OperatingSystem.IsWindows() ? "Duskers.exe" : "run_bepinex.sh"),
         WorkingDirectory = copy,
-        Arguments = "-batchmode -nographics -logFile unity.log",
+        Arguments = "-batchmode -nographics -silent-crashes -logFile unity.log",
         UseShellExecute = false,
         CreateNoWindow = true,
         WindowStyle = ProcessWindowStyle.Hidden
     };
+    start.Environment["DUSKERS_API_TRACE_PATCHES"] = "1";
+    var clock = Stopwatch.StartNew();
     using var process = Process.Start(start)!;
-    if (!process.WaitForExit(60000))
+    while (!process.WaitForExit(500))
     {
+        if (clock.Elapsed.TotalSeconds < 90 && !Directory.EnumerateDirectories(copy, "20??-??-??_*").Any()) continue;
         process.Kill(true);
         process.WaitForExit();
-        throw new TimeoutException("Test exceeded 60 seconds.");
+        if (clock.Elapsed.TotalSeconds < 90) throw new Exception("Unity crash report in test directory.");
+        throw new TimeoutException("Test exceeded 90 seconds.");
     }
     if (File.ReadAllText(sentinel) != "vanilla-sentinel" || Directory.GetFileSystemEntries(vanilla).Length != 1)
         throw new Exception("Vanilla test profile was changed.");
@@ -113,7 +117,7 @@ Console.WriteLine("Isolated game in " + scratch);
 try
 {
     Prepare();
-    if (args.Contains("--campaign-only")) Run("campaign");
+    if (args.Contains("--campaign-only")) Run(args.Contains("--generated") ? "campaign-generated" : "campaign");
     else Run("tutorial");
     if (!args.Contains("--tutorial-only") && !args.Contains("--campaign-only"))
     {

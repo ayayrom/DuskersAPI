@@ -78,7 +78,14 @@ namespace DuskersAPI
         {
             try
             {
-                foreach (var patch in patches) harmony.PatchAll(patch);
+                foreach (var patch in patches)
+                {
+#if NET35
+                    if (Environment.GetEnvironmentVariable("DUSKERS_API_TRACE_PATCHES") == "1")
+                        UnityEngine.Debug.Log("Installing DuskersAPI patch " + patch.Name);
+#endif
+                    harmony.PatchAll(patch);
+                }
                 features.Add(feature);
             }
             catch (Exception error) { Report(Plugin.PluginId, feature, error); }

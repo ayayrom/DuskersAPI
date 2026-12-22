@@ -225,15 +225,17 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 ## Additional gameplay hooks
 
 ### Mission control
-- [ ] Scenes and starting conditions
-- [ ] Start, pause and resume
-- [ ] Timer and simulation speed controls
-- [ ] Abort and restart
-- [ ] Extraction requests and exit events
-- [ ] Stranded drones and abandoned equipment
-- [ ] Mission outcomes and failure reasons
-- [ ] Inventory changes since boarding
-- [ ] Salvage and mission summaries
+
+[Mission control](mission-control.md) covers extraction, clock controls and summaries.
+- [x] Scenes and starting conditions
+- [x] Start, pause and resume
+- [x] Timer and simulation speed controls
+- [x] Abort and restart
+- [x] Extraction requests and exit events
+- [x] Stranded drones and abandoned equipment
+- [x] Mission outcomes and failure reasons
+- [x] Inventory changes since boarding
+- [x] Salvage and mission summaries
 
 ### Fleet and recovery
 - [x] Engine and handling traits

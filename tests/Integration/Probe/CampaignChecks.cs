@@ -1,10 +1,38 @@
 using System;
 using System.Reflection;
 using DuskersAPI;
+using HarmonyLib;
 using UnityEngine;
 
 public sealed partial class Probe
 {
+    [HarmonyPatch(typeof(DungeonGenerator), "GenerateAirlocks")]
+    private static class Airlocks
+    {
+        private static void Prefix()
+        {
+            var player = GlobalSettings.GameState.ThePlayer;
+            if (player.CurrentDungeonProperty == null)
+                player.CurrentDungeonProperty = new DungeonConfigurationManager.DungeonHelper.DungeonProperty();
+            player.CurrentDungeonProperty.hasAirlock = true;
+            player.CurrentDungeonProperty.airlockMin = player.CurrentDungeonProperty.airlockMax = 2;
+            Log("requested secondary airlocks");
+        }
+    }
+
+    [HarmonyPatch(typeof(LogUI), "PumpUpdate")]
+    private static class ReadLogs
+    {
+        private static bool Prefix(LogUI __instance, ref bool __result)
+        {
+            if (!World.IsLoaded) return true;
+            Log("closing mission log " + __instance.Tag);
+            __instance.CloseWindow();
+            __result = true;
+            return false;
+        }
+    }
+
     private void CampaignStep()
     {
         var map = GalaxyMapManager.Instance;
@@ -19,7 +47,7 @@ public sealed partial class Probe
                 if (MainMenu.Instance == null || MenuPanelUI.Instance == null || frames < 80) return;
                 GameSaveFile.Save("WS_NEVRVWD_TUT", true);
                 GameSaveFile.Save("VIEWED_TUT", true);
-                GalaxyMapManager.PreserveData = scenario != "campaign";
+                GalaxyMapManager.PreserveData = false;
                 MainMenu.LaunchGameFinal();
                 break;
             case 1:
@@ -34,6 +62,13 @@ public sealed partial class Probe
             case 2:
                 if (frames < 180) return;
                 CheckCargo(player);
+                mod.Patch(typeof(Airlocks));
+                mod.Patch(typeof(ReadLogs));
+                if (scenario == "campaign-generated")
+                {
+                    map.SelectedDungeon.IsDesignedShip = false;
+                    DungeonManager.DungeonFileAtNextInstatiate = "";
+                }
                 Log("boarding " + map.SelectedDungeon.Name + " docked " + player.CurrentDockedDungeon.Name + " map " + map.CurrentMapState);
                 // Unity can leave unvisited systems' visual lists null in batch mode.
                 // Native Ready iterates every node while unsubscribing the UI.
@@ -45,11 +80,12 @@ public sealed partial class Probe
                 break;
             case 3:
                 if (Mission.Current == null || ConsoleWindow3.Instance == null || frames < 120) return;
-                if (!Mission.Current.HasStarted) DungeonManager.Instance.StartMission(true);
+                if (!Mission.Current.HasStarted) Ok(MissionControl.Start(true), "mission start");
                 break;
             case 4:
                 if (Mission.Current == null || !Mission.Current.HasStarted || frames < 250) return;
                 Log("boarded " + Mission.Current.Rooms.Count + " rooms " + Mission.Current.Drones.Count + " drones");
+                CheckMission();
                 CheckPumps();
                 TryDock();
                 break;
@@ -60,6 +96,16 @@ public sealed partial class Probe
                     Check(destination.IsDocked && leftDock > 0 && redocked > 0, "redock events " + leftDock + " / " + redocked);
                     Log("redocked at " + destination.Label);
                 }
+                Ok(MissionControl.SetSpeed(3), "extraction speed");
+                var result = MissionControl.Extract();
+                if (!result.Succeeded) Ok(MissionControl.Extract(), "exit after warning");
+                break;
+            case 6:
+                if (frames % 180 == 0 && DungeonManager.Instance != null)
+                    Log("exit " + DungeonManager.Instance.IsExiting + " paused " + GlobalSettings.IsGamePaused + " window " + GameplayManager.Instance.WindowState);
+                if (map == null || map.SelectedDungeon == null || frames < 90) return;
+                Check(Cargo.Get(Supply.Rations) == 8 && Cargo.Capacity == 25, "saved stock on the map");
+                CheckReport();
                 Finish("PASS");
                 return;
         }

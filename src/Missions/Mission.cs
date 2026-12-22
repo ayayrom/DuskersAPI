@@ -16,6 +16,7 @@ namespace DuskersAPI
         /// <summary>Unique to this mission attempt. Null between missions.</summary>
         public static string Id { get; private set; }
         internal static bool IsCurrent => active != null && active.IsCurrent;
+        internal static void MarkClosing() => active?.MarkClosing();
         public static event Action<MissionSnapshot> Loaded;
         public static event Action<MissionSnapshot> Started;
 
@@ -48,6 +49,7 @@ namespace DuskersAPI
             {
                 Id = Guid.NewGuid().ToString("N");
                 active = monitor;
+                GameHooks.Load();
             }
 
             if (loading && Loaded != null) Raise(Loaded, Current);

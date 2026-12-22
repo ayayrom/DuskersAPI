@@ -9,11 +9,14 @@ namespace DuskersAPI
         private const float SampleInterval = 0.2f;
         private readonly Thread mainThread = Thread.CurrentThread;
         private DungeonManager dungeon;
+        private DungeonManager closing;
         private DroneManager fleet;
         private float nextSample;
         private bool started;
         private bool exiting;
         private MissionSnapshot cached;
+
+        internal void MarkClosing() => closing = dungeon;
 
         private static bool Ready(DungeonManager dungeon, DroneManager fleet)
         {
@@ -46,6 +49,14 @@ namespace DuskersAPI
         {
             var currentDungeon = DungeonManager.Instance;
             var currentFleet = DroneManager.Instance;
+            // A scene reload can clear MissionStarted one frame before Unity
+            // destroys the old manager. Never sample a new attempt in that gap.
+            if (closing != null && ReferenceEquals(closing, currentDungeon))
+            {
+                Unload();
+                return;
+            }
+            closing = null;
             if (!Ready(currentDungeon, currentFleet))
             {
                 Unload();

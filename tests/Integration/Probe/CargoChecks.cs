@@ -6,6 +6,7 @@ public sealed partial class Probe
 {
     private DoorHandle destination;
     private int leftDock, redocked;
+    private int pumped;
 
     private void CheckCargo(LocalPlayer player)
     {
@@ -69,6 +70,7 @@ public sealed partial class Probe
             }
         }
         Check(extracted == pumps * 2, "fuel events " + extracted);
+        pumped = pumps;
         Log("tested " + pumps + " fuel access points");
     }
 

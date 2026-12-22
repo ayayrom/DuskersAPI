@@ -154,14 +154,24 @@ public sealed partial class Probe : BaseUnityPlugin
             case 3:
                 if (frames < 100 || !RoutesComplete() || !DoorsComplete()) return;
                 Check(commands == 1, "native terminal call");
-                ConsoleWindow3.Instance.InjectCommandText("exit");
+                attempt = Mission.Id;
+                Ok(MissionControl.Restart(), "restart");
                 break;
             case 4:
-                if (frames < 80) return;
-                UnityEngine.SceneManagement.SceneManager.LoadScene("MenuScene");
+                if (frames < 120 || !World.IsLoaded || Mission.Id == attempt || ConsoleWindow3.Instance == null) return;
+                Check(!mission.IsCurrent && MissionControl.Last.Outcome == MissionOutcome.Restarted,
+                    "restart outcome " + MissionControl.Last.Outcome + " current " + mission.IsCurrent);
+                ConsoleWindow3.Instance.InjectCommandText("apiprobe");
                 break;
             case 5:
+                if (frames < 45) return;
+                Check(commands == 2, "command restored after restart");
+                Ok(MissionControl.Abort("probe"), "abort");
+                break;
+            case 6:
                 if (Mission.Current != null || MainMenu.Instance == null || frames < 50) return;
+                Check(MissionControl.Last.Outcome == MissionOutcome.Aborted && MissionControl.Last.Reason == "probe",
+                    "abort outcome");
                 Check(!mission.IsCurrent, "mission storage should expire");
                 CheckStale();
                 Check(scenes >= 3, "only " + scenes + " scene events");

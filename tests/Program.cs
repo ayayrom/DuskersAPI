@@ -162,6 +162,19 @@ class Program
         monitor.Unload();
         Check(loads == 2 && starts == 2 && unloads == 2 && Mission.Current == null,
             "Restart or teardown duplicated lifecycle events");
+        DungeonManager.Instance = new DungeonManager { rooms = new[] { new Room() } };
+        GlobalSettings.MissionStarted = true;
+        monitor.Update(2);
+        Mission.MarkClosing();
+        GlobalSettings.MissionStarted = false;
+        monitor.Update(2.01f);
+        monitor.Update(2.02f);
+        Check(loads == 3 && unloads == 3 && Mission.Id == null,
+            "Reload observed a phantom attempt before scene replacement");
+        DungeonManager.Instance = new DungeonManager { rooms = new[] { new Room() } };
+        monitor.Update(2.03f);
+        Check(loads == 4 && unloads == 3 && Mission.Id != null, "Reload skipped the replacement scene");
+        monitor.Unload();
         Mission.Loaded -= Loaded;
         Mission.Started -= Started;
         Mission.Unloaded -= Unloaded;

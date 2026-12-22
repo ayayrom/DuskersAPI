@@ -96,6 +96,7 @@ class SavePatch { }
 class SeedPatch { }
 static class GameHooks
 {
+    public static void Load() { }
     public static void Install(HarmonyLib.Harmony harmony) { }
     public static void Update() { }
     public static void Unload() { }
