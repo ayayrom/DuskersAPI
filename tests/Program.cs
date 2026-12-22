@@ -176,6 +176,7 @@ class Program
         }
         CheckDemand();
         CheckRestart();
+        CommandTests.Run();
         var monitor = new MissionMonitor();
         var events = new List<string>();
         var changes = new List<DroneRoomChange>();

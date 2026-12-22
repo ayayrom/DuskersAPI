@@ -70,6 +70,8 @@ namespace DuskersAPI
             exiting = isExiting;
             nextSample = now + SampleInterval;
             cached = null;
+            if (exiting) Terminal.Detach();
+            else Terminal.Update();
             Mission.Sample(this, loading, starting);
         }
 
@@ -77,6 +79,7 @@ namespace DuskersAPI
         {
             if (ReferenceEquals(dungeon, null)) return;
 
+            Terminal.Detach();
             var last = cached;
             cached = null;
             dungeon = null;

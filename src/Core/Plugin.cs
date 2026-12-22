@@ -38,6 +38,7 @@ namespace DuskersAPI
             try { monitor?.Unload(); }
             finally
             {
+                Terminal.Shutdown();
                 Mission.ReportError = null;
                 harmony?.UnpatchSelf();
             }
