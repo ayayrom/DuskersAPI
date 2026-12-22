@@ -26,6 +26,7 @@ namespace DuskersAPI
             Api.Install(harmony, "weapons", typeof(FlightPatch));
             Api.Install(harmony, "hazards", typeof(EnvironmentPatch), typeof(RadiationPatch),
                 typeof(BreachPatch), typeof(SuctionPatch));
+            Api.Install(harmony, "boards", typeof(ChooseEncounterPatch));
         }
 
         internal static void Load()
@@ -34,6 +35,7 @@ namespace DuskersAPI
             foreach (var enemy in Enemies.All)
                 if (enemy.IsCurrent) Enemies.Ready(enemy.Native);
             Enemies.LoadShip();
+            Boards.Load();
         }
         internal static void Campaign(string id) => Equipment.OnCampaign(id);
         internal static void Stop() => Equipment.Exit();
@@ -46,11 +48,13 @@ namespace DuskersAPI
                 !DungeonManager.Instance.IsExiting) Hazards.Advance(UnityEngine.Time.deltaTime);
             DoorTimers.Update();
             Equipment.Update();
+            Boards.Update();
         }
 
         internal static void Unload()
         {
             MissionControl.Unload();
+            Boards.Unload();
             Enemies.Clear();
             Combat.Clear();
             Hazards.ClearTimers();

@@ -71,6 +71,7 @@ public sealed partial class Probe
                 EquipCampaign(player);
                 mod.Patch(typeof(Airlocks));
                 mod.Patch(typeof(ReadLogs));
+                if (scenario == "campaign-board") PrepareBoard(map.SelectedDungeon);
                 if (scenario == "campaign-generated")
                 {
                     map.SelectedDungeon.IsDesignedShip = false;
@@ -94,6 +95,7 @@ public sealed partial class Probe
                 if (Mission.Current == null || !Mission.Current.HasStarted || frames < 250) return;
                 Log("boarded " + Mission.Current.Rooms.Count + " rooms " + Mission.Current.Drones.Count + " drones");
                 CheckMission();
+                if (scenario == "campaign-board") CheckBoard();
                 UseEquipment();
                 CheckPumps();
                 TryDock();
@@ -105,6 +107,7 @@ public sealed partial class Probe
                 {
                     Check(destination.IsDocked && leftDock > 0 && redocked > 0, "redock events " + leftDock + " / " + redocked);
                     Log("redocked at " + destination.Label);
+                    boardGoal = true;
                 }
                 SpawnEnemies();
                 FireWeapons();
@@ -136,6 +139,8 @@ public sealed partial class Probe
                 Check(Cargo.Get(Supply.Rations) == 8 && Cargo.Capacity == 25, "saved stock on the map");
                 CheckReport();
                 Check(hazardsReady && pending.IsCancelled, "timer cleared on unload");
+                if (scenario == "campaign-board")
+                    Check(boardGoal && boardEnds == 1 && Boards.Current == null, "scenario finished once then unloaded");
                 Check(delivered == 2 && Equipment.Current.Count(mod.ContentIdFor("part")) == 2 &&
                     MissionControl.Last.ScrapCollected == 1, "custom salvage delivery " + delivered);
                 SaveCampaignIdentity(player);

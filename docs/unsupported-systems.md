@@ -202,19 +202,21 @@ See [hazards](hazards.md) for the mission clock, pressure and radiation.
 - [x] Hazard change events
 
 ### Ship generation
+
+See [ship layouts and scenarios](boards.md) for board design, validation and boarding.
 - [ ] Custom generation rules
 - [ ] Ship classes and templates
 - [ ] Layout and salvage seeds
 - [ ] Ship and room dimensions
 - [ ] Room and corridor generation
-- [ ] Door and airlock placement
-- [ ] Vents and boarding locations
-- [ ] Power, fuel and subsystem placement
-- [ ] Terminal and defense placement
+- [x] Door and airlock placement
+- [x] Vents and boarding locations
+- [x] Power, fuel and subsystem placement
+- [x] Terminal and defense placement
 - [ ] Drone, enemy and loot spawns
 - [ ] Infestation probabilities
-- [ ] Connectivity and difficulty checks
-- [ ] Handcrafted ship layouts
+- [x] Connectivity and difficulty checks
+- [x] Handcrafted ship layouts
 
 ### F3 mod management
 - [x] Show the isolated profile on the main menu and explain Steam restrictions in F3
@@ -391,13 +393,15 @@ See [hazards](hazards.md) for the mission clock, pressure and radiation.
 - [ ] Ship ownership changes
 
 ### Board editor
-- [ ] Board import and export
-- [ ] Editor tools and brushes
-- [ ] Tiles, walls and corridors
-- [ ] Object placement and metadata
-- [ ] Layout validation
-- [ ] Scenario objectives and failure triggers
-- [ ] Campaign encounter selection
+
+See [ship layouts and scenarios](boards.md) for XML, brushes and campaign encounters.
+- [x] Board import and export
+- [x] Editor tools and brushes
+- [x] Tiles, walls and corridors
+- [x] Object placement and metadata
+- [x] Layout validation
+- [x] Scenario objectives and failure triggers
+- [x] Campaign encounter selection
 
 ### Story and logs
 - [ ] Custom storylines and branching objectives
