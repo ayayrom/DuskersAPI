@@ -431,15 +431,17 @@ See [ship layouts and scenarios](boards.md) for XML, brushes and campaign encoun
 - [x] Campaign encounter selection
 
 ### Story and logs
-- [ ] Custom storylines and branching objectives
-- [ ] Objective progress
-- [ ] Story prerequisites and rewards
-- [ ] Scripted logs and transmissions
-- [ ] Generated logs and substitutions
-- [ ] Corruption and fragment discovery
-- [ ] Log queues and reading history
-- [ ] Ship names, directives and cargo
-- [ ] Gameplay-triggered story events
+
+See [stories and transmissions](stories.md) for branches, rewards and recovery.
+- [x] Custom storylines and branching objectives
+- [x] Objective progress
+- [x] Story prerequisites and rewards
+- [x] Scripted logs and transmissions
+- [x] Generated logs and substitutions
+- [x] Corruption and fragment discovery
+- [x] Log queues and reading history
+- [x] Ship names, directives and cargo
+- [x] Gameplay-triggered story events
 
 ### Tutorials and difficulty
 - [ ] Training missions and tutorial steps

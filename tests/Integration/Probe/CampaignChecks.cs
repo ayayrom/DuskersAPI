@@ -42,11 +42,20 @@ public sealed partial class Probe
                     SetupProgress();
                     break;
                 }
-                GalaxyMapManager.PreserveData = scenario == "campaign-missing" || scenario == "campaign-restored";
+                if (scenario.StartsWith("campaign-story")) PrepareStory();
+                GalaxyMapManager.PreserveData = scenario == "campaign-missing" || scenario == "campaign-restored" ||
+                    scenario == "campaign-story-reload";
                 MainMenu.LaunchGameFinal();
                 break;
             case 1:
                 if (map == null || player == null || player.CurrentDockedDungeon == null || map.SelectedDungeon == null) return;
+                if (scenario.StartsWith("campaign-story"))
+                {
+                    if (frames < 240) return;
+                    CheckStory();
+                    phase = 69;
+                    break;
+                }
                 if (scenario.StartsWith("campaign-maps"))
                 {
                     if (frames < 240) return;
@@ -250,6 +259,11 @@ public sealed partial class Probe
                 break;
             case 41:
                 if (frames < 30) return;
+                Finish("PASS");
+                return;
+            case 70:
+                if (frames < 10) return;
+                CheckJournal();
                 Finish("PASS");
                 return;
             case 60:

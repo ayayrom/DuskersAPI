@@ -41,6 +41,8 @@ namespace DuskersAPI
             Api.Install(harmony, "maps", typeof(GalaxyLayoutPatch), typeof(MapViewPatch));
             Api.Install(harmony, "derelicts", typeof(DerelictChangesPatch), typeof(NurseryChangesPatch));
             Api.Install(harmony, "takeover", typeof(TakeoverReviewPatch), typeof(TakeoverButtonPatch), typeof(TakeoverCancelPatch));
+            Api.Install(harmony, "stories", typeof(Journal), typeof(ReadLogPatch), typeof(HeaderPatch),
+                typeof(ShipNamePatch), typeof(ManifestPatch), typeof(RandomManifestPatch));
         }
 
         internal static void Load()
@@ -55,6 +57,7 @@ namespace DuskersAPI
         }
         internal static void Campaign(string id)
         {
+            Journal.Dirty = true;
             Takeover.Clear();
             Travel.Abort();
             Fleet.Clear();
@@ -70,6 +73,7 @@ namespace DuskersAPI
         internal static void Update()
         {
             ScreenMarker.Update();
+            Journal.Update();
             Travel.Update();
             Navigation.Update();
             Combat.Advance();
