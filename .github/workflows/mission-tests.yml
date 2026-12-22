@@ -1,3 +1,4 @@
+# Last edited: 2026-12-22T09:13:39Z by Aaron Ba
 name: Mission tests
 
 on:
@@ -9,6 +10,20 @@ permissions:
   contents: read
 
 jobs:
+  file-edits:
+    name: File edit records
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test the edit checker
+        run: python3 tests/test_file_edits.py
+      - name: Match every file to its last Git edit
+        run: python3 tools/file_edits.py check
+
   test:
     name: Mission tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
