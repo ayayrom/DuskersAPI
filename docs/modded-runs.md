@@ -37,7 +37,34 @@ If a required backup fails, DuskersAPI requests that the game exit and
 leaves the saved list intact. Check the log, free disk space and folder
 permissions. Backups stay on disk until you remove them.
 
+## Use the F3 menu
+
+- Press **F** to find a plugin by name, ID or author. Press **C** to clear the filter.
+- Select a numbered plugin to edit its BepInEx settings. **I** shows the
+  description, dependency checks and load order. Metadata depends on the plugin.
+- Invalid numbers and values outside declared ranges leave the previous setting
+  in place. Restart after editing a plugin that reads its settings only at startup.
+- **D** shows startup errors, shared Harmony targets and API diagnostics.
+  A native fatal error during play also writes a local
+  `DuskersAPI-crash-*.log` in the modded profile when the game can still write files.
+
 ## Restore a backup
+
+Press **F3** on the main menu, then **R**. Choose a dated backup and
+confirm. The game keeps using the current profile until the next launch.
+Use **C** on the restore page to cancel before closing the game.
+
+On restart, DuskersAPI stages a copy of the backup, moves the current
+profile into the backup folder, and activates the staged copy. The
+original backup remains available. If installed plugins differ from the
+restored list, the usual backup and warning run again. Plugin binaries
+and BepInEx configuration files are outside the profile.
+
+If startup cannot read a queued backup, close Duskers and move
+`Duskers-Modded-Backups/restore.txt` aside to cancel the request.
+If the current profile is missing, restore a complete backup manually.
+
+### Manual restoration
 
 1. Close Duskers. Open `Duskers-Modded-Backups` beside `Duskers-Modded`.
    Find the dated folder shown in F3 or the log. A folder ending in

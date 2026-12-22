@@ -86,16 +86,17 @@ namespace DuskersAPI
             string root = directory + "-Backups";
             Directory.CreateDirectory(root);
             RejectLink(root);
-            string name = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)
-                + "-" + Guid.NewGuid().ToString("N").Substring(0, 8);
-            string target = Path.Combine(root, name);
+            string target = Path.Combine(root, NewName());
             string partial = target + ".partial";
             CopyDirectory(directory, partial);
             Directory.Move(partial, target);
             return target;
         }
 
-        private static void CopyDirectory(string source, string destination)
+        internal static string NewName() => DateTime.UtcNow.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)
+            + "-" + Guid.NewGuid().ToString("N").Substring(0, 8);
+
+        internal static void CopyDirectory(string source, string destination)
         {
             if (Directory.Exists(destination)) throw new IOException("Backup path already exists: " + destination);
             Directory.CreateDirectory(destination);

@@ -90,6 +90,13 @@ namespace HarmonyLib
 }
 
 class ModsMenuPatch { }
+class TextPrompt { }
 class LoadPatch { }
 class SavePatch { }
 class SeedPatch { }
+class CrashReport { }
+static class FailureLog
+{
+    public static void Listen() { }
+    public static void Stop() { }
+}

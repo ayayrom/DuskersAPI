@@ -27,7 +27,9 @@ namespace DuskersAPI
             Mission.ReportError = error => Logger.LogError(error);
             harmony = new Harmony(PluginId);
             Api.Initialize();
-            Api.Install(harmony, "mods-menu", typeof(ModsMenuPatch));
+            FailureLog.Listen();
+            Api.Install(harmony, "crash-reports", typeof(CrashReport));
+            Api.Install(harmony, "mods-menu", typeof(ModsMenuPatch), typeof(TextPrompt));
             Api.Install(harmony, "save-events", typeof(LoadPatch), typeof(SavePatch), typeof(SeedPatch));
         }
 
@@ -64,6 +66,7 @@ namespace DuskersAPI
             finally
             {
                 Api.Shutdown();
+                FailureLog.Stop();
                 Terminal.Shutdown();
                 Mission.ReportError = null;
                 harmony?.UnpatchSelf();

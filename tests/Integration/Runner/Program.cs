@@ -114,7 +114,13 @@ try
 {
     Prepare();
     Run("tutorial");
-    Run("reload");
+    if (!args.Contains("--tutorial-only"))
+    {
+        string manifest = Path.Combine(vanilla + "-Modded", "DuskersAPI.mods");
+        File.WriteAllText(manifest, File.ReadAllText(manifest).Replace("end", "removed.plugin=1.0\nend"));
+        Run("reload");
+        Run("restore");
+    }
 }
 catch
 {

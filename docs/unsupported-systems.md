@@ -1,10 +1,9 @@
 # DuskersAPI | Checklist
 
-The API already provides read-only mission, drone and room snapshots,
-mission lifecycle events, sampled drone room changes and the F3 plugin count.
-See the [0.2.1 validation report](../tests/Validation.md) for tested behavior.
-The development build also supports [terminal commands](terminal-commands.md)
-and [automatic modded profiles](modded-runs.md).
+The [0.2.1 validation report](../tests/Validation.md) covers the released
+mission snapshots and events. The development build adds
+[terminal commands](terminal-commands.md), [automatic modded profiles
+and F3 management](modded-runs.md) and the features marked below.
 
 [Mod storage](storage.md) covers profile, campaign and mission data.
 Run the [isolated game checks](../tests/Integration/README.md) against a local installation.
@@ -77,7 +76,7 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Schema migrations
 - [x] Interrupted write recovery
 - [x] Back up the full modded profile and [document manual restoration](modded-runs.md#restore-a-backup)
-- [ ] Restore backups in game
+- [x] Restore backups in game
 
 ### Competitive safeguards
 - [x] Start a modded run whenever DuskersAPI loads, even as the only plugin
@@ -210,12 +209,12 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 ### F3 mod management
 - [x] Show the isolated profile on the main menu and explain Steam restrictions in F3
 - [x] Show a backup warning and identify the backup folder in F3
-- [ ] Searchable mod list
-- [ ] Authors, versions and descriptions
-- [ ] Dependency status and conflicts
-- [ ] Per-mod settings and validation
-- [ ] Restart warnings
-- [ ] Startup error details
+- [x] Searchable mod list
+- [x] Authors, versions and descriptions
+- [x] Dependency status and conflicts
+- [x] Per-mod settings and validation
+- [x] Restart warnings
+- [x] Startup error details
 
 ## Additional gameplay hooks
 
@@ -464,7 +463,7 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Shared services between mods
 - [ ] Mod load profiles
 - [ ] Content and subscription diagnostics
-- [ ] Crash and compatibility reports
+- [x] Crash and compatibility reports
 - [x] Per-mod performance measurements
 
 ### Documentation and examples

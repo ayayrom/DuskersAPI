@@ -12,9 +12,11 @@ plugin and probe and copies the game and loader into a fresh directory under
 test profile path. The runner loads only the API and probe plugins. It
 checks a vanilla sentinel after every process.
 
-The first launch checks native saves, data migration, tutorial startup,
-the command adapter, exit and mission cleanup. The second checks persistence
-and replays a universe seed to verify campaign isolation. Test setup skips
+The first launch checks F3 search and settings, native saves, data migration,
+tutorial startup, the command adapter, exit and mission cleanup. The second
+simulates a missing plugin, queues a restore through F3 and replays a
+universe seed. The third checks the restored campaign and rollback copy.
+Add `-- --tutorial-only` for just the first launch. Test setup skips
 the boot animation when possible and initializes missing tutorial settings
 on the disposable profile.
 

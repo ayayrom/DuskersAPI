@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Reflection;
 using BepInEx;
+using BepInEx.Configuration;
 using HarmonyLib;
 using DuskersAPI;
 using UnityEngine;
@@ -45,6 +46,8 @@ public sealed partial class Probe : BaseUnityPlugin
     private void Awake()
     {
         scenario = File.ReadAllText(Path.Combine(Root, "scenario.txt"));
+        gain = Config.Bind("Audio", "Gain", 0.25f,
+            new ConfigDescription("Test gain", new AcceptableValueRange<float>(0, 1)));
         Campaign.Loaded += e => loads++;
         Campaign.Saved += e => saves++;
         mod = Mods.Register(this, "Probe", "Exercises API features", start: context => started = true);
@@ -97,8 +100,18 @@ public sealed partial class Probe : BaseUnityPlugin
                     Check(ModDiagnostics.PatchOwners(method).Length == 1, "owned patch missing");
                 Check(ModDiagnostics.PatchOwners(method).Length == 0, "owned patch left installed");
                 var profile = ModStorage.Open(Id, SaveScope.Profile);
+                if (scenario == "restore")
+                {
+                    Check(ModdedRun.RestoredFrom != null && ModdedRun.PendingRestore == null, "startup restore");
+                    Check(ModdedRun.Backups.Length >= 2 && ModStorage.Open(Id, SaveScope.Campaign).Read("pilot") == "Ada",
+                        "restored campaign storage");
+                    Finish("PASS");
+                    return;
+                }
                 if (scenario == "reload")
                 {
+                    Check(gain.Value == 0.5f, "setting did not persist");
+                    QueueRestore();
                     Check(profile.Read("value", 2) == "pilot1", "profile migration after restart");
                     var campaign = ModStorage.Open(Id, SaveScope.Campaign);
                     Check(campaign.Read("pilot") == "Ada", "campaign data after restart");
@@ -109,6 +122,7 @@ public sealed partial class Probe : BaseUnityPlugin
                     Finish("PASS");
                     return;
                 }
+                CheckMenu();
                 profile.Write("value", "pilot");
                 Check(profile.Read("value", 2, (n, s) => s + n) == "pilot1", "migration");
                 Log("profile saved, native loads " + loads + ", saves " + saves);

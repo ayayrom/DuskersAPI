@@ -180,6 +180,7 @@ class Program
         CheckRestart();
         CommandTests.Run();
         ProfileModsTests.Run();
+        RestoreTests.Run();
         ProfileTests.Run();
         var monitor = new MissionMonitor();
         var events = new List<string>();

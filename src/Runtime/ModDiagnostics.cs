@@ -84,7 +84,15 @@ namespace DuskersAPI
             return results.ToArray();
         }
 
-        public static string[] LoaderErrors => Chainloader.DependencyErrors.ToArray();
+        public static string[] LoaderErrors
+        {
+            get
+            {
+                var errors = new List<string>(Chainloader.DependencyErrors);
+                errors.AddRange(FailureLog.Errors());
+                return errors.ToArray();
+            }
+        }
 
         public static string[] PatchOwners(MethodBase method)
         {

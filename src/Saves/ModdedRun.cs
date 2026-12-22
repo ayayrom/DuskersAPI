@@ -22,6 +22,12 @@ namespace DuskersAPI
         public static string BackupDirectory { get; private set; }
         /// <summary>Missing plugins or version changes found before opening this profile.</summary>
         public static string CompatibilityWarning { get; private set; }
+        public static string[] Backups => ProfileRestore.List(RequireProfile());
+        public static string PendingRestore => ProfileRestore.Pending(RequireProfile());
+        public static string RestoredFrom { get; private set; }
+
+        /// <summary>Apply a completed backup on the next launch. Pass null to cancel.</summary>
+        public static void ScheduleRestore(string backupName) => ProfileRestore.Schedule(RequireProfile(), backupName);
 
         /// <summary>Compatibility check for plugins written before automatic activation.</summary>
         public static void Enable()
@@ -85,6 +91,7 @@ namespace DuskersAPI
                 throw new InvalidOperationException("Cannot locate the Duskers profile.");
             string path = Path.GetFullPath(original)
                 .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + "-Modded";
+            RestoredFrom = ProfileRestore.Apply(path, warn);
             var folder = Directory.CreateDirectory(path);
             if ((folder.Attributes & FileAttributes.ReparsePoint) != 0)
                 throw new IOException("The modded profile must be a separate directory: " + path);
