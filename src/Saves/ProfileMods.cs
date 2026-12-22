@@ -108,7 +108,7 @@ namespace DuskersAPI
             }
         }
 
-        private static void RejectLink(string path)
+        internal static void RejectLink(string path)
         {
             if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
                 throw new IOException("Cannot back up a linked file or folder: " + path);

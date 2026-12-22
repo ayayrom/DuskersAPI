@@ -9,8 +9,18 @@ using UnityEngine;
 
 // Simulate game file caches and the patch installation boundary. The game and
 // Steam client are not loaded by the portable tests.
-static class GameSaveFile { public static object Instance; }
-static class UniverseSaveFile { public static object Instance; }
+class GameSaveFile
+{
+    public static GameSaveFile Instance;
+    public string CurrentMode = "Normal";
+}
+class UniverseSaveFile
+{
+    public static UniverseSaveFile Instance;
+    public readonly System.Collections.Generic.Dictionary<string, string> Data = new();
+    public void SaveSetting(string key, string value) => Data[key] = value;
+    public string GetSetting(string key, string missing) => Data.TryGetValue(key, out var value) ? value : missing;
+}
 static class GalaxySaveFile
 {
     private static object _settingFileInstance;
@@ -96,10 +106,10 @@ static class ProfileTests
             string original = GameFileHelper.Root = scratch.CreateSubdirectory("Duskers").FullName;
             string save = Path.Combine(original, "gamesave.txt");
             File.WriteAllText(save, "vanilla");
-            GameSaveFile.Instance = new object();
+            GameSaveFile.Instance = new GameSaveFile();
             RejectActivation();
             GameSaveFile.Instance = null;
-            UniverseSaveFile.Instance = new object();
+            UniverseSaveFile.Instance = new UniverseSaveFile();
             RejectActivation();
             UniverseSaveFile.Instance = null;
             GalaxySaveFile.Set(new object());
@@ -144,6 +154,7 @@ static class ProfileTests
                 !api.Logger.Warning.Contains(ModdedRun.BackupDirectory))
                 throw new Exception("Missing plugin did not warn before opening the profile");
             Invoke(api, "Start");
+            StorageTests.Run(root);
             if (Application.QuitRequested) throw new Exception("Exited after a successful backup");
             // Older plugins may still call Enable after DuskersAPI has loaded.
             ModdedRun.Enable();

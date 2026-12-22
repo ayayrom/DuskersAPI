@@ -71,7 +71,7 @@
   </PropertyGroup>
 
   <Target Name="CheckGamePath" BeforeTargets="PrepareForBuild">
-    <Error Condition="'$(_GameRoot)' == '' or !Exists('$(FrameworkPathOverride)/UnityEngine.dll') or !Exists('$(FrameworkPathOverride)/Assembly-CSharp.dll')" Text="Duskers game assemblies were not found. Set -p:GameDir=&quot;path/to/Duskers&quot; or DUSKERS_GAME_DIR to the folder containing Duskers_Data. Current path: '$(_GameRoot)'." />
+    <Error Condition="'$(_GameRoot)' == '' or !Exists('$(_GameRoot)Duskers_Data/Managed/UnityEngine.dll') or !Exists('$(_GameRoot)Duskers_Data/Managed/Assembly-CSharp.dll')" Text="Duskers game assemblies were not found. Set -p:GameDir=&quot;path/to/Duskers&quot; or DUSKERS_GAME_DIR to the folder containing Duskers_Data. Current path: '$(_GameRoot)'." />
     <Error Condition="!Exists('$(_GameRoot)BepInEx/core/BepInEx.dll') or !Exists('$(_GameRoot)BepInEx/core/0Harmony.dll')" Text="BepInEx 5 and HarmonyX are required in '$(_GameRoot)BepInEx/core'. Install BepInEx 5 or select another installation with -p:GameDir." />
   </Target>
 </Project>

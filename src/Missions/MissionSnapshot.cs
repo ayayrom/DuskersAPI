@@ -7,6 +7,8 @@ namespace DuskersAPI
     /// <summary>A point-in-time copy. Safe to retain after the mission unloads.</summary>
     public sealed class MissionSnapshot
     {
+        public string Id { get; }
+        public string CampaignId { get; }
         public bool HasStarted { get; }
         public bool IsExiting { get; }
         public float ElapsedSeconds { get; }
@@ -16,6 +18,8 @@ namespace DuskersAPI
 
         internal MissionSnapshot(DungeonManager dungeon, DroneManager fleet, ReadOnlyCollection<DroneInfo> previous)
         {
+            Id = Mission.Id;
+            CampaignId = Campaign.Id;
             HasStarted = GlobalSettings.MissionStarted;
             IsExiting = dungeon.IsExiting;
             ElapsedSeconds = GlobalSettings.MissionTime;

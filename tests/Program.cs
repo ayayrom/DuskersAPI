@@ -30,6 +30,7 @@ class DroneManager : UnityObject
 
 static class GlobalSettings
 {
+    public static bool IsTutorial;
     public static bool MissionStarted;
     public static float MissionTime;
 }

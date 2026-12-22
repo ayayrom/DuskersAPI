@@ -78,3 +78,6 @@ namespace HarmonyLib
 }
 
 class ModsMenuPatch { }
+class LoadPatch { }
+class SavePatch { }
+class SeedPatch { }

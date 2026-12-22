@@ -1,0 +1,25 @@
+# Live game checks
+
+Run from the repository root with a local Duskers installation and BepInEx 5.
+
+```powershell
+dotnet run --project tests/Integration/Runner -c Release
+```
+
+Set `DUSKERS_GAME_DIR` to override game discovery. The runner builds the
+plugin and probe and copies the game and loader into a fresh directory under
+`obj/validation`. Only the copied game assembly gets a fixed, verified
+test profile path. The runner loads only the API and probe plugins. It
+checks a vanilla sentinel after every process.
+
+The first launch checks native saves, data migration, tutorial startup,
+the command adapter, exit and mission cleanup. The second checks persistence
+and replays a universe seed to verify campaign isolation. Test setup skips
+the boot animation when possible and initializes missing tutorial settings
+on the disposable profile.
+
+On failure, inspect `game/probe.log`, `game/BepInEx/LogOutput.log` and
+`game/unity.log` in the printed directory. Add `-- --keep` to retain a
+successful fixture. Never distribute the fixture or its game libraries.
+Windows with Duskers 1.205 is verified locally. Native Linux requires
+a local game copy and its BepInEx startup script.

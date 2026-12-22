@@ -6,8 +6,8 @@ See the [0.2.1 validation report](../tests/Validation.md) for tested behavior.
 The development build also supports [terminal commands](terminal-commands.md)
 and [automatic modded profiles](modded-runs.md).
 
-**Next priority** is to give each mod separate storage and define which data
-belongs to a profile, campaign or mission.
+[Mod storage](storage.md) covers profile, campaign and mission data.
+Run the [isolated game checks](../tests/Integration/README.md) against a local installation.
 
 - [API foundations](#api-foundations) cover shared needs across mods.
 - [Roadmap areas](#roadmap-areas) break planned systems into candidate features.
@@ -33,7 +33,7 @@ items. For example, one upgrade registry can support many different abilities.
 ### Objects and actions
 - [ ] Persistent IDs and lookups
 - [ ] Stale reference checks
-- [ ] Mission and campaign identifiers
+- [x] Mission and campaign identifiers
 - [ ] Advanced Unity object access
 - [ ] Main-thread scheduling
 - [ ] Pending task cancellation
@@ -64,16 +64,16 @@ items. For example, one upgrade registry can support many different abilities.
 - [x] Keep settings, aliases, boards and local statistics separate from vanilla files
 - [x] Block access to the vanilla profile if modded folder creation fails
 - [x] Log protection failures and request game exit
-- [ ] Per-mod storage
-- [ ] Profile, campaign and mission scopes
-- [ ] Save and load events
+- [x] Per-mod storage
+- [x] Profile, campaign and mission scopes
+- [x] Save and load events
 - [x] Save the loaded BepInEx plugin IDs and versions for each modded profile
 - [x] Check for missing plugins and version changes before opening game files
 - [x] [Back up, warn and continue](modded-runs.md#what-happens-when-mods-change) when a plugin is missing or its version changes
 - [ ] Recover custom items and upgrades from missing plugins
 - [ ] Custom content serialization
-- [ ] Schema migrations
-- [ ] Interrupted write recovery
+- [x] Schema migrations
+- [x] Interrupted write recovery
 - [x] Back up the full modded profile and [document manual restoration](modded-runs.md#restore-a-backup)
 - [ ] Restore backups in game
 
@@ -475,7 +475,7 @@ Example commands from the roadmap include `mods`, `help`, `commands`, `apiinfo`,
 
 ### Verification
 - [ ] Public API compatibility tests
-- [ ] Automate isolated game integration tests
+- [x] Automate isolated game integration tests
 - [x] Verify automatic isolation with DuskersAPI as the only plugin
 - [x] Verify that a blocked modded folder leaves the vanilla save unchanged
 - [x] Test plugin removal, version changes, malformed lists and failed backups

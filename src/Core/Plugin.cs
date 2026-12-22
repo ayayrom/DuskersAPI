@@ -29,6 +29,9 @@ namespace DuskersAPI
             try
             {
                 harmony.PatchAll(typeof(ModsMenuPatch));
+                harmony.PatchAll(typeof(LoadPatch));
+                harmony.PatchAll(typeof(SavePatch));
+                harmony.PatchAll(typeof(SeedPatch));
                 Logger.LogInfo("Mods menu patch loaded (F3).");
             }
             catch (System.Exception error)

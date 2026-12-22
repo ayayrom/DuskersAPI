@@ -13,6 +13,8 @@ namespace DuskersAPI
 
         /// <summary>Read on the main thread. Null outside a loaded mission.</summary>
         public static MissionSnapshot Current => active?.Read(previousDrones);
+        /// <summary>Unique to this mission attempt. Null between missions.</summary>
+        public static string Id { get; private set; }
         public static event Action<MissionSnapshot> Loaded;
         public static event Action<MissionSnapshot> Started;
 
@@ -41,7 +43,11 @@ namespace DuskersAPI
 
         internal static void Sample(MissionMonitor monitor, bool loading, bool starting)
         {
-            if (loading) active = monitor;
+            if (loading)
+            {
+                Id = Guid.NewGuid().ToString("N");
+                active = monitor;
+            }
 
             if (loading && Loaded != null) Raise(Loaded, Current);
             if (starting && Started != null) Raise(Started, Current);
@@ -71,11 +77,13 @@ namespace DuskersAPI
         internal static void Unload(MissionSnapshot last)
         {
             active = null;
+            Id = null;
+            ModStorage.EndMission();
             previousDrones = null;
             if (last != null) Raise(unloaded, last);
         }
 
-        private static void Raise<T>(Action<T> handlers, T value)
+        internal static void Raise<T>(Action<T> handlers, T value)
         {
             if (handlers == null) return;
             foreach (Action<T> handler in handlers.GetInvocationList())
