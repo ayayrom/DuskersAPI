@@ -444,10 +444,12 @@ See [stories and transmissions](stories.md) for branches, rewards and recovery.
 - [x] Gameplay-triggered story events
 
 ### Tutorials and difficulty
-- [ ] Training missions and tutorial steps
-- [ ] Contextual hints
-- [ ] Warning prompts and suppression
-- [ ] Help manual entries
+
+See [training and help](training.md) for lessons, hints and warning prompts.
+- [x] Training missions and tutorial steps
+- [x] Contextual hints
+- [x] Warning prompts and suppression
+- [x] Help manual entries
 - [x] Custom difficulty presets
 - [x] Hazard and failure rates
 - [x] Salvage scarcity and obstacle density

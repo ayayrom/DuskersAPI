@@ -65,16 +65,6 @@ public sealed partial class Probe : BaseUnityPlugin
         mod.Command("apiprobe", "Integration test", "apiprobe", c => commands++);
     }
 
-    private void OnLevelWasLoaded(int level)
-    {
-        // Training can create salvage drones before initializing universe
-        // settings on a first launch. Exercise a fresh disposable profile.
-        if (!GlobalSettings.IsTutorial || UniverseSaveFile.Instance != null) return;
-        GlobalSettings.IsTutorial = false;
-        try { UniverseSaveFile.ReInitSetting(); }
-        finally { GlobalSettings.IsTutorial = true; }
-    }
-
     private void OnUnityMessage(string condition, string trace, LogType type)
     {
         if (unityFailure == null && (type == LogType.Exception || condition.StartsWith("CrashHandler.ShowDialog FATAL")))
@@ -149,8 +139,7 @@ public sealed partial class Probe : BaseUnityPlugin
                 UniverseSaveFile.Save("UNIVERSE_SEED", 42);
                 ModStorage.Open(Id, SaveScope.Campaign).Write("pilot", "Ada");
                 mod.Storage(SaveScope.Campaign).Write("slot", new ContentState(mod.ContentIdFor("tool")).Serialize());
-                typeof(MainMenu).GetMethod("MenuPlayTutorial", BindingFlags.NonPublic | BindingFlags.Instance)
-                    .Invoke(MainMenu.Instance, new object[] { null });
+                SetupLessons();
                 break;
             case 1:
                 if (Mission.Current == null || ConsoleWindow3.Instance == null || frames < 100) return;
@@ -162,6 +151,7 @@ public sealed partial class Probe : BaseUnityPlugin
                 if (Mission.Current == null || !Mission.Current.HasStarted || frames < 400) return;
                 Check(mission.Read("name") == "training" && Mission.Current.Id == mission.ScopeId, "mission");
                 Check(Mission.Current.Drones.Count == 2 && Mission.Current.Rooms.Count == 5, "training snapshot");
+                CheckLessons();
                 CheckRooms();
                 CheckDoors();
                 CheckDrones();
@@ -171,6 +161,7 @@ public sealed partial class Probe : BaseUnityPlugin
             case 3:
                 if (frames < 100 || !RoutesComplete() || !DoorsComplete()) return;
                 Check(commands == 1, "native terminal call");
+                Check(lessonsDone == 1, "lesson completion");
                 attempt = Mission.Id;
                 Ok(MissionControl.Restart(), "restart");
                 break;

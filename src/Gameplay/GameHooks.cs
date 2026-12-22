@@ -43,6 +43,8 @@ namespace DuskersAPI
             Api.Install(harmony, "takeover", typeof(TakeoverReviewPatch), typeof(TakeoverButtonPatch), typeof(TakeoverCancelPatch));
             Api.Install(harmony, "stories", typeof(Journal), typeof(ReadLogPatch), typeof(HeaderPatch),
                 typeof(ShipNamePatch), typeof(ManifestPatch), typeof(RandomManifestPatch));
+            Api.Install(harmony, "training", typeof(TrainingPlanPatch), typeof(TrainingStartPatch), typeof(TrainingEndPatch));
+            Api.Install(harmony, "guidance", typeof(ManualPatch), typeof(HintStartPatch), typeof(NoticePatch), typeof(AnswerPatch));
         }
 
         internal static void Load()
@@ -86,6 +88,7 @@ namespace DuskersAPI
 
         internal static void Unload()
         {
+            Training.Current = null;
             MissionControl.Unload();
             Takeover.Unload();
             Boards.Unload();

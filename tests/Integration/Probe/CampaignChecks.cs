@@ -145,8 +145,9 @@ public sealed partial class Probe
                 if (scenario == "campaign-boarding")
                 {
                     CheckDeployment();
-                    Finish("PASS");
-                    return;
+                    CheckHints();
+                    phase = 70;
+                    break;
                 }
                 if (scenario == "campaign-drops")
                 {
@@ -259,6 +260,11 @@ public sealed partial class Probe
                 break;
             case 41:
                 if (frames < 30) return;
+                Finish("PASS");
+                return;
+            case 71:
+                if (hints == 0 && frames < 600) return;
+                VerifyHints();
                 Finish("PASS");
                 return;
             case 70:
