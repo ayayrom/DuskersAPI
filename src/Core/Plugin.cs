@@ -13,6 +13,7 @@ namespace DuskersAPI
 
         private void Awake()
         {
+            ModdedRun.BeginStartup();
             Mission.ReportError = error => Logger.LogError(error);
             harmony = new Harmony(PluginId);
             try
@@ -26,6 +27,14 @@ namespace DuskersAPI
             }
         }
 
+        private void Start()
+        {
+            ModdedRun.EndStartup();
+            if (ModdedRun.IsActive)
+                Logger.LogInfo("Modded profile active. Steam score and achievement writes disabled. " +
+                    ModdedRun.ProfileDirectory);
+        }
+
         private void LateUpdate()
         {
             // BepInEx can run Awake on the loader thread in Duskers.
@@ -35,6 +44,7 @@ namespace DuskersAPI
 
         private void OnDestroy()
         {
+            ModdedRun.EndStartup();
             try { monitor?.Unload(); }
             finally
             {
