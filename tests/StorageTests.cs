@@ -84,6 +84,11 @@ static class StorageTests
         Check(mission.ScopeId == Mission.Current.Id && Mission.Current.CampaignId == campaign.ScopeId, "IDs disagree");
         mission.Write(key, "attempt");
         Check(Open(SaveScope.Mission).Read(key) == "attempt", "Lost data mid-mission");
+        var fleet = DroneManager.Instance;
+        DroneManager.Instance = null;
+        Check(!mission.IsCurrent && Mission.Id == null, "storage survived native teardown before LateUpdate");
+        Reject<InvalidOperationException>(() => mission.Write(key, "late"));
+        DroneManager.Instance = fleet;
         monitor.Unload();
         Reject<InvalidOperationException>(() => mission.Read(key));
         monitor.Update(2);

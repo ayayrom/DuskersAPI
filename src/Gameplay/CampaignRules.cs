@@ -123,6 +123,7 @@ namespace DuskersAPI
             var player = Cargo.Player;
             if (player == null) return;
             Takeover.Complete(player);
+            Challenges.OnMap();
             if (started) Started.Raise(player);
             MapReady.Raise(player);
             CheckOutcome();

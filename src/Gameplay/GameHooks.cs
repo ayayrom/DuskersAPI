@@ -45,6 +45,7 @@ namespace DuskersAPI
                 typeof(ShipNamePatch), typeof(ManifestPatch), typeof(RandomManifestPatch));
             Api.Install(harmony, "training", typeof(TrainingPlanPatch), typeof(TrainingStartPatch), typeof(TrainingEndPatch));
             Api.Install(harmony, "guidance", typeof(ManualPatch), typeof(HintStartPatch), typeof(NoticePatch), typeof(AnswerPatch));
+            Api.Install(harmony, "records", typeof(AchievementPatch));
         }
 
         internal static void Load()
@@ -76,6 +77,7 @@ namespace DuskersAPI
         {
             ScreenMarker.Update();
             Journal.Update();
+            Challenges.CheckDeadline();
             Travel.Update();
             Navigation.Update();
             Combat.Advance();

@@ -32,6 +32,11 @@ public sealed partial class Probe
                 if (MainMenu.Instance == null || MenuPanelUI.Instance == null || frames < 80) return;
                 GameSaveFile.Save("WS_NEVRVWD_TUT", true);
                 GameSaveFile.Save("VIEWED_TUT", true);
+                if (scenario.StartsWith("campaign-records"))
+                {
+                    PrepareRecords();
+                    break;
+                }
                 if (scenario.StartsWith("campaign-maps"))
                 {
                     SetupMaps();
@@ -49,6 +54,17 @@ public sealed partial class Probe
                 break;
             case 1:
                 if (map == null || player == null || player.CurrentDockedDungeon == null || map.SelectedDungeon == null) return;
+                if (scenario.StartsWith("campaign-records"))
+                {
+                    if (frames < 240) return;
+                    if (scenario.EndsWith("reload"))
+                    {
+                        CheckScoreReload();
+                        Finish("PASS");
+                        return;
+                    }
+                    CheckPoints();
+                }
                 if (scenario.StartsWith("campaign-story"))
                 {
                     if (frames < 240) return;
@@ -136,6 +152,12 @@ public sealed partial class Probe
                 if (Mission.Current == null || !Mission.Current.HasStarted || frames < 250) return;
                 Log("boarded " + Mission.Current.Rooms.Count + " rooms " + Mission.Current.Drones.Count + " drones");
                 CheckMission();
+                if (scenario == "campaign-records")
+                {
+                    CheckMissionPoints();
+                    phase = 71;
+                    break;
+                }
                 if (scenario == "campaign-takeover")
                 {
                     CheckTakeover();
@@ -260,6 +282,11 @@ public sealed partial class Probe
                 break;
             case 41:
                 if (frames < 30) return;
+                Finish("PASS");
+                return;
+            case 72:
+                if (map == null || map.SelectedDungeon == null || frames < 90) return;
+                VerifyScores();
                 Finish("PASS");
                 return;
             case 71:

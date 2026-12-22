@@ -21,7 +21,7 @@ namespace DuskersAPI
         internal ContentState Read()
         {
             if (!GameThread.IsCurrent || !Api.IsReady || (scope == SaveScope.Campaign && Campaign.Id == null) ||
-                (scope == SaveScope.Mission && Mission.Id == null)) return null;
+                (scope == SaveScope.Mission && !Mission.IsCurrent)) return null;
             if (store != null && store.IsCurrent) return snapshot;
             var next = ModStorage.Open(Plugin.PluginId, scope);
             string data = next.Read(name);

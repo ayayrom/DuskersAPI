@@ -455,13 +455,15 @@ See [training and help](training.md) for lessons, hints and warning prompts.
 - [x] Salvage scarcity and obstacle density
 
 ### Challenges and records
-- [ ] Daily and weekly challenge rules
-- [ ] Custom challenges and scoring
-- [ ] Challenge progress and completion
-- [ ] Separate modded leaderboards
-- [ ] Mission, campaign and lifetime statistics
-- [ ] Custom counters and achievements
-- [ ] Achievement unlock events
+
+See [challenges and records](challenges.md) for seeded runs, scoring and profile awards.
+- [x] Daily and weekly challenge rules
+- [x] Custom challenges and scoring
+- [x] Challenge progress and completion
+- [x] Separate modded leaderboards
+- [x] Mission, campaign and lifetime statistics
+- [x] Custom counters and achievements
+- [x] Achievement unlock events
 
 ## Interface and assets
 

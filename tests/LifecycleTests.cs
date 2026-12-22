@@ -42,6 +42,7 @@ static class LifecycleTests
         Check(second.IsStarted && calls[calls.Count - 1] == "late", "Late startup");
         ContentTests.Run(first, second);
         StoryTests.Run(first);
+        ChallengeTests.Run();
         BoardTests.Run(first);
         EquipmentTests.Run(first, second);
         var service = new object();

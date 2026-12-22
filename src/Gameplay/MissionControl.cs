@@ -147,6 +147,7 @@ namespace DuskersAPI
             Last = record.Snapshot(outcome, reason);
             RestoreTime();
             Fleet.Record(record.Participants, Last, 0, null, record.System);
+            Challenges.FinishMission(Last);
             Completed.Raise(Last);
         }
 

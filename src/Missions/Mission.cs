@@ -14,7 +14,9 @@ namespace DuskersAPI
         /// <summary>Read on the main thread. Null outside a loaded mission.</summary>
         public static MissionSnapshot Current => active?.Read(previousDrones);
         /// <summary>Unique to this mission attempt. Null between missions.</summary>
-        public static string Id { get; private set; }
+        // A new scene can be observable in Update before this monitor's LateUpdate.
+        public static string Id => IsCurrent ? attemptId : null;
+        private static string attemptId;
         internal static bool IsCurrent => active != null && active.IsCurrent;
         internal static void MarkClosing() => active?.MarkClosing();
         public static event Action<MissionSnapshot> Loaded;
@@ -47,7 +49,7 @@ namespace DuskersAPI
         {
             if (loading)
             {
-                Id = Guid.NewGuid().ToString("N");
+                attemptId = Guid.NewGuid().ToString("N");
                 active = monitor;
                 GameHooks.Load();
             }
@@ -82,7 +84,7 @@ namespace DuskersAPI
         internal static void Unload(MissionSnapshot last)
         {
             active = null;
-            Id = null;
+            attemptId = null;
             ModStorage.EndMission();
             GameHooks.Unload();
             previousDrones = null;
