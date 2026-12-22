@@ -29,6 +29,8 @@ namespace DuskersAPI
             Api.Install(harmony, "boards", typeof(ChooseEncounterPatch));
             Api.Install(harmony, "generation", typeof(GeneratorPatch), typeof(GenerationSettingsPatch), typeof(ScrapQuantityPatch));
             Api.Install(harmony, "travel", typeof(VisitPatch), typeof(JumpPatch), typeof(FleetRepairPatch));
+            Api.Install(harmony, "devices", typeof(DevicePatch));
+            Api.Install(harmony, "ship-systems", typeof(RecoveryRollPatch), typeof(CollectorPatch));
         }
 
         internal static void Load()

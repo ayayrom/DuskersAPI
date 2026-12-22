@@ -62,5 +62,6 @@ public sealed partial class Probe
         Check(Array.FindAll(World.Rooms, r => !r.IsBoardingVessel).Length == 6, "board layout");
         Check(Array.FindAll(World.Doors, d => d.IsAirlock).Length == 2, "custom airlocks");
         Log("custom layout and two airlocks present");
+        CheckDevices();
     }
 }

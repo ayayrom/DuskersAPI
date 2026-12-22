@@ -63,7 +63,8 @@ public sealed partial class Probe
                 CheckCargo(player);
                 EquipCampaign(player);
                 mod.Patch(typeof(ReadLogs));
-                if (scenario == "campaign-board") PrepareBoard(map.SelectedDungeon);
+                if (scenario == "campaign-board" || scenario.StartsWith("campaign-systems-")) PrepareBoard(map.SelectedDungeon);
+                if (scenario.StartsWith("campaign-systems-")) ConfigureSystems(map.SelectedDungeon);
                 if (scenario == "campaign-generated")
                 {
                     ConfigureGeneration(map.SelectedDungeon);
@@ -86,6 +87,12 @@ public sealed partial class Probe
                 if (Mission.Current == null || !Mission.Current.HasStarted || frames < 250) return;
                 Log("boarded " + Mission.Current.Rooms.Count + " rooms " + Mission.Current.Drones.Count + " drones");
                 CheckMission();
+                if (scenario.StartsWith("campaign-systems-"))
+                {
+                    CheckSystems();
+                    phase = 29;
+                    break;
+                }
                 if (scenario == "campaign-board") CheckBoard();
                 if (scenario == "campaign-generated") CheckGeneration();
                 UseEquipment();
@@ -158,6 +165,19 @@ public sealed partial class Probe
                 Check(tripsEnded == 3 && lastTrip.IsGateLink && lastTrip.DaysSpent == 0 && lastTrip.FuelSpent == 0 &&
                     player.CurrentStarSystem == firstSystem && Fleet.History().Length == 3, "free gate link");
                 Log("gate return, three recorded flights");
+                Finish("PASS");
+                return;
+            case 30:
+                if (!ShipSystems.TransportReady || frames < 50) return;
+                ReturnByTransporter();
+                break;
+            case 31:
+                if (!ShipSystems.TransportReady || frames < 50) return;
+                CheckWeapons();
+                break;
+            case 32:
+                if (frames < 100) return;
+                if (scenario.EndsWith("collector")) Check(recovered > 0, "ejected salvage");
                 Finish("PASS");
                 return;
         }

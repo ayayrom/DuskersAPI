@@ -39,6 +39,7 @@ public sealed partial class Probe : BaseUnityPlugin
     private void Finish(string message)
     {
         done = true;
+        if (message == "PASS" && Api.Errors.Length > 0) message = "FAIL API errors " + string.Join(" / ", Api.Errors);
         Log(message);
         Application.Quit();
     }
@@ -46,6 +47,10 @@ public sealed partial class Probe : BaseUnityPlugin
     private void Awake()
     {
         scenario = File.ReadAllText(Path.Combine(Root, "scenario.txt"));
+        var report = AccessTools.Field(typeof(Mission), "ReportError");
+        Action<Exception> logger = (Action<Exception>)report.GetValue(null);
+        logger += error => Log("API error " + error);
+        report.SetValue(null, logger);
         gain = Config.Bind("Audio", "Gain", 0.25f,
             new ConfigDescription("Test gain", new AcceptableValueRange<float>(0, 1)));
         Campaign.Loaded += e => loads++;

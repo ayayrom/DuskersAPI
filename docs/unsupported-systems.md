@@ -267,11 +267,13 @@ See [fleet and travel](fleet-and-travel.md) for notes and flight history.
 - [x] Towing and release
 
 ### Shipboard devices
-- [ ] Terminal capabilities and connections
-- [ ] Surveys and ship scans
-- [ ] Automated defenses
-- [ ] Device damage and repair
-- [ ] Transporter receivers and destinations
+
+See [ship systems and devices](ship-systems.md) for terminal links and device control.
+- [x] Terminal capabilities and connections
+- [x] Surveys and ship scans
+- [x] Automated defenses
+- [x] Device damage and repair
+- [x] Transporter receivers and destinations
 - [x] Scanner and sensor outages
 
 ### Drone abilities
@@ -292,15 +294,17 @@ See [fleet and travel](fleet-and-travel.md) for notes and flight history.
 - [ ] Deployable placement and retrieval
 
 ### Ship abilities
-- [ ] Surveys and radiation detection
-- [ ] Remote power
-- [ ] Transporters
-- [ ] Quarantine bypass
-- [ ] Long-range scanner settings
-- [ ] Cannon targeting
-- [ ] Electronics overload
-- [ ] Ejected item recovery
-- [ ] Soder door controls
+
+See [ship systems and devices](ship-systems.md) for native upgrade actions and targeting.
+- [x] Surveys and radiation detection
+- [x] Remote power
+- [x] Transporters
+- [x] Quarantine bypass
+- [x] Long-range scanner settings
+- [x] Cannon targeting
+- [x] Electronics overload
+- [x] Ejected item recovery
+- [x] Soder door controls
 
 ### Enemy behaviors
 - [x] Sightings and last known positions
@@ -363,7 +367,7 @@ See [fleet and travel](fleet-and-travel.md) for notes and flight history.
 - [ ] Visit history
 - [ ] Map notes
 - [ ] Map icons and overlays
-- [ ] Short-range and long-range scans
+- [x] Short-range and long-range scans
 
 ### Travel
 
@@ -389,8 +393,8 @@ See [fleet and travel](fleet-and-travel.md) for destinations, costs, repairs and
 - [ ] Derelict changes across visits
 
 ### Mothership and commandeering
-- [ ] Mothership condition and systems
-- [ ] Slot deterioration and failure
+- [x] Mothership condition and systems
+- [x] Slot deterioration and failure
 - [ ] Takeover eligibility
 - [ ] Drone, cargo and upgrade transfers
 - [ ] Resource gains and losses
