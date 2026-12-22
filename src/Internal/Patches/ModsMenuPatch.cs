@@ -18,10 +18,7 @@ namespace DuskersAPI
             var previous = ___menuItems[___menuItems.Count - 1]?.Text?.underlyingMenuItem;
             var action = previous?.SelectAction;
             if (action?.Target is MainMenu && action.Method.Name == "ShowStats")
-            {
-                string label = ModdedRun.IsActive ? "[F3] Mods (isolated profile)" : "[F3] Mods (WIP)";
-                menuItem = new DuskersMenuItem(label, KeyCode.F3, Open, ___menuItems.Count, false);
-            }
+                menuItem = new DuskersMenuItem("[F3] Mods (isolated profile)", KeyCode.F3, Open, ___menuItems.Count, false);
         }
 
         private static void Open(DuskersMenuItem item)

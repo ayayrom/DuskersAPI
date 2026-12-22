@@ -1,54 +1,32 @@
 # Modded runs
 
-Gameplay mods can call `ModdedRun.Enable()` to start Duskers with a separate
-profile. Installing DuskersAPI, reading a mission or registering a terminal
-command leaves the normal profile in use.
+**Loading DuskersAPI automatically starts a modded run.** This applies even
+when the API is the only plugin or your other mods only display information.
+Look for **[F3] Mods (isolated profile)** on the main menu.
 
-## For players
-
-Look for **[F3] Mods (isolated profile)** on the main menu. The first modded
-launch starts fresh. Your usual campaign is still in its original folder.
-
-| | Normal launch | A plugin calls `Enable()` |
+| | Without DuskersAPI | With DuskersAPI |
 | --- | --- | --- |
-| Windows profile under `Documents/My Games` | `Duskers` | `Duskers-Modded` |
+| Windows folder under `Documents/My Games` | `Duskers` | `Duskers-Modded` |
 | Campaign, daily and weekly saves | Original files | Separate files |
 | Settings, aliases, boards and local records | Original files | Separate files |
 | Steam scores, stats and achievements | Game defaults | Writes blocked |
 
-All opted-in mods share one profile. To return to your usual saves, close
-Duskers, disable the plugins that request isolation and restart. Keep both
-folders. The API never copies or merges their contents.
+The first modded launch starts fresh. Future launches reuse the same modded
+folder. To return to your original campaign, close Duskers, disable DuskersAPI
+and any dependent plugins, then restart. Keep both folders. The API never
+copies or merges your saves.
+
+If protection fails, DuskersAPI logs the cause in `BepInEx/LogOutput.log`
+and requests that the game exit. Check that `Duskers-Modded` is a writable
+directory and that no other plugin opened a game file before DuskersAPI loaded.
 
 ## For mod authors
 
-Use the development build. Add `[BepInDependency(DuskersAPI.Plugin.PluginId)]`
-to your BepInEx plugin and call `Enable()` first in `Awake`.
+Declare `[BepInDependency(DuskersAPI.Plugin.PluginId)]` so DuskersAPI runs
+first. Check `ModdedRun.IsActive` before installing gameplay hooks. Read
+`ModdedRun.ProfileDirectory` for the active folder. Existing calls to
+`ModdedRun.Enable()` still work and can be removed.
 
-```csharp
-private void Awake()
-{
-    try
-    {
-        DuskersAPI.ModdedRun.Enable();
-    }
-    catch (System.Exception error)
-    {
-        Logger.LogError(error);
-        enabled = false;
-        return;
-    }
-
-    // Install gameplay hooks here, after protection succeeds.
-    Logger.LogInfo(DuskersAPI.ModdedRun.ProfileDirectory);
-}
-```
-
-The first call must run on the plugin startup thread before the game opens
-its files. Calling from a command handler or `Mission.Loaded` is too late.
-Subsequent calls reuse the active profile. Protection lasts through shutdown,
-including saves made after a plugin's `OnDestroy`.
-
-`ModdedRun.IsActive` reports whether the API enabled isolation. The API
-cannot detect every third-party mod or intercept a plugin that writes files
-or submits scores directly outside the game's file and Steamworks helpers.
+Protection stays active through shutdown. It covers the game's file helpers
+and Steamworks stats API. Plugins that write files or submit scores through
+other interfaces can bypass those protections.

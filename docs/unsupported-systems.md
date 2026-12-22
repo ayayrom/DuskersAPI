@@ -4,7 +4,7 @@ The API already provides read-only mission, drone and room snapshots,
 mission lifecycle events, sampled drone room changes and the F3 plugin count.
 See the [0.2.1 validation report](../tests/Validation.md) for tested behavior.
 The development build also supports [terminal commands](terminal-commands.md)
-and [opt-in modded profiles](modded-runs.md).
+and [automatic modded profiles](modded-runs.md).
 
 **Next priority** is to record which mods and versions a profile uses and
 handle missing mods before loading custom content.
@@ -60,7 +60,7 @@ items. For example, one upgrade registry can support many different abilities.
 - [ ] Per-mod random seeds
 
 ### Save safety
-- [x] Vanilla save isolation for opted-in runs
+- [x] Vanilla save isolation whenever DuskersAPI loads
 - [ ] Per-mod storage
 - [ ] Profile, campaign and mission scopes
 - [ ] Save and load events
@@ -73,7 +73,7 @@ items. For example, one upgrade registry can support many different abilities.
 - [ ] Backups and restoration
 
 ### Competitive safeguards
-- [x] Explicit modded run activation and F3 indicator
+- [x] Automatic modded run activation and F3 indicator
 - [ ] Automatic detection of mods that bypass the API
 - [x] Separate local statistics for the modded profile
 - [x] Block Steam leaderboard submissions during modded runs

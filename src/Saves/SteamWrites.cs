@@ -7,7 +7,7 @@ namespace DuskersAPI
     internal static class SteamWrites
     {
         // A skipped call returns false or an invalid (zero) Steam call handle.
-        internal static bool Allow() => !ModdedRun.IsActive;
+        internal static bool Allow() => false;
 
         // Include all overloads, especially both versions of SetStat. Leave reads alone.
         internal static IEnumerable<MethodInfo> Find(Type stats)

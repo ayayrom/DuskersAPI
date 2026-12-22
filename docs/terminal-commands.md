@@ -19,7 +19,8 @@ Bo 45/90
    published 0.2.1 DLL lacks `Terminal`.
 2. Use the class below in a BepInEx 5 `net35` plugin. Reference the API's
    `bin/Release/net35/DuskersAPI.dll` and build your plugin.
-3. With Duskers closed, put both DLLs in `BepInEx/plugins`. Start a mission.
+3. With Duskers closed, put both DLLs in `BepInEx/plugins`. DuskersAPI
+   [uses a separate save folder](modded-runs.md). Start a mission.
    `help health` should show `Show drone health` and `health 1 2`.
 
 ```csharp

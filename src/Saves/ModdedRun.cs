@@ -1,31 +1,31 @@
 using System;
 using System.IO;
 using System.Reflection;
-using System.Threading;
 
 namespace DuskersAPI
 {
-    /// <summary>Opt into an isolated game profile for the rest of this process.</summary>
+    /// <summary>DuskersAPI isolates the game profile automatically when it loads.</summary>
     public static class ModdedRun
     {
-        private static Thread startupThread;
         private static volatile string profile;
 
         public static bool IsActive => profile != null;
         public static string ProfileDirectory => profile;
 
-        internal static void BeginStartup() => startupThread = Thread.CurrentThread;
-        internal static void EndStartup() => startupThread = null;
+        /// <summary>Compatibility check for plugins written before automatic activation.</summary>
+        public static void Enable() => RequireProfile();
 
-        /// <summary>
-        /// Call from a dependent plugin's Awake before accessing game data.
-        /// If activation throws, leave gameplay changes disabled.
-        /// </summary>
-        public static void Enable()
+        internal static string RequireProfile() => profile ??
+            throw new InvalidOperationException("DuskersAPI blocked access to the vanilla profile during startup.");
+
+        internal static void Initialize()
         {
             if (IsActive) return;
-            if (Thread.CurrentThread != startupThread)
-                throw new InvalidOperationException("Enable a modded run in plugin Awake, before game startup.");
+
+            // Unity can open saves before Start runs, even when startup fails.
+            // Guard subsequent requests before checking or creating the new folder.
+            string original = GameFileHelper.GetBaseGameFileLocation();
+            RunProtection.Install();
 
             // The game caches file paths in these instances. Redirecting only future
             // lookups would mix two profiles if another plugin already opened one.
@@ -34,7 +34,6 @@ namespace DuskersAPI
                 HasInstance(typeof(ConfigFile), "_configFile"))
                 throw new InvalidOperationException("Duskers already opened a profile. Restart before enabling mods.");
 
-            string original = GameFileHelper.GetBaseGameFileLocation();
             if (string.IsNullOrEmpty(original) || !Path.IsPathRooted(original))
                 throw new InvalidOperationException("Cannot locate the Duskers profile.");
             string directory = Path.GetFullPath(original)
@@ -43,8 +42,6 @@ namespace DuskersAPI
             if ((folder.Attributes & FileAttributes.ReparsePoint) != 0)
                 throw new IOException("The modded profile must be a separate directory: " + directory);
 
-            // Publish a single switch only after all protections are installed.
-            RunProtection.Install();
             profile = directory;
         }
 
