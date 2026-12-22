@@ -1,29 +1,31 @@
 # DuskersAPI
 
-This BepInEx 5 plugin places **[F3] Mods (WIP)** in the blank row below Stats
-on the Duskers main menu. It shows the number of plugins loaded by BepInEx,
-including DuskersAPI. The screen is read-only.
+**Work in progress (WIP).** Features and compatibility may change before the 1.0 release.
 
-## Install
+DuskersAPI is a shared C# library for [Duskers](https://store.steampowered.com/app/254320/Duskers/)
+mods built with BepInEx 5 and HarmonyX. Mods can read mission, drone and room
+data and react when a mission starts or a drone changes rooms.
 
-Close Duskers. Extract `bin\DuskersAPI.zip` into the folder containing
-`Duskers.exe`. The resulting file should be
-`BepInEx\plugins\DuskersAPI\DuskersAPI.dll`.
-Remove that DLL with the game closed to uninstall.
+Custom terminal commands, upgrades and mod management are planned for 1.0.
 
-## Build from source
+## Installation
 
-From this directory, run `dotnet build -c Release`. Add `-p:InstallMod=true`
-to copy the DLL into the game after building. The project uses the installed
-game and BepInEx libraries from `%USERPROFILE%\Games\Heroic\Duskers`.
-For another location, add `-p:GameDir="D:\Games\Duskers"`.
+1. Install BepInEx 5, launch Duskers once, then close the game.
+2. Download the API ZIP from [GitHub Releases](https://github.com/ayayrom/DuskersAPI/releases)
+   and extract it into the folder containing `Duskers.exe`.
+3. Launch Duskers and press **F3** at the main menu to check the loaded plugin count.
 
-## Check in game
+Install gameplay mods separately.
 
-1. Wait for Duskers Boot Utility, then press F3 or click Mods.
-2. Check the plugin count and use B or Escape to return.
-3. Open Options and return. Check that Mods still appears once, below Stats.
+## Building from source
 
-If the row is missing, check `BepInEx\LogOutput.log` for
-`Mods menu patch loaded (F3).` The patch expects the game to add an empty
-row immediately after the action named `MainMenu.ShowStats`.
+Install the .NET 10 SDK and BepInEx 5 for Duskers. From the folder containing
+`DuskersAPI.csproj`, run the following command with your game's install path.
+
+```powershell
+dotnet build -c Release -p:GameDir="D:\Games\Duskers"
+```
+
+The build targets .NET Framework 3.5 and writes `bin/Release/net35/DuskersAPI.dll`.
+To install the DLL automatically, close Duskers and add `-p:InstallMod=true`
+to the command.

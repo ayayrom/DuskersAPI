@@ -1,26 +1,24 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net35</TargetFramework>
-    <Version>0.1.0</Version>
-    <GameDir Condition="'$(GameDir)' == ''">$(USERPROFILE)\Games\Heroic\Duskers</GameDir>
-    <PluginsDir Condition="'$(PluginsDir)' == ''">$(GameDir)\BepInEx\plugins</PluginsDir>
-    <FrameworkPathOverride>$(GameDir)\Duskers_Data\Managed</FrameworkPathOverride>
-    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
-    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <Version>0.2.1</Version>
   </PropertyGroup>
 
+  <Import Project="build/Duskers.Game.props" />
+
   <ItemGroup>
+    <Compile Remove="tests\**\*.cs" />
     <Reference Include="System;System.Core;UnityEngine;UnityEngine.UI;Assembly-CSharp">
-      <HintPath>$(FrameworkPathOverride)\%(Identity).dll</HintPath>
+      <HintPath>$(FrameworkPathOverride)/%(Identity).dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="BepInEx;0Harmony">
-      <HintPath>$(GameDir)\BepInEx\core\%(Identity).dll</HintPath>
+      <HintPath>$(_GameRoot)BepInEx/core/%(Identity).dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
 
   <Target Name="InstallMod" AfterTargets="Build" Condition="'$(InstallMod)' == 'true'">
-    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginsDir)\DuskersAPI" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginsDir)/DuskersAPI" />
   </Target>
 </Project>

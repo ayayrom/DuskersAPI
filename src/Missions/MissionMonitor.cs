@@ -1,0 +1,89 @@
+using System;
+using System.Collections.ObjectModel;
+using System.Threading;
+
+namespace DuskersAPI
+{
+    internal sealed class MissionMonitor
+    {
+        private const float SampleInterval = 0.2f;
+        private readonly Thread mainThread = Thread.CurrentThread;
+        private DungeonManager dungeon;
+        private DroneManager fleet;
+        private float nextSample;
+        private bool started;
+        private bool exiting;
+        private MissionSnapshot cached;
+
+        private static bool Ready(DungeonManager dungeon, DroneManager fleet)
+        {
+            // Unity's null operator also detects destroyed components.
+            return dungeon != null && fleet != null && dungeon.rooms != null &&
+                   dungeon.rooms.Length != 0 && fleet.dronesList != null;
+        }
+
+        internal MissionSnapshot Read(ReadOnlyCollection<DroneInfo> previous)
+        {
+            if (Thread.CurrentThread != mainThread)
+                throw new InvalidOperationException("Read Mission.Current on Unity's main thread.");
+
+            // A mod can run before LateUpdate during a scene change.
+            if (!ReferenceEquals(dungeon, DungeonManager.Instance) ||
+                !ReferenceEquals(fleet, DroneManager.Instance) || !Ready(dungeon, fleet))
+                return null;
+
+            return cached ?? (cached = new MissionSnapshot(dungeon, fleet, previous));
+        }
+
+        internal ReadOnlyCollection<DroneInfo> ReadDrones(ReadOnlyCollection<DroneInfo> previous)
+        {
+            return cached?.Drones ?? MissionSnapshot.CaptureDrones(fleet, previous, out _);
+        }
+
+        internal void Update(float now)
+        {
+            var currentDungeon = DungeonManager.Instance;
+            var currentFleet = DroneManager.Instance;
+            if (!Ready(currentDungeon, currentFleet))
+            {
+                Unload();
+                return;
+            }
+
+            bool hasStarted = GlobalSettings.MissionStarted;
+            bool isExiting = currentDungeon.IsExiting;
+            // ResetPerDungeonState clears MissionStarted, even if a restart
+            // reuses the manager. A new fleet alone does not start a mission.
+            if (!ReferenceEquals(dungeon, currentDungeon) || (started && !hasStarted && !isExiting))
+                Unload();
+
+            bool loading = ReferenceEquals(dungeon, null);
+            bool starting = hasStarted && !started;
+            if (!loading && !starting && exiting == isExiting &&
+                ReferenceEquals(fleet, currentFleet) && now < nextSample)
+                return;
+
+            dungeon = currentDungeon;
+            fleet = currentFleet;
+            // A reset during exit belongs to teardown, not another launch.
+            started |= hasStarted;
+            exiting = isExiting;
+            nextSample = now + SampleInterval;
+            cached = null;
+            Mission.Sample(this, loading, starting);
+        }
+
+        internal void Unload()
+        {
+            if (ReferenceEquals(dungeon, null)) return;
+
+            var last = cached;
+            cached = null;
+            dungeon = null;
+            fleet = null;
+            started = false;
+            exiting = false;
+            Mission.Unload(last);
+        }
+    }
+}

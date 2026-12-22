@@ -1,29 +1,9 @@
 using System.Collections.Generic;
-using BepInEx;
-using BepInEx.Bootstrap;
 using HarmonyLib;
 using UnityEngine;
 
 namespace DuskersAPI
 {
-    [BepInPlugin(PluginId, "DuskersAPI", "0.1.0")]
-    public sealed class Plugin : BaseUnityPlugin
-    {
-        private const string PluginId = "ayayrom.duskers.api";
-        private Harmony harmony;
-
-        private void Awake()
-        {
-            harmony = Harmony.CreateAndPatchAll(typeof(ModsMenuPatch), PluginId);
-            Logger.LogInfo("Mods menu patch loaded (F3).");
-        }
-
-        private void OnDestroy()
-        {
-            harmony?.UnpatchSelf();
-        }
-    }
-
     [HarmonyPatch(typeof(MenuPanelUI), nameof(MenuPanelUI.AddMenuItem))]
     internal static class ModsMenuPatch
     {
@@ -46,23 +26,6 @@ namespace DuskersAPI
             MenuPanelUI.Instance.Clear();
             // MenuScreenClass constructs and pushes the screen automatically.
             new ModsMenu();
-        }
-    }
-
-    internal sealed class ModsMenu : MenuScreenClass
-    {
-        protected override void Initialize()
-        {
-            ActiveText = "Mods (WIP)";
-            IgnoreCancel = false;
-            base.Initialize();
-        }
-
-        public override void LoadMenu()
-        {
-            string status = "BepInEx plugins loaded (" + Chainloader.PluginInfos.Count + ")";
-            MenuPanelUI.Instance.AddMenuItem(new DuskersMenuItem(status, KeyCode.None, null, 0, true));
-            base.LoadMenu();
         }
     }
 }
