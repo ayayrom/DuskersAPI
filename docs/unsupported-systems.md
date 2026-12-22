@@ -492,15 +492,17 @@ See [input and menus](input-and-menus.md) for bindings, layers and UI extensions
 - [x] Localization
 
 ### Schematic and drone views
-- [ ] Camera switching and view events
-- [ ] Position, zoom and tracking
-- [ ] Schematic icons and routes
-- [ ] Drone and ship HUD panels
-- [ ] Room outlines and hazard overlays
-- [ ] Drone vision and stale imagery
-- [ ] Video loss, warnings and recovery
-- [ ] Distortion, noise and camera filters
-- [ ] Lighting and rendering quality
+
+See [schematic and drone views](views.md) for cameras, overlays and timed outages.
+- [x] Camera switching and view events
+- [x] Position, zoom and tracking
+- [x] Schematic icons and routes
+- [x] Drone and ship HUD panels
+- [x] Room outlines and hazard overlays
+- [x] Drone vision and stale imagery
+- [x] Video loss, warnings and recovery
+- [x] Distortion, noise and camera filters
+- [x] Lighting and rendering quality
 
 ### Assets and sound
 - [ ] Models, sprites and textures

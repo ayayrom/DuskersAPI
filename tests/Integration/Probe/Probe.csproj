@@ -5,7 +5,7 @@
   <Import Project="../../../build/Duskers.Game.props" />
   <ItemGroup>
     <ProjectReference Include="../../../DuskersAPI.csproj" />
-    <Reference Include="System;System.Core;UnityEngine;UnityEngine.UI;Assembly-CSharp">
+    <Reference Include="System;System.Core;UnityEngine;UnityEngine.UI;Assembly-CSharp;Assembly-CSharp-firstpass">
       <HintPath>$(FrameworkPathOverride)/%(Identity).dll</HintPath>
       <Private>false</Private>
     </Reference>

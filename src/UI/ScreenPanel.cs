@@ -49,6 +49,7 @@ namespace DuskersAPI
         public bool IsCurrent => root != null && area != null && !disposed;
         public bool Visible => IsCurrent && area.gameObject.activeInHierarchy;
         public bool Enabled { get; set; } = true;
+        public CameraMode? View { get; set; }
         private bool disposed;
         public Rect Bounds
         {
@@ -157,6 +158,7 @@ namespace DuskersAPI
                     continue;
                 }
                 bool show = panel.Enabled && (panel.layers == InputLayer.None || (panel.layers & focus) != 0) &&
+                    (!panel.View.HasValue || panel.View == Views.Mode) &&
                     (!panel.hover.HasValue || panel.hover.Value.Contains(point));
                 if (show && panel.expires > 0)
                 {

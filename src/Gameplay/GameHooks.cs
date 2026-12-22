@@ -49,6 +49,7 @@ namespace DuskersAPI
             Api.Install(harmony, "console", typeof(SubmitPatch), typeof(CommandPatch), typeof(CommandResultPatch), typeof(PredictionPatch));
             Api.Install(harmony, "menus", typeof(OpenMenuPatch), typeof(BootPatch), typeof(BootEndPatch),
                 typeof(ProgressPatch), typeof(LoadingTextPatch));
+            Api.Install(harmony, "views", typeof(ViewPatch), typeof(VideoTimerPatch), typeof(SaveSignalPatch));
         }
 
         internal static void Started() => Screens.ObserveBoot(UnityEngine.Object.FindObjectOfType<BootScreen>());
@@ -56,6 +57,7 @@ namespace DuskersAPI
         internal static void Load()
         {
             MissionControl.Load();
+            Views.Load();
             foreach (var enemy in Enemies.All)
                 if (enemy.IsCurrent) Enemies.Ready(enemy.Native);
             Enemies.LoadShip();
@@ -80,6 +82,8 @@ namespace DuskersAPI
 
         internal static void Update()
         {
+            Views.Update();
+            SchematicLine.Update();
             ScreenMarker.Update();
             ScreenPanel.Update();
             Journal.Update();
@@ -99,6 +103,7 @@ namespace DuskersAPI
         {
             Training.Current = null;
             Terminal.ClearSession();
+            Views.Unload();
             MissionControl.Unload();
             Takeover.Unload();
             Boards.Unload();

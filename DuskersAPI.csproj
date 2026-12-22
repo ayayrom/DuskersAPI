@@ -8,7 +8,7 @@
 
   <ItemGroup>
     <Compile Remove="tests\**\*.cs" />
-    <Reference Include="System;System.Core;System.Xml;UnityEngine;UnityEngine.UI;Assembly-CSharp">
+    <Reference Include="System;System.Core;System.Xml;UnityEngine;UnityEngine.UI;Assembly-CSharp;Assembly-CSharp-firstpass">
       <HintPath>$(FrameworkPathOverride)/%(Identity).dll</HintPath>
       <Private>false</Private>
     </Reference>

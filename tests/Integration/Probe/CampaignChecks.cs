@@ -159,6 +159,12 @@ public sealed partial class Probe
                 if (Mission.Current == null || !Mission.Current.HasStarted || frames < 250) return;
                 Log("boarded " + Mission.Current.Rooms.Count + " rooms " + Mission.Current.Drones.Count + " drones");
                 CheckMission();
+                if (scenario == "campaign-views")
+                {
+                    StartViews();
+                    phase = 89;
+                    break;
+                }
                 if (scenario == "campaign-records")
                 {
                     CheckMissionPoints();
@@ -289,6 +295,23 @@ public sealed partial class Probe
                 break;
             case 41:
                 if (frames < 30) return;
+                Finish("PASS");
+                return;
+            case 90:
+                if (frames < 40) return;
+                CheckViews();
+                break;
+            case 91:
+                if (frames < 300 && (lost == 0 || !GameplayManager.Instance.videoSignalMissingObject.activeSelf)) return;
+                CheckLoss();
+                break;
+            case 92:
+                if (frames < 400 && (online == 0 || GameplayManager.Instance.videoSignalMissingObject.activeSelf)) return;
+                CheckSignalReturn();
+                break;
+            case 93:
+                if (map == null || map.SelectedDungeon == null || frames < 90) return;
+                VerifyViewUnload();
                 Finish("PASS");
                 return;
             case 80:
