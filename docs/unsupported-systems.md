@@ -1,0 +1,478 @@
+# DuskersAPI | Checklist
+
+The API already provides read-only mission, drone and room snapshots,
+mission lifecycle events, sampled drone room changes and the F3 plugin count.
+See the [0.2.1 validation report](../tests/Validation.md) for tested behavior.
+The development build also supports [terminal commands](terminal-commands.md)
+and [opt-in modded profiles](modded-runs.md).
+
+**Next priority** is to record which mods and versions a profile uses and
+handle missing mods before loading custom content.
+
+- [API foundations](#api-foundations) cover shared needs across mods.
+- [Roadmap areas](#roadmap-areas) break planned systems into candidate features.
+- Optional extensions cover [gameplay](#additional-gameplay-hooks),
+  [campaigns](#campaign-and-scenarios) and [presentation](#interface-and-assets).
+- [Developer support](#developer-support) covers tooling, examples and tests.
+
+Checked boxes indicate support in the development build. A shared hook can cover several
+items. For example, one upgrade registry can support many different abilities.
+
+## API foundations
+
+### Compatibility and lifecycle
+- [ ] Game and API version checks
+- [ ] Feature detection
+- [ ] Mod initialization and shutdown
+- [ ] API readiness events
+- [ ] Scene and campaign events
+- [ ] Registration ownership and cleanup
+- [ ] Dependency and load order diagnostics
+- [ ] Harmony patch compatibility
+
+### Objects and actions
+- [ ] Persistent IDs and lookups
+- [ ] Stale reference checks
+- [ ] Mission and campaign identifiers
+- [ ] Advanced Unity object access
+- [ ] Main-thread scheduling
+- [ ] Pending task cancellation
+- [ ] Action validation
+- [ ] Results and failure reasons
+
+### Events
+- [ ] Before and after hooks
+- [ ] Cancellable events
+- [ ] Handler priorities
+- [ ] Automatic event unsubscription
+- [ ] Per-mod error reporting
+- [ ] Event tracing
+
+### Content registration
+- [ ] Namespaced IDs
+- [ ] Data files and schemas
+- [ ] C# behavior registration
+- [ ] Cross-mod content references
+- [ ] Duplicate ID detection
+- [ ] Validation errors with file locations
+- [ ] Override precedence
+- [ ] Missing content fallback
+- [ ] Per-mod random seeds
+
+### Save safety
+- [x] Vanilla save isolation for opted-in runs
+- [ ] Per-mod storage
+- [ ] Profile, campaign and mission scopes
+- [ ] Save and load events
+- [ ] Saved mod list
+- [ ] Version compatibility checks
+- [ ] Missing mod recovery
+- [ ] Custom content serialization
+- [ ] Schema migrations
+- [ ] Interrupted write recovery
+- [ ] Backups and restoration
+
+### Competitive safeguards
+- [x] Explicit modded run activation and F3 indicator
+- [ ] Automatic detection of mods that bypass the API
+- [x] Separate local statistics for the modded profile
+- [x] Block Steam leaderboard submissions during modded runs
+- [x] Protect Steam achievement progress during modded runs
+
+## Roadmap areas
+
+### Terminal commands
+- [x] Native console adapter
+- [x] Registration and disposal
+- [x] Reattachment across missions
+- [x] Command name conflict checks
+- [x] Native argument parsing and argument count validation
+- [x] Single and multi-drone targeting
+- [x] Context-sensitive commands
+- [x] Descriptions and help examples
+- [x] Command name autocomplete
+- [x] Replies and alerts
+- [x] Handler error isolation
+
+### Drone control
+- [ ] Selection controls and events
+- [ ] Movement, turning and braking
+- [ ] Room and coordinate navigation
+- [ ] Movement cancellation
+- [ ] Damage and repair
+- [ ] Disable and revive
+- [ ] Spawn, recover and remove
+- [ ] Rename, renumber and reorder
+- [ ] Health, speed and upgrade slots
+
+### Rooms and power
+- [ ] Room geometry and coordinates
+- [ ] Corridors and adjacency
+- [ ] Occupants, items and devices
+- [ ] Room labels and boarding assignments
+- [ ] Discovery and exploration controls
+- [ ] Discovery and occupancy events
+- [ ] Scan state and visibility
+- [ ] Power inlets and connections
+- [ ] Generator controls
+- [ ] Power routing
+- [ ] Power change events
+- [ ] Immediate room transition events
+
+### Doors and airlocks
+- [ ] Door and airlock lookup
+- [ ] Room connections
+- [ ] Position, power and health
+- [ ] Obstructions
+- [ ] Opening, closing and partial movement
+- [ ] Prying and welding
+- [ ] Disconnection and reconnection
+- [ ] Damage, repair and stuns
+- [ ] State change events
+- [ ] Door and seal failures
+- [ ] Airlock safety warnings
+
+### Resource access and modification
+- [ ] Scrap
+- [ ] Propulsion fuel and reserves
+- [ ] Jump fuel
+- [ ] Rations
+- [ ] Inventory capacity
+- [ ] Cargo and drone inventories
+- [ ] Item transfers and disposal
+- [ ] Pickup and inventory events
+- [ ] Fuel extraction
+
+### Upgrades and modifications
+- [ ] Custom drone upgrades
+- [ ] Custom ship upgrades
+- [ ] Permanent ship systems
+- [ ] Custom upgrade modifications
+- [ ] Upgrade costs, weights and availability
+- [ ] Installation, removal and swapping
+- [ ] Activation and cancellation
+- [ ] Arming and disarming
+- [ ] Charges, cooldowns and duration
+- [ ] Activation, expiry and power events
+- [ ] Usage history
+- [ ] Usage and travel wear
+- [ ] Failure chances and breakage
+- [ ] Repair, recharge and resupply
+- [ ] Modification eligibility and stacking
+
+### Enemies and AI
+- [ ] Custom enemy types and attributes
+- [ ] Enemy locations and condition
+- [ ] Spawning, relocation and removal
+- [ ] Infestation density and placement
+- [ ] Enemy room changes
+- [ ] Custom AI states and transitions
+- [ ] Perception and target selection
+- [ ] Patrol and investigation
+- [ ] Pursuit, retreat and attacks
+- [ ] Door access and breaching
+- [ ] Lure, stealth and probe reactions
+
+### Hazards and timed events
+- [ ] Custom environmental events
+- [ ] Timing, probability and cooldowns
+- [ ] Pressure loss and recovery
+- [ ] Vacuum suction and ejection
+- [ ] Radiation sources, spread and exposure
+- [ ] Radiation containment and venting
+- [ ] Decontamination
+- [ ] Asteroid impacts and debris
+- [ ] Hull breaches and room destruction
+- [ ] Vent activity and outbreaks
+- [ ] Hazard change events
+
+### Ship generation
+- [ ] Custom generation rules
+- [ ] Ship classes and templates
+- [ ] Layout and salvage seeds
+- [ ] Ship and room dimensions
+- [ ] Room and corridor generation
+- [ ] Door and airlock placement
+- [ ] Vents and boarding locations
+- [ ] Power, fuel and subsystem placement
+- [ ] Terminal and defense placement
+- [ ] Drone, enemy and loot spawns
+- [ ] Infestation probabilities
+- [ ] Connectivity and difficulty checks
+- [ ] Handcrafted ship layouts
+
+### F3 mod management
+- [ ] Searchable mod list
+- [ ] Authors, versions and descriptions
+- [ ] Dependency status and conflicts
+- [ ] Per-mod settings and validation
+- [ ] Restart warnings
+- [ ] Startup error details
+
+## Additional gameplay hooks
+
+### Mission control
+- [ ] Scenes and starting conditions
+- [ ] Start, pause and resume
+- [ ] Timer and simulation speed controls
+- [ ] Abort and restart
+- [ ] Extraction requests and exit events
+- [ ] Stranded drones and abandoned equipment
+- [ ] Mission outcomes and failure reasons
+- [ ] Inventory changes since boarding
+- [ ] Salvage and mission summaries
+
+### Fleet and recovery
+- [ ] Engine and handling traits
+- [ ] Drone notes
+- [ ] Mission and travel history
+- [ ] Manual and autonomous control
+- [ ] Self-destruction
+- [ ] Abandoned drone salvage
+- [ ] Companion encounters and rescue
+- [ ] Damage, destruction and recovery events
+
+### Navigation
+- [ ] Position, heading and velocity
+- [ ] Waypoints and reachability
+- [ ] Pathfinding costs
+- [ ] Obstacle avoidance
+- [ ] Blocked routes and door delays
+- [ ] Arrival and collision events
+- [ ] Movement command queues
+- [ ] Towing and release
+
+### Shipboard devices
+- [ ] Terminal capabilities and connections
+- [ ] Surveys and ship scans
+- [ ] Automated defenses
+- [ ] Device damage and repair
+- [ ] Transporter receivers and destinations
+- [ ] Scanner and sensor outages
+
+### Drone abilities
+- [ ] Hidden salvage scans
+- [ ] Gathering
+- [ ] Motion and area sensors
+- [ ] Probes and connection status
+- [ ] Sensor readings
+- [ ] Field repairs
+- [ ] Speed boosts
+- [ ] Teleport targeting
+- [ ] Turret targeting and ammunition
+- [ ] Lures
+- [ ] Mines and traps
+- [ ] Stun and sonic devices
+- [ ] Stealth and detection
+- [ ] Shields and radiation protection
+- [ ] Deployable placement and retrieval
+
+### Ship abilities
+- [ ] Surveys and radiation detection
+- [ ] Remote power
+- [ ] Transporters
+- [ ] Quarantine bypass
+- [ ] Long-range scanner settings
+- [ ] Cannon targeting
+- [ ] Electronics overload
+- [ ] Ejected item recovery
+- [ ] Soder door controls
+
+### Enemy behaviors
+- [ ] Sightings and last known positions
+- [ ] Swarm coordination and vent spawning
+- [ ] Brute charges and impacts
+- [ ] Patrol bot scans and targeting
+- [ ] Slime growth, hibernation and replication
+- [ ] Boarding vessel infestations
+- [ ] Enemy persistence across visits
+
+### Combat
+- [ ] Custom weapons and projectiles
+- [ ] Trajectories, collisions and impacts
+- [ ] Range, accuracy and cooldowns
+- [ ] Custom damage types
+- [ ] Direct and area damage
+- [ ] Radiation and impact damage
+- [ ] Damage interception
+- [ ] Resistances, immunities and stuns
+- [ ] Combat and death events
+- [ ] Enemy salvage drops
+
+### Loot and crafting
+- [ ] Custom items and resources
+- [ ] Loot visibility and contents
+- [ ] Salvage placement and loot tables
+- [ ] Crafting and modification recipes
+- [ ] Crafting costs and yields
+- [ ] Repair and resupply prices
+- [ ] Dismantling returns
+- [ ] Crafting and maintenance events
+
+### Trading
+- [ ] Merchant stock
+- [ ] Prices and exchange rates
+- [ ] Buying, selling and bartering
+- [ ] Custom offers and restrictions
+- [ ] Transaction events
+
+## Campaign and scenarios
+
+### Campaign progression
+- [ ] Active mode and difficulty
+- [ ] Starting fleet, gear and resources
+- [ ] Survival time and records
+- [ ] Discovered upgrades and unlocks
+- [ ] Victory and defeat conditions
+- [ ] Player, galaxy and universe resets
+- [ ] Seeded replays
+- [ ] Difficulty progression
+
+### Maps
+- [ ] Universe, galaxy and system maps
+- [ ] Constellation and stargate links
+- [ ] Star system creation
+- [ ] Derelicts, stations, outposts and traders
+- [ ] Map generation seeds
+- [ ] Visit history
+- [ ] Map notes
+- [ ] Map icons and overlays
+- [ ] Short-range and long-range scans
+
+### Travel
+- [ ] Reachable destinations and distances
+- [ ] Fuel consumption and recharge
+- [ ] Travel time and costs
+- [ ] Ship and system travel
+- [ ] Stargate jumps
+- [ ] Departure, arrival and interruption events
+- [ ] Automatic drone repairs
+
+### Boarding and docking
+- [ ] Ship name, class and age
+- [ ] Hull integrity
+- [ ] Quarantine and equipment requirements
+- [ ] Infestation and salvage estimates
+- [ ] Boarding roster and loadouts
+- [ ] Pre-boarding checks and warnings
+- [ ] Docking and undocking events
+- [ ] Airlock selection and redocking
+- [ ] Initial drone deployment
+- [ ] Derelict changes across visits
+
+### Mothership and commandeering
+- [ ] Mothership condition and systems
+- [ ] Slot deterioration and failure
+- [ ] Takeover eligibility
+- [ ] Drone, cargo and upgrade transfers
+- [ ] Resource gains and losses
+- [ ] Takeover confirmation and cancellation
+- [ ] Ship ownership changes
+
+### Board editor
+- [ ] Board import and export
+- [ ] Editor tools and brushes
+- [ ] Tiles, walls and corridors
+- [ ] Object placement and metadata
+- [ ] Layout validation
+- [ ] Scenario objectives and failure triggers
+- [ ] Campaign encounter selection
+
+### Story and logs
+- [ ] Custom storylines and branching objectives
+- [ ] Objective progress
+- [ ] Story prerequisites and rewards
+- [ ] Scripted logs and transmissions
+- [ ] Generated logs and substitutions
+- [ ] Corruption and fragment discovery
+- [ ] Log queues and reading history
+- [ ] Ship names, directives and cargo
+- [ ] Gameplay-triggered story events
+
+### Tutorials and difficulty
+- [ ] Training missions and tutorial steps
+- [ ] Contextual hints
+- [ ] Warning prompts and suppression
+- [ ] Help manual entries
+- [ ] Custom difficulty presets
+- [ ] Hazard and failure rates
+- [ ] Salvage scarcity and obstacle density
+
+### Challenges and records
+- [ ] Daily and weekly challenge rules
+- [ ] Custom challenges and scoring
+- [ ] Challenge progress and completion
+- [ ] Separate modded leaderboards
+- [ ] Mission, campaign and lifetime statistics
+- [ ] Custom counters and achievements
+- [ ] Achievement unlock events
+
+## Interface and assets
+
+### Console extensions
+- [ ] Built-in command execution
+- [ ] Command interception
+- [ ] Sequences and confirmations
+- [ ] Alias registration and editing
+- [ ] Command history and usage counts
+- [ ] Console layout and scrolling
+- [ ] Text prediction
+
+### Input and menus
+- [ ] Keyboard and controller bindings
+- [ ] Input focus and shortcut conflicts
+- [ ] Boot screens and loading transitions
+- [ ] Main, pause and options menus
+- [ ] Windows, dialogs and notifications
+- [ ] Boarding, trading and inventory panels
+- [ ] Tooltips, hints and status messages
+- [ ] Scaling, colors and accessibility
+- [ ] Localization
+
+### Schematic and drone views
+- [ ] Camera switching and view events
+- [ ] Position, zoom and tracking
+- [ ] Schematic icons and routes
+- [ ] Drone and ship HUD panels
+- [ ] Room outlines and hazard overlays
+- [ ] Drone vision and stale imagery
+- [ ] Video loss, warnings and recovery
+- [ ] Distortion, noise and camera filters
+- [ ] Lighting and rendering quality
+
+### Assets and sound
+- [ ] Models, sprites and textures
+- [ ] Materials, shaders and visual effects
+- [ ] Drone skins and interface themes
+- [ ] Asset cleanup across scenes
+- [ ] Sound effects, music and ambience
+- [ ] Volume and spatial audio
+- [ ] Microphone faults and interference
+- [ ] Alerts, calls and interface sounds
+
+## Developer support
+
+### Mod integration
+- [ ] Shared services between mods
+- [ ] Mod load profiles
+- [ ] Content and subscription diagnostics
+- [ ] Crash and compatibility reports
+- [ ] Per-mod performance measurements
+
+### Documentation and examples
+- [ ] Starter projects
+- [ ] API reference and compatibility guide
+- [ ] Gameplay examples
+- [x] [Command examples](terminal-commands.md)
+
+Example commands from the roadmap include `mods`, `help`, `commands`, `apiinfo`, `health`, `fleet` and `roominfo`.
+
+### Verification
+- [ ] Public API compatibility tests
+- [ ] Isolated game integration tests
+- [ ] Modded save recovery tests
+- [x] Steam leaderboard isolation tests with simulated writes
+- [x] Multi-mod command name conflict tests
+- [ ] Multi-mod conflict tests for other systems
+- [ ] In-game allocation checks
+- [ ] Automated gameplay checks across platforms
