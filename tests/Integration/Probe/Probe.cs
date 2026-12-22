@@ -77,16 +77,17 @@ public sealed partial class Probe : BaseUnityPlugin
     private void Step()
     {
         frames++;
+        if (phase == 0 && frames == 5 && MainMenu.Instance == null)
+        {
+            var boot = FindObjectOfType<BootScreen>();
+            if (boot != null)
+                typeof(BootScreen).GetMethod("PostScreen", BindingFlags.NonPublic | BindingFlags.Instance)
+                    .Invoke(boot, null);
+        }
+        if (scenario.StartsWith("campaign")) { CampaignStep(); return; }
         switch (phase)
         {
             case 0:
-                if (frames == 5 && MainMenu.Instance == null)
-                {
-                    var boot = FindObjectOfType<BootScreen>();
-                    if (boot != null)
-                        typeof(BootScreen).GetMethod("PostScreen", BindingFlags.NonPublic | BindingFlags.Instance)
-                            .Invoke(boot, null);
-                }
                 if (MainMenu.Instance == null || MenuPanelUI.Instance == null || frames < 80) return;
                 Check(ModdedRun.IsActive && ModdedRun.ProfileDirectory.EndsWith("Duskers-Modded"), "profile");
                 Check(ready && started && scenes > 0 && Api.IsReady && GameThread.IsCurrent, "startup");

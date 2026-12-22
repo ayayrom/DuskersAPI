@@ -13,6 +13,8 @@ namespace DuskersAPI
             Api.Install(harmony, "rooms", typeof(RoomPatch));
             Api.Install(harmony, "doors", typeof(DoorEventPatch), typeof(DoorMotionPatch));
             Api.Install(harmony, "signals", typeof(SignalPatch));
+            Api.Install(harmony, "cargo", typeof(CargoCapacityPatch), typeof(CargoSupplyPatch),
+                typeof(CargoItemPatch), typeof(CollectPatch), typeof(FuelPatch));
         }
 
         internal static void Update()

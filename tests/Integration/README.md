@@ -20,6 +20,12 @@ Add `-- --tutorial-only` for just the first launch. Test setup skips
 the boot animation when possible and initializes missing tutorial settings
 on the disposable profile.
 
+Run with `-- --campaign-only` for a fresh generated universe. This checks
+resource limits, cargo transfers and boarding. The probe initializes missing
+visual lists for unvisited systems before pressing Ready in batch mode.
+It checks fuel transfers and redocking when the layout contains the relevant
+devices and airlocks. The log includes the number of pumps tested.
+
 On failure, inspect `game/probe.log`, `game/BepInEx/LogOutput.log` and
 `game/unity.log` in the printed directory. Add `-- --keep` to retain a
 successful fixture. Never distribute the fixture or its game libraries.

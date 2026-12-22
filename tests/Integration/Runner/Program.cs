@@ -113,8 +113,9 @@ Console.WriteLine("Isolated game in " + scratch);
 try
 {
     Prepare();
-    Run("tutorial");
-    if (!args.Contains("--tutorial-only"))
+    if (args.Contains("--campaign-only")) Run("campaign");
+    else Run("tutorial");
+    if (!args.Contains("--tutorial-only") && !args.Contains("--campaign-only"))
     {
         string manifest = Path.Combine(vanilla + "-Modded", "DuskersAPI.mods");
         File.WriteAllText(manifest, File.ReadAllText(manifest).Replace("end", "removed.plugin=1.0\nend"));

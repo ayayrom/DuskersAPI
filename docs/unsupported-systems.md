@@ -142,15 +142,17 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Airlock safety warnings
 
 ### Resource access and modification
-- [ ] Scrap
-- [ ] Propulsion fuel and reserves
-- [ ] Jump fuel
-- [ ] Rations
-- [ ] Inventory capacity
-- [ ] Cargo and drone inventories
-- [ ] Item transfers and disposal
-- [ ] Pickup and inventory events
-- [ ] Fuel extraction
+
+[Cargo and fuel](cargo.md) covers ship storage, supplies and drone gathering.
+- [x] Scrap
+- [x] Propulsion fuel and reserves
+- [x] Jump fuel
+- [x] Rations
+- [x] Inventory capacity
+- [x] Cargo and drone inventories
+- [x] Item transfers and disposal
+- [x] Pickup and inventory events
+- [x] Fuel extraction
 
 ### Upgrades and modifications
 - [ ] Custom drone upgrades
