@@ -245,9 +245,11 @@ See [generation](generation.md) for native rules and seeds, and
 - [x] Salvage and mission summaries
 
 ### Fleet and recovery
+
+See [fleet and travel](fleet-and-travel.md) for notes and flight history.
 - [x] Engine and handling traits
-- [ ] Drone notes
-- [ ] Mission and travel history
+- [x] Drone notes
+- [x] Mission and travel history
 - [x] Manual and autonomous control
 - [x] Self-destruction
 - [x] Abandoned drone salvage
@@ -364,13 +366,15 @@ See [generation](generation.md) for native rules and seeds, and
 - [ ] Short-range and long-range scans
 
 ### Travel
-- [ ] Reachable destinations and distances
-- [ ] Fuel consumption and recharge
-- [ ] Travel time and costs
-- [ ] Ship and system travel
-- [ ] Stargate jumps
-- [ ] Departure, arrival and interruption events
-- [ ] Automatic drone repairs
+
+See [fleet and travel](fleet-and-travel.md) for destinations, costs, repairs and events.
+- [x] Reachable destinations and distances
+- [x] Fuel consumption and recharge
+- [x] Travel time and costs
+- [x] Ship and system travel
+- [x] Stargate jumps
+- [x] Departure, arrival and interruption events
+- [x] Automatic drone repairs
 
 ### Boarding and docking
 - [ ] Ship name, class and age

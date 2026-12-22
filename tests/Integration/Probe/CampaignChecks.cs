@@ -38,6 +38,13 @@ public sealed partial class Probe
                 break;
             case 1:
                 if (map == null || player == null || player.CurrentDockedDungeon == null || map.SelectedDungeon == null) return;
+                if (scenario == "campaign-travel")
+                {
+                    if (frames < 240) return;
+                    StartTrip(player);
+                    phase = 19;
+                    break;
+                }
                 Log("campaign " + Campaign.Id + " drones " + player.Drones.Count +
                     " selected " + map.SelectedDungeon.Name + " docked " + player.CurrentDockedDungeon.Name +
                     " parent " + (player.CurrentDockedDungeon.Parent != null) + " system " + (player.CurrentStarSystem != null));
@@ -129,6 +136,28 @@ public sealed partial class Probe
                 Check(delivered == 2 && Equipment.Current.Count(mod.ContentIdFor("part")) == 2 &&
                     MissionControl.Last.ScrapCollected == 1, "custom salvage delivery " + delivered);
                 SaveCampaignIdentity(player);
+                Finish("PASS");
+                return;
+            case 20:
+                if (Travel.InTransit != null || frames < 40) return;
+                CheckLocalTrip(map, player);
+                break;
+            case 21:
+                if (map.CurrentMapState != GalaxyMapState.StarSystems || frames < 120) return;
+                var routes = Travel.Routes(true, true);
+                Check(routes.Length > 0, "reachable systems");
+                Array.Sort(routes, (left, right) => left.Distance.CompareTo(right.Distance));
+                Ok(Travel.Jump(routes[0].System), "jump to star");
+                break;
+            case 22:
+                if (Travel.InTransit != null || frames < 60) return;
+                CheckJump(player);
+                break;
+            case 23:
+                if (Travel.InTransit != null || frames < 60) return;
+                Check(tripsEnded == 3 && lastTrip.IsGateLink && lastTrip.DaysSpent == 0 && lastTrip.FuelSpent == 0 &&
+                    player.CurrentStarSystem == firstSystem && Fleet.History().Length == 3, "free gate link");
+                Log("gate return, three recorded flights");
                 Finish("PASS");
                 return;
         }

@@ -122,7 +122,8 @@ try
         string supplier = Path.Combine(plugins, "Supplier.dll");
         string removed = Path.Combine(scratch, "Supplier.disabled");
         File.Copy(Path.Combine(AppContext.BaseDirectory, "validation", "Supplier.dll"), supplier);
-        Run(args.Contains("--board") ? "campaign-board" : args.Contains("--generated") ? "campaign-generated" : "campaign");
+        Run(args.Contains("--travel") ? "campaign-travel" : args.Contains("--board") ? "campaign-board" :
+            args.Contains("--generated") ? "campaign-generated" : "campaign");
         if (args.Contains("--restore-campaign"))
         {
             File.Move(supplier, removed);

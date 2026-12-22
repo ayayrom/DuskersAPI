@@ -28,6 +28,7 @@ namespace DuskersAPI
                 typeof(BreachPatch), typeof(SuctionPatch));
             Api.Install(harmony, "boards", typeof(ChooseEncounterPatch));
             Api.Install(harmony, "generation", typeof(GeneratorPatch), typeof(GenerationSettingsPatch), typeof(ScrapQuantityPatch));
+            Api.Install(harmony, "travel", typeof(VisitPatch), typeof(JumpPatch), typeof(FleetRepairPatch));
         }
 
         internal static void Load()
@@ -39,11 +40,22 @@ namespace DuskersAPI
             Boards.Load();
             ShipGeneration.Finish();
         }
-        internal static void Campaign(string id) => Equipment.OnCampaign(id);
-        internal static void Stop() => Equipment.Exit();
+        internal static void Campaign(string id)
+        {
+            Travel.Abort();
+            Fleet.Clear();
+            Equipment.OnCampaign(id);
+        }
+        internal static void Stop()
+        {
+            Travel.Abort();
+            Fleet.Clear();
+            Equipment.Exit();
+        }
 
         internal static void Update()
         {
+            Travel.Update();
             Navigation.Update();
             Combat.Advance();
             if (World.IsLoaded && GlobalSettings.MissionStarted && !GlobalSettings.IsGamePaused &&

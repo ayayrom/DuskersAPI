@@ -6,6 +6,7 @@ public sealed partial class Probe
 {
     private const string supplier = "test.duskers.supplier:";
     private int expired, activations;
+    private const string droneNote = "Watch left door\nBay 2 | \u03a9";
     private static string IdentityPath => Path.Combine(Root, "campaign-identity.txt");
 
     private void EquipCampaign(LocalPlayer player)
@@ -16,6 +17,12 @@ public sealed partial class Probe
         Ok(bag.Craft(supplier + "wind"), "craft");
         var beacon = bag.First(supplier + "beacon");
         var drone = player.Drones[0];
+        int notes = 0;
+        Fleet.NoteChanged.Subscribe(mod, change => { if (change.DroneId == drone.InternalID) notes++; });
+        Ok(Fleet.SetNote(drone.InternalID, "test"), "map note");
+        Ok(Fleet.SetNote(drone.InternalID, null), "erase note");
+        Ok(Fleet.SetNote(drone.InternalID, droneNote), "multiline note");
+        Check(notes == 3 && Fleet.Note(drone.InternalID) == droneNote && Fleet.History().Length == 0, "fresh fleet");
         Log("equipment on drone " + drone.InternalID + " ship " + player.MyShip.InternalId +
             " slots " + player.MyShip.ShipUpgradeSlots);
         Ok(bag.Install(beacon, drone.InternalID, 0), "drone mount");
@@ -39,6 +46,7 @@ public sealed partial class Probe
         var beacon = bag.First(supplier + "beacon");
         Check(beacon.IsInstalled && beacon.IsPowered && beacon.IsArmed && beacon.Capacity == 5 &&
             World.FindDroneById(beacon.HostId) != null, "beacon transferred");
+        Check(World.FindDroneById(beacon.HostId).Note == droneNote, "mission drone note");
         Equipment.Changed.Subscribe(mod, change =>
         {
             if (change.Item != beacon) return;
@@ -60,8 +68,19 @@ public sealed partial class Probe
     private void SaveCampaignIdentity(LocalPlayer player)
     {
         var beacon = Equipment.Current.First(supplier + "beacon");
+        CheckFleet(beacon.HostId, beacon.LastMission);
         File.WriteAllLines(IdentityPath, new[] { Campaign.Id, beacon.Key, player.MyShip.Name,
             player.CurrentDockedDungeon.Name, player.Drones.Count.ToString(), beacon.LastMission });
+    }
+
+    private void CheckFleet(int id, string missionId)
+    {
+        var flights = Fleet.History(id);
+        Check(Fleet.Note(id) == droneNote && flights.Length > 0, "stored fleet note and flights " + flights.Length);
+        var last = flights[flights.Length - 1];
+        Check(last.MissionId == missionId && last.Outcome == MissionOutcome.Extracted &&
+            last.ScrapCollected == 1 && last.Includes(id), "mission history");
+        Log("fleet note and " + flights.Length + " flights for " + id);
     }
 
     private void CheckSavedEquipment(LocalPlayer player)
@@ -69,6 +88,7 @@ public sealed partial class Probe
         var identity = File.ReadAllLines(IdentityPath);
         var bag = Equipment.Current;
         var item = bag.Find(identity[1]);
+        CheckFleet(item.HostId, identity[5]);
         Check(Campaign.Id == identity[0] && player.MyShip.Name == identity[2] &&
             player.CurrentDockedDungeon.Name == identity[3] && player.Drones.Count.ToString() == identity[4],
             "restored fleet identity " + Campaign.Id);

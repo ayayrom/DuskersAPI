@@ -50,6 +50,8 @@ namespace DuskersAPI
     {
         internal readonly string Id = Mission.Id, CampaignId = Campaign.Id, Scene = MissionControl.Scene;
         internal readonly int ShipId;
+        internal readonly int[] Participants;
+        internal readonly StarSystemInfo System;
         internal readonly string ShipName;
         internal bool Finished;
         internal float Seconds;
@@ -65,6 +67,8 @@ namespace DuskersAPI
         internal MissionRecord()
         {
             var ship = GlobalSettings.GameState?.ThePlayer?.CurrentDockedDungeon;
+            System = ship?.Parent;
+            Participants = Array.ConvertAll(World.Drones, d => d.PersistentId);
             ShipId = ship?.InternalId ?? -1;
             ShipName = ship?.Name ?? "";
             var inventory = Cargo.Native;
