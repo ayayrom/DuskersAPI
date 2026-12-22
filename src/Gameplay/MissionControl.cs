@@ -179,7 +179,7 @@ namespace DuskersAPI
     {
         private static bool Prefix()
         {
-            if (MissionControl.CallingExit || MissionControl.ExitRequested.Count == 0) return true;
+            if (MissionControl.CallingExit || Takeover.Exiting || MissionControl.ExitRequested.Count == 0) return true;
             var request = new ExitRequest(MissionControl.Preview());
             MissionControl.ExitRequested.Raise(request);
             return !request.IsCancelled;

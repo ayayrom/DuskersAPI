@@ -4,6 +4,22 @@ namespace DuskersAPI
 {
     public sealed partial class Loadout
     {
+        internal ActionResult TransferShip(int previous, int next, int capacity) =>
+            Edit("transfer-ship", next, batch =>
+            {
+                if (previous == next) return ActionResult.Success;
+                int slot = 0;
+                foreach (var item in items)
+                {
+                    if (!item.IsInstalled || item.Kind != ItemKind.ShipUpgrade || item.HostId != previous) continue;
+                    while (slot < capacity && At(ItemKind.ShipUpgrade, next, slot) != null) slot++;
+                    if (slot < capacity && !item.IsBroken && !item.IsMissing && host.CanMount(item.Kind, next, slot))
+                        Move(batch, item, next, slot++);
+                    else Move(batch, item, 0, -1);
+                }
+                return ActionResult.Success;
+            });
+
         public ActionResult Install(ModItem item, int hostId, int slot, bool swap = false) => Edit("install", item, batch =>
         {
             if (!Owned(item) || item.Kind == ItemKind.Material || item.IsActive || item.IsBroken ||

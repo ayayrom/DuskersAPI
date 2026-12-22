@@ -408,13 +408,16 @@ See [boarding and survey](boarding.md).
 - [x] Derelict changes across visits
 
 ### Mothership and commandeering
+
+See [commandeering](takeover.md).
+
 - [x] Mothership condition and systems
 - [x] Slot deterioration and failure
-- [ ] Takeover eligibility
-- [ ] Drone, cargo and upgrade transfers
-- [ ] Resource gains and losses
-- [ ] Takeover confirmation and cancellation
-- [ ] Ship ownership changes
+- [x] Takeover eligibility
+- [x] Drone, cargo and upgrade transfers
+- [x] Resource gains and losses
+- [x] Takeover confirmation and cancellation
+- [x] Ship ownership changes
 
 ### Board editor
 

@@ -40,6 +40,7 @@ namespace DuskersAPI
                 typeof(GalaxyLoadSeedPatch), typeof(SystemSeedPatch), typeof(StartLocationPatch));
             Api.Install(harmony, "maps", typeof(GalaxyLayoutPatch), typeof(MapViewPatch));
             Api.Install(harmony, "derelicts", typeof(DerelictChangesPatch), typeof(NurseryChangesPatch));
+            Api.Install(harmony, "takeover", typeof(TakeoverReviewPatch), typeof(TakeoverButtonPatch), typeof(TakeoverCancelPatch));
         }
 
         internal static void Load()
@@ -54,6 +55,7 @@ namespace DuskersAPI
         }
         internal static void Campaign(string id)
         {
+            Takeover.Clear();
             Travel.Abort();
             Fleet.Clear();
             Equipment.OnCampaign(id);
@@ -81,6 +83,7 @@ namespace DuskersAPI
         internal static void Unload()
         {
             MissionControl.Unload();
+            Takeover.Unload();
             Boards.Unload();
             ShipGeneration.Reset();
             Enemies.Clear();

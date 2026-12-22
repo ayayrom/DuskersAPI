@@ -13,7 +13,8 @@ static class EquipmentTests
         public string MissionId => "unit";
         public string Payload;
         public int Balance = 100;
-        public bool CanMount(ItemKind kind, int id, int slot) => id == 1 && slot >= 0 && slot <= 2;
+        public bool CanMount(ItemKind kind, int id, int slot) =>
+            (id == 1 || id == 2 && kind == ItemKind.ShipUpgrade) && slot >= 0 && slot <= 2;
         public bool Powered(ItemKind kind, int id, int slot) => Power && CanMount(kind, id, slot);
         public double Roll() => 0.2;
         public ActionResult Commit(string payload, int scrap)
@@ -32,6 +33,21 @@ static class EquipmentTests
 
     internal static void Run(ModContext a, ModContext b)
     {
+        using (Equipment.Items.Register(a, "dish", new ItemSpec("Dish", ItemKind.ShipUpgrade)))
+        using (Equipment.Items.Register(a, "bay", new ItemSpec("Bay", ItemKind.PermanentSystem)))
+        {
+            var carrier = new Host();
+            var hold = new Loadout(carrier, null);
+            Check(hold.Grant("test.a:dish", 2).Succeeded && hold.Grant("test.a:bay").Succeeded, "Transfer stock");
+            var gear = hold.Items;
+            Check(hold.Install(gear[0], 1, 0).Succeeded && hold.Install(gear[1], 1, 1).Succeeded &&
+                hold.Install(gear[2], 1, 0).Succeeded, "Prepare transfer");
+            carrier.Fail = true;
+            Check(!hold.TransferShip(1, 2, 1).Succeeded && gear[0].HostId == 1 && gear[1].HostId == 1, "Transfer rollback");
+            carrier.Fail = false;
+            Check(hold.TransferShip(1, 2, 1).Succeeded && gear[0].HostId == 2 && !gear[1].IsInstalled &&
+                gear[2].HostId == 1, "Transfer, overflow and fixed system");
+        }
         var host = new Host();
         int hazardCount = 0;
         using (var timer = new HazardTimer(a, "test", t => hazardCount++, 1, 0.25f, 1, 2, 123))

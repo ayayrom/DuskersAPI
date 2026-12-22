@@ -93,6 +93,11 @@ public sealed partial class Probe
                 CheckCargo(player);
                 EquipCampaign(player);
                 mod.Patch(typeof(ReadLogs));
+                if (scenario == "campaign-takeover")
+                {
+                    PrepareBoard(map.SelectedDungeon);
+                    PrepareTakeover(player);
+                }
                 if (scenario == "campaign-board" || scenario.StartsWith("campaign-systems-")) PrepareBoard(map.SelectedDungeon);
                 if (scenario.StartsWith("campaign-systems-")) ConfigureSystems(map.SelectedDungeon);
                 if (scenario == "campaign-abilities" || scenario == "campaign-drops")
@@ -122,6 +127,12 @@ public sealed partial class Probe
                 if (Mission.Current == null || !Mission.Current.HasStarted || frames < 250) return;
                 Log("boarded " + Mission.Current.Rooms.Count + " rooms " + Mission.Current.Drones.Count + " drones");
                 CheckMission();
+                if (scenario == "campaign-takeover")
+                {
+                    CheckTakeover();
+                    phase = 59;
+                    break;
+                }
                 if (scenario == "campaign-boarding")
                 {
                     CheckDeployment();
@@ -239,6 +250,13 @@ public sealed partial class Probe
                 break;
             case 41:
                 if (frames < 30) return;
+                Finish("PASS");
+                return;
+            case 60:
+                if (frames % 300 == 0 && DungeonManager.Instance != null)
+                    Log("commandeer " + DungeonManager.Instance.IsExiting + " " + GameplayManager.Instance.WindowState);
+                if (map == null || player == null || map.SelectedDungeon == null || frames < 90) return;
+                CheckTransfer(player);
                 Finish("PASS");
                 return;
             case 50:
