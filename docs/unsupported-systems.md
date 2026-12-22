@@ -7,6 +7,7 @@ and F3 management](modded-runs.md) and the features marked below.
 
 [Mod storage](storage.md) covers profile, campaign and mission data.
 See [drone controls](drone-control.md) for live handles, routing and events.
+See [rooms and doors](rooms-and-doors.md) for power, airlocks and redocking.
 Run the [isolated game checks](../tests/Integration/README.md) against a local installation.
 
 - [API foundations](#api-foundations) cover shared needs across mods.
@@ -114,31 +115,31 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Health, speed and upgrade slots
 
 ### Rooms and power
-- [ ] Room geometry and coordinates
-- [ ] Corridors and adjacency
-- [ ] Occupants, items and devices
-- [ ] Room labels and boarding assignments
-- [ ] Discovery and exploration controls
-- [ ] Discovery and occupancy events
-- [ ] Scan state and visibility
-- [ ] Power inlets and connections
-- [ ] Generator controls
-- [ ] Power routing
-- [ ] Power change events
+- [x] Room geometry and coordinates
+- [x] Corridors and adjacency
+- [x] Occupants, items and devices
+- [x] Room labels and boarding assignments
+- [x] Discovery and exploration controls
+- [x] Discovery and occupancy events
+- [x] Scan state and visibility
+- [x] Power inlets and connections
+- [x] Generator controls
+- [x] Power routing
+- [x] Power change events
 - [x] Immediate room transition events
 
 ### Doors and airlocks
-- [ ] Door and airlock lookup
-- [ ] Room connections
-- [ ] Position, power and health
-- [ ] Obstructions
-- [ ] Opening, closing and partial movement
-- [ ] Prying and welding
-- [ ] Disconnection and reconnection
-- [ ] Damage, repair and stuns
-- [ ] State change events
-- [ ] Door and seal failures
-- [ ] Airlock safety warnings
+- [x] Door and airlock lookup
+- [x] Room connections
+- [x] Position, power and health
+- [x] Obstructions
+- [x] Opening, closing and partial movement
+- [x] Prying and welding
+- [x] Disconnection and reconnection
+- [x] Damage, repair and stuns
+- [x] State change events
+- [x] Door and seal failures
+- [x] Airlock safety warnings
 
 ### Resource access and modification
 - [ ] Scrap
@@ -258,7 +259,7 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [ ] Automated defenses
 - [ ] Device damage and repair
 - [ ] Transporter receivers and destinations
-- [ ] Scanner and sensor outages
+- [x] Scanner and sensor outages
 
 ### Drone abilities
 - [ ] Hidden salvage scans
@@ -365,8 +366,8 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [ ] Infestation and salvage estimates
 - [ ] Boarding roster and loadouts
 - [ ] Pre-boarding checks and warnings
-- [ ] Docking and undocking events
-- [ ] Airlock selection and redocking
+- [x] Docking and undocking events
+- [x] Airlock selection and redocking
 - [ ] Initial drone deployment
 - [ ] Derelict changes across visits
 

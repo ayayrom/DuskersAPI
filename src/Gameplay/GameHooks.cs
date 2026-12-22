@@ -10,14 +10,23 @@ namespace DuskersAPI
                 typeof(DroneDeathPatch), typeof(DroneDamagePatch), typeof(ArrivalPatch));
             Api.Install(harmony, "navigation", typeof(DestinationPatch), typeof(EdgeCostPatch),
                 typeof(CollisionPatch), typeof(RouteReplacementPatch));
+            Api.Install(harmony, "rooms", typeof(RoomPatch));
+            Api.Install(harmony, "doors", typeof(DoorEventPatch), typeof(DoorMotionPatch));
+            Api.Install(harmony, "signals", typeof(SignalPatch));
         }
 
-        internal static void Update() => Navigation.Update();
+        internal static void Update()
+        {
+            Navigation.Update();
+            DoorTimers.Update();
+        }
 
         internal static void Unload()
         {
             DroneDeathPatch.Clear();
             Navigation.Clear();
+            DoorTimers.Clear();
+            DoorEventPatch.Clear();
         }
     }
 }
