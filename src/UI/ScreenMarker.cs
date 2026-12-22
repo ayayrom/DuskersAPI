@@ -59,7 +59,7 @@ namespace DuskersAPI
             }
         }
 
-        private static RectTransform Child(Transform parent, string name, float width, float height)
+        internal static RectTransform Child(Transform parent, string name, float width, float height)
         {
             var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
             rect.SetParent(parent, false);

@@ -63,6 +63,7 @@ public sealed partial class Probe : BaseUnityPlugin
         Api.SceneChanged.Subscribe(mod, change => scenes++);
         Api.CampaignChanged.Subscribe(mod, change => campaigns++);
         mod.Command("apiprobe", "Integration test", "apiprobe", c => commands++);
+        if (scenario == "tutorial" || scenario == "campaign-screens") HookScreens();
     }
 
     private void OnUnityMessage(string condition, string trace, LogType type)
@@ -87,7 +88,8 @@ public sealed partial class Probe : BaseUnityPlugin
         if (phase == 0 && frames == 5 && MainMenu.Instance == null)
         {
             var boot = FindObjectOfType<BootScreen>();
-            if (boot != null)
+            if (scenario == "tutorial" && boot != null) Ok(Screens.SkipBoot(), "boot");
+            else if (boot != null)
                 typeof(BootScreen).GetMethod("PostScreen", BindingFlags.NonPublic | BindingFlags.Instance)
                     .Invoke(boot, null);
         }
@@ -131,6 +133,7 @@ public sealed partial class Probe : BaseUnityPlugin
                     Finish("PASS");
                     return;
                 }
+                CheckMenus();
                 CheckMenu();
                 profile.Write("value", "pilot");
                 Check(profile.Read("value", 2, (n, s) => s + n) == "pilot1", "migration");
@@ -163,6 +166,7 @@ public sealed partial class Probe : BaseUnityPlugin
                 if (frames < 100 || !RoutesComplete() || !DoorsComplete()) return;
                 Check(commands == 1, "native terminal call");
                 Check(Terminal.Available, "terminal restored after editor input cooldown");
+                CheckPauseMenu();
                 Check(lessonsDone == 1, "lesson completion");
                 attempt = Mission.Id;
                 Ok(MissionControl.Restart(), "restart");

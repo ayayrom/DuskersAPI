@@ -54,6 +54,13 @@ public sealed partial class Probe
                 break;
             case 1:
                 if (map == null || player == null || player.CurrentDockedDungeon == null || map.SelectedDungeon == null) return;
+                if (scenario == "campaign-screens")
+                {
+                    if (frames < 240) return;
+                    OpenPanels();
+                    phase = 79;
+                    break;
+                }
                 if (scenario.StartsWith("campaign-records"))
                 {
                     if (frames < 240) return;
@@ -282,6 +289,24 @@ public sealed partial class Probe
                 break;
             case 41:
                 if (frames < 30) return;
+                Finish("PASS");
+                return;
+            case 80:
+                if (frames < 25) return;
+                CheckInventoryPanel();
+                break;
+            case 81:
+                if (frames < 20) return;
+                CheckLanguage();
+                break;
+            case 82:
+                if (frames < 40) return;
+                CheckPanelClosed();
+                Ok(Boarding.Open(), "open boarding");
+                break;
+            case 83:
+                if (frames < 90) return;
+                CheckBoardingPanel();
                 Finish("PASS");
                 return;
             case 72:

@@ -44,6 +44,7 @@ static class LifecycleTests
         StoryTests.Run(first);
         ChallengeTests.Run();
         CommandTests.CheckAliases(first, second);
+        TranslationTests.Run(first);
         BoardTests.Run(first);
         EquipmentTests.Run(first, second);
         var service = new object();

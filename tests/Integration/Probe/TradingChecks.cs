@@ -58,6 +58,7 @@ public sealed partial class Probe
         Ok(Trading.StockUpgrade(DroneUpgradeType.Sensor), "list sensor");
         var panel = TradeUI.Instance;
         panel.Show();
+        Check(Screens.TradingPanel == panel && panel.IsShowing, "trading panel");
         var list = panel.DroneUpgradeListTrader;
         AccessTools.Field(typeof(TradeUI), "selectedList").SetValue(panel, list);
         list.GotFocus();

@@ -51,6 +51,7 @@ namespace DuskersAPI
             // which reads a save. Wait for the complete BepInEx plugin list.
             GameHooks.Install(harmony);
             Api.Start();
+            GameHooks.Started();
         }
 
         private void OnLevelWasLoaded(int level) => Api.SceneLoaded();

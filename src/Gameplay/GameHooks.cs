@@ -47,7 +47,11 @@ namespace DuskersAPI
             Api.Install(harmony, "guidance", typeof(ManualPatch), typeof(HintStartPatch), typeof(NoticePatch), typeof(AnswerPatch));
             Api.Install(harmony, "records", typeof(AchievementPatch));
             Api.Install(harmony, "console", typeof(SubmitPatch), typeof(CommandPatch), typeof(CommandResultPatch), typeof(PredictionPatch));
+            Api.Install(harmony, "menus", typeof(OpenMenuPatch), typeof(BootPatch), typeof(BootEndPatch),
+                typeof(ProgressPatch), typeof(LoadingTextPatch));
         }
+
+        internal static void Started() => Screens.ObserveBoot(UnityEngine.Object.FindObjectOfType<BootScreen>());
 
         internal static void Load()
         {
@@ -77,7 +81,9 @@ namespace DuskersAPI
         internal static void Update()
         {
             ScreenMarker.Update();
+            ScreenPanel.Update();
             Journal.Update();
+            Controls.Update();
             Challenges.CheckDeadline();
             Travel.Update();
             Navigation.Update();

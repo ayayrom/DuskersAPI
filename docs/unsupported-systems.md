@@ -479,15 +479,17 @@ See [terminal commands](terminal-commands.md) for registration, execution and in
 - [x] Text prediction
 
 ### Input and menus
-- [ ] Keyboard and controller bindings
-- [ ] Input focus and shortcut conflicts
-- [ ] Boot screens and loading transitions
-- [ ] Main, pause and options menus
-- [ ] Windows, dialogs and notifications
-- [ ] Boarding, trading and inventory panels
-- [ ] Tooltips, hints and status messages
-- [ ] Scaling, colors and accessibility
-- [ ] Localization
+
+See [input and menus](input-and-menus.md) for bindings, layers and UI extensions.
+- [x] Keyboard and controller bindings
+- [x] Input focus and shortcut conflicts
+- [x] Boot screens and loading transitions
+- [x] Main, pause and options menus
+- [x] Windows, dialogs and notifications
+- [x] Boarding, trading and inventory panels
+- [x] Tooltips, hints and status messages
+- [x] Scaling, colors and accessibility
+- [x] Localization
 
 ### Schematic and drone views
 - [ ] Camera switching and view events

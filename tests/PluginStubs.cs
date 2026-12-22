@@ -96,6 +96,7 @@ class SavePatch { }
 class SeedPatch { }
 static class GameHooks
 {
+    public static void Started() { }
     public static void Load() { }
     public static void Campaign(string id) { }
     public static void Stop() { }
