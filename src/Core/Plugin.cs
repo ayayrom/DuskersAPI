@@ -15,7 +15,7 @@ namespace DuskersAPI
         {
             try
             {
-                ModdedRun.Initialize();
+                ModdedRun.Initialize(message => Logger.LogWarning(message));
             }
             catch (System.Exception error)
             {
@@ -24,8 +24,6 @@ namespace DuskersAPI
                 return;
             }
 
-            Logger.LogInfo("Modded profile active. Steam score and achievement writes disabled. " +
-                ModdedRun.ProfileDirectory);
             Mission.ReportError = error => Logger.LogError(error);
             harmony = new Harmony(PluginId);
             try
@@ -41,8 +39,17 @@ namespace DuskersAPI
 
         private void Start()
         {
-            // Awake can run on the loader thread. Request a clean exit on Unity's main thread.
-            if (!ModdedRun.IsActive) Application.Quit();
+            try
+            {
+                string directory = ModdedRun.RequireProfile();
+                Logger.LogInfo("Modded profile active. Steam score and achievement writes disabled. " + directory);
+            }
+            catch (System.Exception error)
+            {
+                Logger.LogFatal("Cannot safely open the modded profile. Duskers will exit.");
+                Logger.LogFatal(error);
+                Application.Quit();
+            }
         }
 
         private void LateUpdate()

@@ -177,6 +177,7 @@ class Program
         CheckDemand();
         CheckRestart();
         CommandTests.Run();
+        ProfileModsTests.Run();
         ProfileTests.Run();
         var monitor = new MissionMonitor();
         var events = new List<string>();

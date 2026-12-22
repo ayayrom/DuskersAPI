@@ -6,8 +6,8 @@ See the [0.2.1 validation report](../tests/Validation.md) for tested behavior.
 The development build also supports [terminal commands](terminal-commands.md)
 and [automatic modded profiles](modded-runs.md).
 
-**Next priority** is to record which mods and versions a profile uses and
-handle missing mods before loading custom content.
+**Next priority** is to give each mod separate storage and define which data
+belongs to a profile, campaign or mission.
 
 - [API foundations](#api-foundations) cover shared needs across mods.
 - [Roadmap areas](#roadmap-areas) break planned systems into candidate features.
@@ -67,13 +67,15 @@ items. For example, one upgrade registry can support many different abilities.
 - [ ] Per-mod storage
 - [ ] Profile, campaign and mission scopes
 - [ ] Save and load events
-- [ ] Saved mod list
-- [ ] Version compatibility checks
-- [ ] Missing mod recovery
+- [x] Save the loaded BepInEx plugin IDs and versions for each modded profile
+- [x] Check for missing plugins and version changes before opening game files
+- [x] [Back up, warn and continue](modded-runs.md#what-happens-when-mods-change) when a plugin is missing or its version changes
+- [ ] Recover custom items and upgrades from missing plugins
 - [ ] Custom content serialization
 - [ ] Schema migrations
 - [ ] Interrupted write recovery
-- [ ] Backups and restoration
+- [x] Back up the full modded profile and [document manual restoration](modded-runs.md#restore-a-backup)
+- [ ] Restore backups in game
 
 ### Competitive safeguards
 - [x] Start a modded run whenever DuskersAPI loads, even as the only plugin
@@ -205,6 +207,7 @@ items. For example, one upgrade registry can support many different abilities.
 
 ### F3 mod management
 - [x] Show the isolated profile on the main menu and explain Steam restrictions in F3
+- [x] Show a backup warning and identify the backup folder in F3
 - [ ] Searchable mod list
 - [ ] Authors, versions and descriptions
 - [ ] Dependency status and conflicts
@@ -475,7 +478,8 @@ Example commands from the roadmap include `mods`, `help`, `commands`, `apiinfo`,
 - [ ] Automate isolated game integration tests
 - [x] Verify automatic isolation with DuskersAPI as the only plugin
 - [x] Verify that a blocked modded folder leaves the vanilla save unchanged
-- [ ] Modded save recovery tests
+- [x] Test plugin removal, version changes, malformed lists and failed backups
+- [ ] Test restoring full campaigns with custom content
 - [x] Steam leaderboard isolation tests with simulated writes
 - [x] Multi-mod command name conflict tests
 - [ ] Multi-mod conflict tests for other systems

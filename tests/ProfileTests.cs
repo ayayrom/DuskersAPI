@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using BepInEx;
+using BepInEx.Bootstrap;
 using DuskersAPI;
 using UnityEngine;
 
@@ -115,13 +117,34 @@ static class ProfileTests
             RejectActivation();
 
             RunProtection.Fail = false;
+            var root = original + "-Modded";
+            Directory.CreateDirectory(root);
+            var manifest = Path.Combine(root, ProfileMods.FileName);
+            File.WriteAllText(manifest, "DuskersAPI mods v1\n" + Plugin.PluginId + "=0.2.1\nmissing=1.0\nend\n");
+            Chainloader.PluginInfos.Add(Plugin.PluginId, new(new BepInPlugin(Plugin.PluginId, "API", "0.2.1")));
             var api = new Plugin();
             Invoke(api, "Awake");
             if (api.Logger.Fatal || !ModdedRun.IsActive || SteamWrites.Allow() ||
-                ModdedRun.ProfileDirectory != original + "-Modded")
+                ModdedRun.ProfileDirectory != null)
                 throw new Exception("Loading DuskersAPI alone did not activate protection in Awake");
+            ModdedRun.Enable();
+            try
+            {
+                GameFileHelper.GetBaseGameFileLocation();
+                throw new Exception("Opened the campaign with only a partial list of plugins");
+            }
+            catch (InvalidOperationException) { }
+            Chainloader.PluginInfos.Add("late", new(new BepInPlugin("late", "Late plugin", "1.0")));
+            Chainloader.Finish();
+            // Native file access can precede Unity Start.
+            if (GameFileHelper.GetBaseGameFileLocation() != root || !File.ReadAllText(manifest).Contains("late=1.0") ||
+                !File.ReadAllText(Path.Combine(ModdedRun.BackupDirectory, ProfileMods.FileName)).Contains("missing=1.0"))
+                throw new Exception("Plugin comparison did not precede game access");
+            if (api.Logger.Warning == null || !api.Logger.Warning.Contains("missing 1.0") ||
+                !api.Logger.Warning.Contains(ModdedRun.BackupDirectory))
+                throw new Exception("Missing plugin did not warn before opening the profile");
             Invoke(api, "Start");
-            if (Application.QuitRequested) throw new Exception("Exited a protected session");
+            if (Application.QuitRequested) throw new Exception("Exited after a successful backup");
             // Older plugins may still call Enable after DuskersAPI has loaded.
             ModdedRun.Enable();
             Invoke(api, "OnDestroy");

@@ -18,7 +18,11 @@ namespace DuskersAPI
             var previous = ___menuItems[___menuItems.Count - 1]?.Text?.underlyingMenuItem;
             var action = previous?.SelectAction;
             if (action?.Target is MainMenu && action.Method.Name == "ShowStats")
-                menuItem = new DuskersMenuItem("[F3] Mods (isolated profile)", KeyCode.F3, Open, ___menuItems.Count, false);
+            {
+                string label = ModdedRun.BackupDirectory == null
+                    ? "[F3] Mods (isolated profile)" : "[F3] Mods changed (backup saved)";
+                menuItem = new DuskersMenuItem(label, KeyCode.F3, Open, ___menuItems.Count, false);
+            }
         }
 
         private static void Open(DuskersMenuItem item)

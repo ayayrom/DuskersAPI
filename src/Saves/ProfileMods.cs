@@ -1,0 +1,117 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+
+namespace DuskersAPI
+{
+    // One manifest covers all three game modes in this profile.
+    internal static class ProfileMods
+    {
+        internal const string FileName = "DuskersAPI.mods";
+        private const string Header = "DuskersAPI mods v1";
+
+        internal static string Check(string directory, IDictionary<string, Version> plugins, out string warning)
+        {
+            warning = null;
+            var current = new SortedDictionary<string, Version>(plugins, StringComparer.Ordinal);
+            if (!current.ContainsKey(Plugin.PluginId))
+                throw new InvalidOperationException("DuskersAPI is missing from the loaded plugin list.");
+
+            string path = Path.Combine(directory, FileName);
+            bool exists = File.Exists(path);
+            if (exists)
+            {
+                RejectLink(path);
+                var saved = Read(path);
+                if (saved == null)
+                    warning = "The saved plugin list is incomplete or unreadable.";
+                else
+                {
+                    var changes = new List<string>();
+                    foreach (var entry in saved)
+                    {
+                        if (!current.TryGetValue(entry.Key, out var version))
+                            changes.Add("Missing " + entry.Key + " " + entry.Value);
+                        else if (!entry.Value.Equals(version))
+                            changes.Add(entry.Key + " changed from " + entry.Value + " to " + version);
+                    }
+                    if (changes.Count == 0 && saved.Count == current.Count) return null;
+                    if (changes.Count != 0) warning = string.Join(". ", changes.ToArray()) + ".";
+                }
+            }
+            else if (Directory.GetFileSystemEntries(directory).Length != 0)
+                warning = "Existing profile has no saved plugin list.";
+
+            // Finish the entire backup before recording the new versions or allowing game I/O.
+            string backup = warning == null ? null : Backup(directory);
+            var text = new StringBuilder().AppendLine(Header);
+            foreach (var entry in current)
+                text.Append(entry.Key).Append('=').AppendLine(entry.Value.ToString());
+            text.AppendLine("end");
+            string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                File.WriteAllText(temp, text.ToString());
+                if (exists) File.Replace(temp, path, null);
+                else File.Move(temp, path);
+            }
+            finally
+            {
+                if (File.Exists(temp)) File.Delete(temp);
+            }
+            return backup;
+        }
+
+        private static Dictionary<string, Version> Read(string path)
+        {
+            string[] lines = File.ReadAllLines(path);
+            if (lines.Length < 3 || lines[0] != Header || lines[lines.Length - 1] != "end") return null;
+            var saved = new Dictionary<string, Version>(StringComparer.Ordinal);
+            for (int i = 1; i < lines.Length - 1; i++)
+            {
+                string[] parts = lines[i].Split('=');
+                if (parts.Length != 2 || parts[0].Length == 0 || saved.ContainsKey(parts[0])) return null;
+                try { saved.Add(parts[0], new Version(parts[1])); }
+                catch (ArgumentException) { return null; }
+                catch (FormatException) { return null; }
+                catch (OverflowException) { return null; }
+            }
+            return saved.ContainsKey(Plugin.PluginId) ? saved : null;
+        }
+
+        private static string Backup(string directory)
+        {
+            string root = directory + "-Backups";
+            Directory.CreateDirectory(root);
+            RejectLink(root);
+            string name = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)
+                + "-" + Guid.NewGuid().ToString("N").Substring(0, 8);
+            string target = Path.Combine(root, name);
+            string partial = target + ".partial";
+            CopyDirectory(directory, partial);
+            Directory.Move(partial, target);
+            return target;
+        }
+
+        private static void CopyDirectory(string source, string destination)
+        {
+            if (Directory.Exists(destination)) throw new IOException("Backup path already exists: " + destination);
+            Directory.CreateDirectory(destination);
+            foreach (string entry in Directory.GetFileSystemEntries(source))
+            {
+                RejectLink(entry);
+                string copy = Path.Combine(destination, Path.GetFileName(entry));
+                if (Directory.Exists(entry)) CopyDirectory(entry, copy);
+                else File.Copy(entry, copy);
+            }
+        }
+
+        private static void RejectLink(string path)
+        {
+            if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+                throw new IOException("Cannot back up a linked file or folder: " + path);
+        }
+    }
+}

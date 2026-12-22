@@ -6,7 +6,14 @@ namespace BepInEx
 {
     sealed class BepInPlugin : Attribute
     {
-        public BepInPlugin(string id, string name, string version) { }
+        public string GUID { get; }
+        public Version Version { get; }
+
+        public BepInPlugin(string id, string name, string version)
+        {
+            GUID = id;
+            Version = new Version(version);
+        }
     }
 
     public class BaseUnityPlugin
@@ -17,9 +24,26 @@ namespace BepInEx
     sealed class TestLogger
     {
         public bool Fatal;
+        public string Warning;
+        public void LogWarning(object message) => Warning = message.ToString();
         public void LogFatal(object message) => Fatal = true;
         public void LogInfo(object message) { }
         public void LogError(object message) => throw new Exception(message.ToString());
+    }
+}
+
+namespace BepInEx.Bootstrap
+{
+    static class Chainloader
+    {
+        internal record PluginInfo(BepInPlugin Metadata);
+        public static System.Collections.Generic.Dictionary<string, PluginInfo> PluginInfos = new();
+        private static bool _loaded;
+        public static void Finish()
+        {
+            if (_loaded) throw new InvalidOperationException("Loader already finished");
+            _loaded = true;
+        }
     }
 }
 
