@@ -38,13 +38,14 @@ static class GlobalSettings
 
 class Room : UnityObject
 {
+    public int GetInstanceID() => GetHashCode();
     public string LabelSimple;
     public bool boardingVessel, hasBeenDiscovered, isExplored, isPowered;
 }
 
 class Drone : UnityObject
 {
-    public int Id, DroneNumber;
+    public int Id, DroneNumber, InternalID;
     public int GetInstanceID() => Id;
     public string DroneName;
     public float CurrentHitPoints, TotalHitpoints;
@@ -202,7 +203,7 @@ class Program
         var ship = new Room { LabelSimple = "r1", boardingVessel = true };
         var room = new Room { LabelSimple = "r1\0", isPowered = true, hasBeenDiscovered = true };
         dungeon.rooms = new[] { ship, null, room };
-        var drone = new Drone { Id = 7, DroneNumber = 3, DroneName = "Ada", CurrentRoom = ship,
+        var drone = new Drone { Id = 7, InternalID = 17, DroneNumber = 3, DroneName = "Ada", CurrentRoom = ship,
             CurrentHitPoints = 80, TotalHitpoints = 100 };
         fleet.dronesList = new List<Drone> { null, drone };
         fleet.CurrentDrone = drone;
@@ -210,6 +211,7 @@ class Program
         var first = Mission.Current;
         Check(events.Count == 1 && errors == 1 && !first.HasStarted, "Load or error isolation failed");
         Check(first.Drones.Count == 1 && first.SelectedDrone == first.GetDrone(3), "Fleet lookup failed");
+        Check(first.GetDroneById(17) == first.SelectedDrone && first.GetDroneById(0) == null, "Persistent ID lookup");
         Check(first.GetDrone(1) == null && first.GetRoom(null) == null, "Missing lookup failed");
         Check(first.Rooms.Count == 2 && first.GetRoom("R10").IsPowered, "Room lookup failed");
         monitor.Update(2.01f);

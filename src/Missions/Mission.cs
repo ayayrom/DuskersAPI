@@ -15,6 +15,7 @@ namespace DuskersAPI
         public static MissionSnapshot Current => active?.Read(previousDrones);
         /// <summary>Unique to this mission attempt. Null between missions.</summary>
         public static string Id { get; private set; }
+        internal static bool IsCurrent => active != null && active.IsCurrent;
         public static event Action<MissionSnapshot> Loaded;
         public static event Action<MissionSnapshot> Started;
 
@@ -81,6 +82,7 @@ namespace DuskersAPI
             active = null;
             Id = null;
             ModStorage.EndMission();
+            GameHooks.Unload();
             previousDrones = null;
             if (last == null) return;
             Raise(unloaded, last);

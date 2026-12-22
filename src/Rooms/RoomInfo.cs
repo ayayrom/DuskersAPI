@@ -2,6 +2,8 @@ namespace DuskersAPI
 {
     public sealed class RoomInfo
     {
+        internal int InstanceId { get; }
+        public string MissionId { get; }
         public string Label { get; }
         public bool IsBoardingVessel { get; }
         public bool IsDiscovered { get; }
@@ -10,6 +12,8 @@ namespace DuskersAPI
 
         internal RoomInfo(Room room)
         {
+            InstanceId = room.GetInstanceID();
+            MissionId = Mission.Id;
             Label = ReadLabel(room);
             IsBoardingVessel = room.boardingVessel;
             IsDiscovered = room.hasBeenDiscovered;

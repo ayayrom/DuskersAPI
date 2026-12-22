@@ -6,6 +6,7 @@ mission snapshots and events. The development build adds
 and F3 management](modded-runs.md) and the features marked below.
 
 [Mod storage](storage.md) covers profile, campaign and mission data.
+See [drone controls](drone-control.md) for live handles, routing and events.
 Run the [isolated game checks](../tests/Integration/README.md) against a local installation.
 
 - [API foundations](#api-foundations) cover shared needs across mods.
@@ -32,10 +33,10 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Harmony patch compatibility
 
 ### Objects and actions
-- [ ] Persistent IDs and lookups
-- [ ] Stale reference checks
+- [x] Persistent IDs and lookups
+- [x] Stale reference checks
 - [x] Mission and campaign identifiers
-- [ ] Advanced Unity object access
+- [x] Advanced Unity object access
 - [x] Main-thread scheduling
 - [x] Pending task cancellation
 - [x] Action validation
@@ -102,15 +103,15 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Handler error isolation
 
 ### Drone control
-- [ ] Selection controls and events
-- [ ] Movement, turning and braking
-- [ ] Room and coordinate navigation
-- [ ] Movement cancellation
-- [ ] Damage and repair
-- [ ] Disable and revive
-- [ ] Spawn, recover and remove
-- [ ] Rename, renumber and reorder
-- [ ] Health, speed and upgrade slots
+- [x] Selection controls and events
+- [x] Movement, turning and braking
+- [x] Room and coordinate navigation
+- [x] Movement cancellation
+- [x] Damage and repair
+- [x] Disable and revive
+- [x] Spawn, recover and remove
+- [x] Rename, renumber and reorder
+- [x] Health, speed and upgrade slots
 
 ### Rooms and power
 - [ ] Room geometry and coordinates
@@ -124,7 +125,7 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [ ] Generator controls
 - [ ] Power routing
 - [ ] Power change events
-- [ ] Immediate room transition events
+- [x] Immediate room transition events
 
 ### Doors and airlocks
 - [ ] Door and airlock lookup
@@ -232,24 +233,24 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [ ] Salvage and mission summaries
 
 ### Fleet and recovery
-- [ ] Engine and handling traits
+- [x] Engine and handling traits
 - [ ] Drone notes
 - [ ] Mission and travel history
-- [ ] Manual and autonomous control
-- [ ] Self-destruction
-- [ ] Abandoned drone salvage
+- [x] Manual and autonomous control
+- [x] Self-destruction
+- [x] Abandoned drone salvage
 - [ ] Companion encounters and rescue
-- [ ] Damage, destruction and recovery events
+- [x] Damage, destruction and recovery events
 
 ### Navigation
-- [ ] Position, heading and velocity
-- [ ] Waypoints and reachability
-- [ ] Pathfinding costs
-- [ ] Obstacle avoidance
-- [ ] Blocked routes and door delays
-- [ ] Arrival and collision events
-- [ ] Movement command queues
-- [ ] Towing and release
+- [x] Position, heading and velocity
+- [x] Waypoints and reachability
+- [x] Pathfinding costs
+- [x] Obstacle avoidance
+- [x] Blocked routes and door delays
+- [x] Arrival and collision events
+- [x] Movement command queues
+- [x] Towing and release
 
 ### Shipboard devices
 - [ ] Terminal capabilities and connections
@@ -303,7 +304,7 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [ ] Custom damage types
 - [ ] Direct and area damage
 - [ ] Radiation and impact damage
-- [ ] Damage interception
+- [x] Damage interception
 - [ ] Resistances, immunities and stuns
 - [ ] Combat and death events
 - [ ] Enemy salvage drops

@@ -3,6 +3,9 @@ namespace DuskersAPI
     public sealed class DroneInfo
     {
         internal int InstanceId { get; }
+        public string MissionId { get; }
+        /// <summary>Native campaign fleet ID. A nonpositive value has no persistent identity.</summary>
+        public int PersistentId { get; }
         public int Number { get; }
         public string Name { get; }
         public float Health { get; }
@@ -14,7 +17,8 @@ namespace DuskersAPI
         internal bool Matches(Drone drone)
         {
             var room = drone.CurrentRoom;
-            return InstanceId == drone.GetInstanceID() && Number == drone.DroneNumber &&
+            return MissionId == Mission.Id && InstanceId == drone.GetInstanceID() &&
+                PersistentId == drone.InternalID && Number == drone.DroneNumber &&
                 Name == drone.DroneName && Health == drone.CurrentHitPoints &&
                 MaxHealth == drone.TotalHitpoints && IsDead == drone.IsDead &&
                 IsDisabled == drone.IsDisabledButAlive &&
@@ -24,6 +28,8 @@ namespace DuskersAPI
         internal DroneInfo(Drone drone)
         {
             InstanceId = drone.GetInstanceID();
+            MissionId = Mission.Id;
+            PersistentId = drone.InternalID;
             Number = drone.DroneNumber;
             Name = drone.DroneName;
             Health = drone.CurrentHitPoints;

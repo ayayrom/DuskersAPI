@@ -47,6 +47,9 @@ namespace DuskersAPI
                 Application.Quit();
                 return;
             }
+            // Compiling gameplay patches can run GlobalSettings' type initializer,
+            // which reads a save. Wait for the complete BepInEx plugin list.
+            GameHooks.Install(harmony);
             Api.Start();
         }
 
@@ -58,6 +61,7 @@ namespace DuskersAPI
             Api.Update();
             if (monitor == null) monitor = new MissionMonitor();
             monitor.Update(Time.realtimeSinceStartup);
+            GameHooks.Update();
         }
 
         private void OnDestroy()

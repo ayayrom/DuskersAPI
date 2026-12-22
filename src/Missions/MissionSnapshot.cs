@@ -72,6 +72,14 @@ namespace DuskersAPI
             return null;
         }
 
+        public DroneInfo GetDroneById(int persistentId)
+        {
+            if (persistentId <= 0) return null;
+            for (int i = 0; i < Drones.Count; i++)
+                if (Drones[i].PersistentId == persistentId) return Drones[i];
+            return null;
+        }
+
         /// <summary>Look up a room label such as r2, ignoring case. Returns null if absent.</summary>
         public RoomInfo GetRoom(string label)
         {

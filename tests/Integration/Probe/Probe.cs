@@ -144,10 +144,12 @@ public sealed partial class Probe : BaseUnityPlugin
                 if (Mission.Current == null || !Mission.Current.HasStarted || frames < 400) return;
                 Check(mission.Read("name") == "training" && Mission.Current.Id == mission.ScopeId, "mission");
                 Check(Mission.Current.Drones.Count == 2 && Mission.Current.Rooms.Count == 5, "training snapshot");
+                CheckDrones();
+                CheckRoutes();
                 ConsoleWindow3.Instance.InjectCommandText("apiprobe");
                 break;
             case 3:
-                if (frames < 100) return;
+                if (frames < 100 || !RoutesComplete()) return;
                 Check(commands == 1, "native terminal call");
                 ConsoleWindow3.Instance.InjectCommandText("exit");
                 break;
@@ -158,6 +160,7 @@ public sealed partial class Probe : BaseUnityPlugin
             case 5:
                 if (Mission.Current != null || MainMenu.Instance == null || frames < 50) return;
                 Check(!mission.IsCurrent, "mission storage should expire");
+                CheckStale();
                 Check(scenes >= 3, "only " + scenes + " scene events");
                 Check(campaigns >= 2, "only " + campaigns + " campaign events");
                 Finish("PASS");
