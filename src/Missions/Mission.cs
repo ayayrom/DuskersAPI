@@ -51,9 +51,11 @@ namespace DuskersAPI
 
             if (loading && Loaded != null) Raise(Loaded, Current);
             if (starting && Started != null) Raise(Started, Current);
+            if (loading && Api.MissionLoaded.Count != 0) Api.MissionLoaded.Raise(Current);
+            if (starting && Api.MissionStarted.Count != 0) Api.MissionStarted.Raise(Current);
 
             // Unload can happen after Unity has destroyed both managers.
-            if (unloaded != null) monitor.Read(previousDrones);
+            if (unloaded != null || Api.MissionUnloaded.Count != 0) monitor.Read(previousDrones);
             if (roomChanged == null) return;
 
             var before = previousDrones;
@@ -80,7 +82,9 @@ namespace DuskersAPI
             Id = null;
             ModStorage.EndMission();
             previousDrones = null;
-            if (last != null) Raise(unloaded, last);
+            if (last == null) return;
+            Raise(unloaded, last);
+            Api.MissionUnloaded.Raise(last);
         }
 
         internal static void Raise<T>(Action<T> handlers, T value)

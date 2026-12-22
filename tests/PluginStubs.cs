@@ -4,7 +4,7 @@ using DuskersAPI;
 // Run the real plugin lifecycle without loading Unity, BepInEx or Harmony.
 namespace BepInEx
 {
-    sealed class BepInPlugin : Attribute
+    public sealed class BepInPlugin : Attribute
     {
         public string GUID { get; }
         public Version Version { get; }
@@ -18,8 +18,11 @@ namespace BepInEx
 
     public class BaseUnityPlugin
     {
+        public BepInPluginInfo Info { get; set; }
         internal TestLogger Logger { get; } = new();
     }
+
+    public record BepInPluginInfo(BepInPlugin Metadata);
 
     sealed class TestLogger
     {
@@ -58,6 +61,15 @@ namespace UnityEngine
     static class Time
     {
         public static float realtimeSinceStartup => 0;
+    }
+}
+
+namespace UnityEngine.SceneManagement
+{
+    static class SceneManager
+    {
+        public static Scene GetActiveScene() => new Scene("MenuScene");
+        public record Scene(string name);
     }
 }
 

@@ -134,6 +134,7 @@ static class ProfileTests
             Chainloader.PluginInfos.Add(Plugin.PluginId, new(new BepInPlugin(Plugin.PluginId, "API", "0.2.1")));
             var api = new Plugin();
             Invoke(api, "Awake");
+            LifecycleTests.Awake();
             if (api.Logger.Fatal || !ModdedRun.IsActive || SteamWrites.Allow() ||
                 ModdedRun.ProfileDirectory != null)
                 throw new Exception("Loading DuskersAPI alone did not activate protection in Awake");
@@ -154,11 +155,13 @@ static class ProfileTests
                 !api.Logger.Warning.Contains(ModdedRun.BackupDirectory))
                 throw new Exception("Missing plugin did not warn before opening the profile");
             Invoke(api, "Start");
+            LifecycleTests.Start();
             StorageTests.Run(root);
             if (Application.QuitRequested) throw new Exception("Exited after a successful backup");
             // Older plugins may still call Enable after DuskersAPI has loaded.
             ModdedRun.Enable();
             Invoke(api, "OnDestroy");
+            LifecycleTests.Shutdown();
             if (!RunProtection.Installed || SteamWrites.Allow() ||
                 GameFileHelper.GetBaseGameFileLocation() != original + "-Modded")
                 throw new Exception("Protection was reinstalled or removed during shutdown");

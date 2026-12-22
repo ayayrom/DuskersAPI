@@ -26,7 +26,12 @@ namespace DuskersAPI
 
         internal static void Identify(UniverseSaveFile universe)
         {
-            try { Campaign.Identify(universe); }
+            try
+            {
+                Campaign.Identify(universe);
+                // A menu action can change modes again before the next LateUpdate.
+                Api.RefreshCampaign();
+            }
             catch (Exception error) { Mission.ReportError?.Invoke(error); }
         }
     }

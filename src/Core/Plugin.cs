@@ -26,18 +26,9 @@ namespace DuskersAPI
 
             Mission.ReportError = error => Logger.LogError(error);
             harmony = new Harmony(PluginId);
-            try
-            {
-                harmony.PatchAll(typeof(ModsMenuPatch));
-                harmony.PatchAll(typeof(LoadPatch));
-                harmony.PatchAll(typeof(SavePatch));
-                harmony.PatchAll(typeof(SeedPatch));
-                Logger.LogInfo("Mods menu patch loaded (F3).");
-            }
-            catch (System.Exception error)
-            {
-                Logger.LogError(error);
-            }
+            Api.Initialize();
+            Api.Install(harmony, "mods-menu", typeof(ModsMenuPatch));
+            Api.Install(harmony, "save-events", typeof(LoadPatch), typeof(SavePatch), typeof(SeedPatch));
         }
 
         private void Start()
@@ -52,12 +43,17 @@ namespace DuskersAPI
                 Logger.LogFatal("Cannot safely open the modded profile. Duskers will exit.");
                 Logger.LogFatal(error);
                 Application.Quit();
+                return;
             }
+            Api.Start();
         }
+
+        private void OnLevelWasLoaded(int level) => Api.SceneLoaded();
 
         private void LateUpdate()
         {
-            if (!ModdedRun.IsActive) return;
+            if (!ModdedRun.IsActive || !Api.IsReady) return;
+            Api.Update();
             if (monitor == null) monitor = new MissionMonitor();
             monitor.Update(Time.realtimeSinceStartup);
         }
@@ -67,6 +63,7 @@ namespace DuskersAPI
             try { monitor?.Unload(); }
             finally
             {
+                Api.Shutdown();
                 Terminal.Shutdown();
                 Mission.ReportError = null;
                 harmony?.UnpatchSelf();

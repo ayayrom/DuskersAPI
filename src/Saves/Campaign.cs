@@ -11,6 +11,7 @@ namespace DuskersAPI
         // be reused after a reset. Let the game erase/clone the ID with the universe.
         internal static void Identify(UniverseSaveFile universe)
         {
+            Api.CampaignDirty();
             if (universe == null || universe.GetSetting("UNIVERSE_SEED", "") == "" ||
                 universe.GetSetting(Marker, "") != "") return;
             universe.SaveSetting(Marker, Guid.NewGuid().ToString("N"));
@@ -38,6 +39,7 @@ namespace DuskersAPI
 
         internal static void Notify(string type, string path, bool loading)
         {
+            if (type == "UniverseSaveFile" || type == "GameSaveFile") Api.CampaignDirty();
             var handlers = loading ? Loaded : Saved;
             if (handlers == null || reporting || string.IsNullOrEmpty(path)) return;
 

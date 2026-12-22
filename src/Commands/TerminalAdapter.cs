@@ -85,7 +85,13 @@ namespace DuskersAPI
 
             command.Handled = true;
             var context = new CommandContext(console, command, partOfMultiCommand, mission);
-            try { entry.Handler(context); }
+            try
+            {
+                var owner = Mods.Find(entry.Owner);
+                if (owner == null) entry.Handler(context);
+                else if (!owner.Invoke("command " + context.Name, entry.Handler, context))
+                    ConsoleWindow3.SendConsoleResponse(entry.Owner + ": command failed.", ConsoleMessageType.Error);
+            }
             catch (Exception error)
             {
                 string message = entry.Owner + ": command '" + context.Name + "' failed.";

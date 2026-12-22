@@ -21,32 +21,34 @@ items. For example, one upgrade registry can support many different abilities.
 ## API foundations
 
 ### Compatibility and lifecycle
-- [ ] Game and API version checks
-- [ ] Feature detection
-- [ ] Mod initialization and shutdown
-- [ ] API readiness events
-- [ ] Scene and campaign events
-- [ ] Registration ownership and cleanup
-- [ ] Dependency and load order diagnostics
-- [ ] Harmony patch compatibility
+
+See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
+- [x] Game and API version checks
+- [x] Feature detection
+- [x] Mod initialization and shutdown
+- [x] API readiness events
+- [x] Scene and campaign events
+- [x] Registration ownership and cleanup
+- [x] Dependency and load order diagnostics
+- [x] Harmony patch compatibility
 
 ### Objects and actions
 - [ ] Persistent IDs and lookups
 - [ ] Stale reference checks
 - [x] Mission and campaign identifiers
 - [ ] Advanced Unity object access
-- [ ] Main-thread scheduling
-- [ ] Pending task cancellation
-- [ ] Action validation
-- [ ] Results and failure reasons
+- [x] Main-thread scheduling
+- [x] Pending task cancellation
+- [x] Action validation
+- [x] Results and failure reasons
 
 ### Events
-- [ ] Before and after hooks
-- [ ] Cancellable events
-- [ ] Handler priorities
-- [ ] Automatic event unsubscription
-- [ ] Per-mod error reporting
-- [ ] Event tracing
+- [x] Before and after hooks
+- [x] Cancellable events
+- [x] Handler priorities
+- [x] Automatic event unsubscription
+- [x] Per-mod error reporting
+- [x] Event tracing
 
 ### Content registration
 - [ ] Namespaced IDs
@@ -79,7 +81,7 @@ items. For example, one upgrade registry can support many different abilities.
 
 ### Competitive safeguards
 - [x] Start a modded run whenever DuskersAPI loads, even as the only plugin
-- [ ] Automatic detection of mods that bypass the API
+- [x] Automatic detection of mods that bypass the API
 - [x] Block Steam leaderboard submissions during modded runs
 - [x] Block Steam statistics and achievement changes through shutdown
 
@@ -459,11 +461,11 @@ items. For example, one upgrade registry can support many different abilities.
 ## Developer support
 
 ### Mod integration
-- [ ] Shared services between mods
+- [x] Shared services between mods
 - [ ] Mod load profiles
 - [ ] Content and subscription diagnostics
 - [ ] Crash and compatibility reports
-- [ ] Per-mod performance measurements
+- [x] Per-mod performance measurements
 
 ### Documentation and examples
 - [ ] Starter projects
@@ -482,6 +484,6 @@ Example commands from the roadmap include `mods`, `help`, `commands`, `apiinfo`,
 - [ ] Test restoring full campaigns with custom content
 - [x] Steam leaderboard isolation tests with simulated writes
 - [x] Multi-mod command name conflict tests
-- [ ] Multi-mod conflict tests for other systems
+- [x] Multi-mod conflict tests for other systems
 - [ ] In-game allocation checks
 - [ ] Automated gameplay checks across platforms

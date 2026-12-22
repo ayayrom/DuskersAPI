@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Reflection;
 using BepInEx;
+using HarmonyLib;
 using DuskersAPI;
 using UnityEngine;
 
@@ -9,11 +10,21 @@ using UnityEngine;
 [BepInDependency(Plugin.PluginId)]
 public sealed partial class Probe : BaseUnityPlugin
 {
+    [HarmonyPatch(typeof(GameFileHelper), nameof(GameFileHelper.AliasFullPath))]
+    private static class ProbePatch
+    {
+        private static void Postfix() { }
+    }
     private const string Id = "test.duskers.integration";
     private string scenario;
     private int phase, frames, saves, loads, commands;
     private bool done;
     private ModStorage mission;
+    private ModContext mod;
+    private bool ready;
+    private bool started;
+    private int scenes;
+    private int campaigns;
     private static string Root => Paths.GameRootPath;
 
     private static void Check(bool ok, string message)
@@ -36,7 +47,11 @@ public sealed partial class Probe : BaseUnityPlugin
         scenario = File.ReadAllText(Path.Combine(Root, "scenario.txt"));
         Campaign.Loaded += e => loads++;
         Campaign.Saved += e => saves++;
-        Terminal.Register(Id, "apiprobe", "Integration test", "apiprobe", c => commands++);
+        mod = Mods.Register(this, "Probe", "Exercises API features", start: context => started = true);
+        Api.Ready.Subscribe(mod, version => ready = true);
+        Api.SceneChanged.Subscribe(mod, change => scenes++);
+        Api.CampaignChanged.Subscribe(mod, change => campaigns++);
+        mod.Command("apiprobe", "Integration test", "apiprobe", c => commands++);
     }
 
     private void OnLevelWasLoaded(int level)
@@ -71,6 +86,16 @@ public sealed partial class Probe : BaseUnityPlugin
                 }
                 if (MainMenu.Instance == null || MenuPanelUI.Instance == null || frames < 80) return;
                 Check(ModdedRun.IsActive && ModdedRun.ProfileDirectory.EndsWith("Duskers-Modded"), "profile");
+                Check(ready && started && scenes > 0 && Api.IsReady && GameThread.IsCurrent, "startup");
+                Check(Api.IsCompatible(new Version(0, 2), "1.205") && Api.Supports("save-events"), "versions");
+                var plugins = ModDiagnostics.Plugins();
+                Check(plugins.Length == 2 && plugins[1].Id == Id && plugins[1].UsesApi &&
+                    plugins[1].Issues.Length == 0 && plugins[1].Dependencies.Length == 1 &&
+                    ModDiagnostics.Report().Contains(Id), "loader metadata");
+                var method = typeof(GameFileHelper).GetMethod(nameof(GameFileHelper.AliasFullPath));
+                using (mod.Patch(typeof(ProbePatch)))
+                    Check(ModDiagnostics.PatchOwners(method).Length == 1, "owned patch missing");
+                Check(ModDiagnostics.PatchOwners(method).Length == 0, "owned patch left installed");
                 var profile = ModStorage.Open(Id, SaveScope.Profile);
                 if (scenario == "reload")
                 {
@@ -117,6 +142,8 @@ public sealed partial class Probe : BaseUnityPlugin
             case 5:
                 if (Mission.Current != null || MainMenu.Instance == null || frames < 50) return;
                 Check(!mission.IsCurrent, "mission storage should expire");
+                Check(scenes >= 3, "only " + scenes + " scene events");
+                Check(campaigns >= 2, "only " + campaigns + " campaign events");
                 Finish("PASS");
                 return;
         }

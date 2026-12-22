@@ -5,7 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="Integration/**/*.cs" />
-    <Compile Include="../src/Core/Plugin.cs" />
+    <Compile Include="../src/Core/*.cs" />
     <Compile Include="../src/Missions/*.cs;../src/Drones/*.cs;../src/Rooms/*.cs;../src/Commands/*.cs;../src/Saves/*.cs" />
   </ItemGroup>
 </Project>

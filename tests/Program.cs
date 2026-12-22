@@ -30,6 +30,7 @@ class DroneManager : UnityObject
 
 static class GlobalSettings
 {
+    public static class Constants { public const float GAME_VERSION = 1.205f; }
     public static bool IsTutorial;
     public static bool MissionStarted;
     public static float MissionTime;

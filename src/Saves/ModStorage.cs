@@ -20,6 +20,7 @@ namespace DuskersAPI
         /// <summary>Open on the main thread from Start or later. Reopen after a scope change.</summary>
         public static ModStorage Open(string pluginId, SaveScope scope)
         {
+            if (Api.IsReady) GameThread.Require();
             if (string.IsNullOrEmpty(pluginId) || !Chainloader.PluginInfos.ContainsKey(pluginId))
                 throw new ArgumentException("Use the GUID of a loaded BepInEx plugin.", nameof(pluginId));
             return new ModStorage(ModdedRun.RequireProfile(), pluginId, scope);
@@ -49,6 +50,7 @@ namespace DuskersAPI
 
         private string Address(string key)
         {
+            if (Api.IsReady) GameThread.Require();
             if (!IsCurrent) throw new InvalidOperationException("This storage scope has expired.");
             if (string.IsNullOrEmpty(key) || key.Length > 200)
                 throw new ArgumentException("Use a key of 1 to 200 characters.", nameof(key));
