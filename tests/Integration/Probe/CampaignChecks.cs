@@ -121,16 +121,21 @@ public sealed partial class Probe
             case 8:
                 if (frames < 24) return;
                 GatherDrop();
+                TestHazards();
+                break;
+            case 9:
+                if (!HazardsComplete()) return;
                 Ok(MissionControl.SetSpeed(3), "extraction speed");
                 var result = MissionControl.Extract();
                 if (!result.Succeeded) Ok(MissionControl.Extract(), "exit after warning");
                 break;
-            case 9:
+            case 10:
                 if (frames % 180 == 0 && DungeonManager.Instance != null)
                     Log("exit " + DungeonManager.Instance.IsExiting + " paused " + GlobalSettings.IsGamePaused + " window " + GameplayManager.Instance.WindowState);
                 if (map == null || map.SelectedDungeon == null || frames < 90) return;
                 Check(Cargo.Get(Supply.Rations) == 8 && Cargo.Capacity == 25, "saved stock on the map");
                 CheckReport();
+                Check(hazardsReady && pending.IsCancelled, "timer cleared on unload");
                 Check(delivered == 2 && Equipment.Current.Count(mod.ContentIdFor("part")) == 2 &&
                     MissionControl.Last.ScrapCollected == 1, "custom salvage delivery " + delivered);
                 SaveCampaignIdentity(player);

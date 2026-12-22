@@ -24,6 +24,8 @@ namespace DuskersAPI
             Api.Install(harmony, "vents", typeof(VentPatch));
             Api.Install(harmony, "loot", typeof(LootTransferPatch));
             Api.Install(harmony, "weapons", typeof(FlightPatch));
+            Api.Install(harmony, "hazards", typeof(EnvironmentPatch), typeof(RadiationPatch),
+                typeof(BreachPatch), typeof(SuctionPatch));
         }
 
         internal static void Load()
@@ -40,6 +42,8 @@ namespace DuskersAPI
         {
             Navigation.Update();
             Combat.Advance();
+            if (World.IsLoaded && GlobalSettings.MissionStarted && !GlobalSettings.IsGamePaused &&
+                !DungeonManager.Instance.IsExiting) Hazards.Advance(UnityEngine.Time.deltaTime);
             DoorTimers.Update();
             Equipment.Update();
         }
@@ -49,6 +53,7 @@ namespace DuskersAPI
             MissionControl.Unload();
             Enemies.Clear();
             Combat.Clear();
+            Hazards.ClearTimers();
             Loot.bonuses.Clear();
             Equipment.Exit();
             DroneDeathPatch.Clear();

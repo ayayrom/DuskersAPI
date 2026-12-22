@@ -33,6 +33,25 @@ static class EquipmentTests
     internal static void Run(ModContext a, ModContext b)
     {
         var host = new Host();
+        int hazardCount = 0;
+        using (var timer = new HazardTimer(a, "test", t => hazardCount++, 1, 0.25f, 1, 2, 123))
+        {
+            timer.Tick(0.5f);
+            Check(hazardCount == 0, "Early hazard");
+            timer.Tick(0.5f);
+            timer.Tick(1);
+            Check(hazardCount == 1 && timer.Remaining == 1, "Hazard cooldown");
+            timer.Tick(1);
+            Check(hazardCount == 2 && timer.Occurrences == 2, "Hazard repeat");
+            timer.Dispose();
+            timer.Tick(10);
+            Check(hazardCount == 2, "Stopped hazard");
+        }
+        using (var never = new HazardTimer(a, "never", t => hazardCount++, 0, 0, 0, 0, 123))
+        {
+            never.Tick(1);
+            Check(hazardCount == 2 && never.IsCancelled && never.Checks == 1, "Probability zero");
+        }
         var table = new LootTable(new LootEntry(null), new LootEntry(new Ingredient("test.a:metal", 2), 2));
         Check(table.Roll(12) == table.Roll(12), "Loot stream changed for identical seeds");
         var bag = new Loadout(host, null);

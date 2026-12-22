@@ -187,17 +187,19 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Lure, stealth and probe reactions
 
 ### Hazards and timed events
-- [ ] Custom environmental events
-- [ ] Timing, probability and cooldowns
-- [ ] Pressure loss and recovery
-- [ ] Vacuum suction and ejection
-- [ ] Radiation sources, spread and exposure
-- [ ] Radiation containment and venting
-- [ ] Decontamination
-- [ ] Asteroid impacts and debris
-- [ ] Hull breaches and room destruction
+
+See [hazards](hazards.md) for the mission clock, pressure and radiation.
+- [x] Custom environmental events
+- [x] Timing, probability and cooldowns
+- [x] Pressure loss and recovery
+- [x] Vacuum suction and ejection
+- [x] Radiation sources, spread and exposure
+- [x] Radiation containment and venting
+- [x] Decontamination
+- [x] Asteroid impacts and debris
+- [x] Hull breaches and room destruction
 - [x] Vent activity and outbreaks
-- [ ] Hazard change events
+- [x] Hazard change events
 
 ### Ship generation
 - [ ] Custom generation rules
