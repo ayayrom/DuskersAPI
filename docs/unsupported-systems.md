@@ -203,18 +203,19 @@ See [hazards](hazards.md) for the mission clock, pressure and radiation.
 
 ### Ship generation
 
-See [ship layouts and scenarios](boards.md) for board design, validation and boarding.
-- [ ] Custom generation rules
-- [ ] Ship classes and templates
-- [ ] Layout and salvage seeds
-- [ ] Ship and room dimensions
-- [ ] Room and corridor generation
+See [generation](generation.md) for native rules and seeds, and
+[ship layouts and scenarios](boards.md) for board design, validation and boarding.
+- [x] Custom generation rules
+- [x] Ship classes and templates
+- [x] Layout and salvage seeds
+- [x] Ship and room dimensions
+- [x] Room and corridor generation
 - [x] Door and airlock placement
 - [x] Vents and boarding locations
 - [x] Power, fuel and subsystem placement
 - [x] Terminal and defense placement
-- [ ] Drone, enemy and loot spawns
-- [ ] Infestation probabilities
+- [x] Drone, enemy and loot spawns
+- [x] Infestation probabilities
 - [x] Connectivity and difficulty checks
 - [x] Handcrafted ship layouts
 

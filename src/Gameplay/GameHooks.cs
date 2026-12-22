@@ -27,6 +27,7 @@ namespace DuskersAPI
             Api.Install(harmony, "hazards", typeof(EnvironmentPatch), typeof(RadiationPatch),
                 typeof(BreachPatch), typeof(SuctionPatch));
             Api.Install(harmony, "boards", typeof(ChooseEncounterPatch));
+            Api.Install(harmony, "generation", typeof(GeneratorPatch), typeof(GenerationSettingsPatch), typeof(ScrapQuantityPatch));
         }
 
         internal static void Load()
@@ -36,6 +37,7 @@ namespace DuskersAPI
                 if (enemy.IsCurrent) Enemies.Ready(enemy.Native);
             Enemies.LoadShip();
             Boards.Load();
+            ShipGeneration.Finish();
         }
         internal static void Campaign(string id) => Equipment.OnCampaign(id);
         internal static void Stop() => Equipment.Exit();
@@ -55,6 +57,7 @@ namespace DuskersAPI
         {
             MissionControl.Unload();
             Boards.Unload();
+            ShipGeneration.Reset();
             Enemies.Clear();
             Combat.Clear();
             Hazards.ClearTimers();

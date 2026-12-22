@@ -6,20 +6,6 @@ using UnityEngine;
 
 public sealed partial class Probe
 {
-    [HarmonyPatch(typeof(DungeonGenerator), "GenerateAirlocks")]
-    private static class Airlocks
-    {
-        private static void Prefix()
-        {
-            var player = GlobalSettings.GameState.ThePlayer;
-            if (player.CurrentDungeonProperty == null)
-                player.CurrentDungeonProperty = new DungeonConfigurationManager.DungeonHelper.DungeonProperty();
-            player.CurrentDungeonProperty.hasAirlock = true;
-            player.CurrentDungeonProperty.airlockMin = player.CurrentDungeonProperty.airlockMax = 2;
-            Log("requested secondary airlocks");
-        }
-    }
-
     [HarmonyPatch(typeof(LogUI), "PumpUpdate")]
     private static class ReadLogs
     {
@@ -69,13 +55,11 @@ public sealed partial class Probe
                 if (frames < 180) return;
                 CheckCargo(player);
                 EquipCampaign(player);
-                mod.Patch(typeof(Airlocks));
                 mod.Patch(typeof(ReadLogs));
                 if (scenario == "campaign-board") PrepareBoard(map.SelectedDungeon);
                 if (scenario == "campaign-generated")
                 {
-                    map.SelectedDungeon.IsDesignedShip = false;
-                    DungeonManager.DungeonFileAtNextInstatiate = "";
+                    ConfigureGeneration(map.SelectedDungeon);
                 }
                 Log("boarding " + map.SelectedDungeon.Name + " docked " + player.CurrentDockedDungeon.Name + " map " + map.CurrentMapState);
                 // Unity can leave unvisited systems' visual lists null in batch mode.
@@ -96,6 +80,7 @@ public sealed partial class Probe
                 Log("boarded " + Mission.Current.Rooms.Count + " rooms " + Mission.Current.Drones.Count + " drones");
                 CheckMission();
                 if (scenario == "campaign-board") CheckBoard();
+                if (scenario == "campaign-generated") CheckGeneration();
                 UseEquipment();
                 CheckPumps();
                 TryDock();

@@ -59,6 +59,20 @@ static class BoardTests
         Invalid(() => layout.Room("too big", 0, 0, int.MaxValue, 4));
         Invalid(() => layout.Room("entry", 18, 2, 4, 4));
         Invalid(() => ShipBoard.FromXml("<!DOCTYPE Board>" + xml));
+        var generator = new ShipLayout { LoopChance = 0 };
+        for (int seed = -32; seed < 32; seed++)
+        {
+            var generated = generator.Generate(seed);
+            Check(generated.Validate().Length == 0, "generated connectivity " + seed);
+            Check(generated.Parts.Length == 14, "tree links");
+            Check(generated.ToXml() == generator.Generate(seed).ToXml(), "repeatable " + seed);
+        }
+        generator.LoopChance = 1;
+        Check(generator.Generate(93).Parts.Length == 16, "all links");
+        generator.Columns = 1;
+        Check(generator.Generate(1).Validate().Length == 0, "vertical grid");
+        generator.Columns = int.MaxValue;
+        Invalid(() => generator.Generate(0));
         Invalid(() => ShipBoard.FromXml(xml.Replace("type=\"Room\"", "type=\"Trash\"")));
         Console.WriteLine("Board editing, connectivity, difficulty and XML checks passed.");
     }
