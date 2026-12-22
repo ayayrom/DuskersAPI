@@ -368,14 +368,17 @@ See [campaigns, replays and difficulty](campaign.md).
 - [x] Difficulty progression
 
 ### Maps
-- [ ] Universe, galaxy and system maps
-- [ ] Constellation and stargate links
-- [ ] Star system creation
-- [ ] Derelicts, stations, outposts and traders
-- [ ] Map generation seeds
-- [ ] Visit history
-- [ ] Map notes
-- [ ] Map icons and overlays
+
+See [maps, system generation and overlays](maps.md).
+
+- [x] Universe, galaxy and system maps
+- [x] Constellation and stargate links
+- [x] Star system creation
+- [x] Derelicts, stations, outposts and traders
+- [x] Map generation seeds
+- [x] Visit history
+- [x] Map notes
+- [x] Map icons and overlays
 - [x] Short-range and long-range scans
 
 ### Travel

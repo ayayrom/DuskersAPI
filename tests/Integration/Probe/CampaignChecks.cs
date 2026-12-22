@@ -33,6 +33,11 @@ public sealed partial class Probe
                 if (MainMenu.Instance == null || MenuPanelUI.Instance == null || frames < 80) return;
                 GameSaveFile.Save("WS_NEVRVWD_TUT", true);
                 GameSaveFile.Save("VIEWED_TUT", true);
+                if (scenario.StartsWith("campaign-maps"))
+                {
+                    SetupMaps();
+                    break;
+                }
                 if (scenario.StartsWith("campaign-progress"))
                 {
                     SetupProgress();
@@ -43,6 +48,13 @@ public sealed partial class Probe
                 break;
             case 1:
                 if (map == null || player == null || player.CurrentDockedDungeon == null || map.SelectedDungeon == null) return;
+                if (scenario.StartsWith("campaign-maps"))
+                {
+                    if (frames < 240) return;
+                    CheckMaps();
+                    phase = 49;
+                    break;
+                }
                 if (scenario.StartsWith("campaign-progress"))
                 {
                     if (frames < 240) return;
@@ -222,6 +234,22 @@ public sealed partial class Probe
                 break;
             case 41:
                 if (frames < 30) return;
+                Finish("PASS");
+                return;
+            case 50:
+                if (frames < 50) return;
+                Check(Maps.SelectedSystem == extra, "selected extra");
+                Log("marker at " + marker.Position + " visible " + marker.Visible);
+                Check(marker.Visible && marker.Label.text == "Signal" && marker.Icon.enabled, "galaxy marker");
+                Ok(Maps.Preview(extra), "preview");
+                break;
+            case 51:
+                if (frames < 60 || Travel.IsMoving && frames < 240) return;
+                CheckPreview();
+                break;
+            case 52:
+                if (frames < 60) return;
+                CheckMapReturn();
                 Finish("PASS");
                 return;
             case 42:

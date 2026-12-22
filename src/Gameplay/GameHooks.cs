@@ -38,6 +38,7 @@ namespace DuskersAPI
                 typeof(ThreatPatch), typeof(DiscoveryPatch));
             Api.Install(harmony, "replays", typeof(GalaxyBuildPatch), typeof(GalaxySeedPatch),
                 typeof(GalaxyLoadSeedPatch), typeof(SystemSeedPatch), typeof(StartLocationPatch));
+            Api.Install(harmony, "maps", typeof(GalaxyLayoutPatch), typeof(MapViewPatch));
         }
 
         internal static void Load()
@@ -64,6 +65,7 @@ namespace DuskersAPI
 
         internal static void Update()
         {
+            ScreenMarker.Update();
             Travel.Update();
             Navigation.Update();
             Combat.Advance();

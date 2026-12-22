@@ -5,7 +5,7 @@ using UnityEngine;
 namespace DuskersAPI
 {
     [BepInPlugin(PluginId, "DuskersAPI", "0.2.1")]
-    public sealed class Plugin : BaseUnityPlugin
+    public sealed partial class Plugin : BaseUnityPlugin
     {
         public const string PluginId = "ayayrom.duskers.api";
         private MissionMonitor monitor;

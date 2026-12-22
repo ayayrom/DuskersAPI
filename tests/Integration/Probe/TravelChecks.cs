@@ -1,5 +1,4 @@
 using System;
-using System.Reflection;
 using DuskersAPI;
 
 public sealed partial class Probe
@@ -49,9 +48,7 @@ public sealed partial class Probe
         Check(history.Length == 1 && history[0].Kind == FlightKind.Travel && history[0].ShipId == firstTarget.InternalId &&
             history[0].DaysTraveled == tripCost, "trip in fleet history");
         Log("arrived in " + lastTrip.DaysSpent + " days, repairs " + repairDays + " propulsion " + lastTrip.FuelSpent);
-        typeof(GalaxyMapManager).GetMethod("SetMapState", BindingFlags.NonPublic | BindingFlags.Instance,
-            null, new[] { typeof(GalaxyMapState), typeof(bool) }, null)
-            .Invoke(map, new object[] { GalaxyMapState.StarSystems, true });
+        Ok(Maps.SwitchTo(GalaxyMapState.StarSystems), "open galaxy map");
     }
 
     private void CheckJump(LocalPlayer player)

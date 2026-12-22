@@ -87,7 +87,8 @@ void Run(string scenario)
     {
         FileName = Path.Combine(copy, OperatingSystem.IsWindows() ? "Duskers.exe" : "run_bepinex.sh"),
         WorkingDirectory = copy,
-        Arguments = "-batchmode -nographics -silent-crashes -logFile unity.log",
+        Arguments = "-batchmode " + (args.Contains("--graphics") ? "" : "-nographics ") +
+            "-silent-crashes -logFile unity.log",
         UseShellExecute = false,
         CreateNoWindow = true,
         WindowStyle = ProcessWindowStyle.Hidden
@@ -122,7 +123,8 @@ try
         string supplier = Path.Combine(plugins, "Supplier.dll");
         string removed = Path.Combine(scratch, "Supplier.disabled");
         File.Copy(Path.Combine(AppContext.BaseDirectory, "validation", "Supplier.dll"), supplier);
-        Run(args.Contains("--progression") ? "campaign-progress" : args.Contains("--trade") ? "campaign-trade" :
+        Run(args.Contains("--maps") ? "campaign-maps" :
+            args.Contains("--progression") ? "campaign-progress" : args.Contains("--trade") ? "campaign-trade" :
             args.Contains("--abilities") ? "campaign-abilities" : args.Contains("--drops") ? "campaign-drops" :
             args.Contains("--systems") ? "campaign-systems-" +
             (args.Contains("--overload") ? "overload" : args.Contains("--collector") ? "collector" :
@@ -130,6 +132,7 @@ try
             args.Contains("--travel") ? "campaign-travel" : args.Contains("--board") ? "campaign-board" :
             args.Contains("--generated") ? "campaign-generated" : "campaign");
         if (args.Contains("--progression")) Run("campaign-progress-reload");
+        if (args.Contains("--maps")) Run("campaign-maps-reload");
         if (args.Contains("--restore-campaign"))
         {
             File.Move(supplier, removed);

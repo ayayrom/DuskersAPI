@@ -10,7 +10,8 @@ namespace DuskersAPI
         public static GameEvent<TradePrice> Pricing { get; } = new GameEvent<TradePrice>("trade.price");
         public static GameEvent<TradeRequest> Requested { get; } = new GameEvent<TradeRequest>("trade.request");
         public static GameEvent<TradeRequest> Completed { get; } = new GameEvent<TradeRequest>("trade.complete");
-        public static TradingPostInfo Current => Cargo.Available && !World.IsLoaded && GalaxyMapManager.Instance != null
+        public static TradingPostInfo Current => Cargo.Available && !World.IsLoaded && GalaxyMapManager.Instance != null &&
+            !GalaxyMapManager.Instance.isViewOnlyStarSystemView && !Travel.IsMoving
             ? Cargo.Player.CurrentDockedDungeon as TradingPostInfo : null;
         public static IInventoryItem[] Stock => Current?.Inventory.Items.ToArray() ?? new IInventoryItem[0];
 
