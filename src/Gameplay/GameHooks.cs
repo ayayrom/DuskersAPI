@@ -23,6 +23,7 @@ namespace DuskersAPI
                 typeof(EnemyDeathPatch), typeof(EnemyAttackPatch), typeof(ChargePatch), typeof(PatrolScanPatch));
             Api.Install(harmony, "vents", typeof(VentPatch));
             Api.Install(harmony, "loot", typeof(LootTransferPatch));
+            Api.Install(harmony, "weapons", typeof(FlightPatch));
         }
 
         internal static void Load()
@@ -38,6 +39,7 @@ namespace DuskersAPI
         internal static void Update()
         {
             Navigation.Update();
+            Combat.Advance();
             DoorTimers.Update();
             Equipment.Update();
         }
@@ -46,6 +48,7 @@ namespace DuskersAPI
         {
             MissionControl.Unload();
             Enemies.Clear();
+            Combat.Clear();
             Loot.bonuses.Clear();
             Equipment.Exit();
             DroneDeathPatch.Clear();

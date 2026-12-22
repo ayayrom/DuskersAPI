@@ -305,15 +305,17 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Enemy persistence across visits
 
 ### Combat
-- [ ] Custom weapons and projectiles
-- [ ] Trajectories, collisions and impacts
-- [ ] Range, accuracy and cooldowns
-- [ ] Custom damage types
-- [ ] Direct and area damage
-- [ ] Radiation and impact damage
+
+[Damage and projectiles](combat.md) includes a custom launcher example.
+- [x] Custom weapons and projectiles
+- [x] Trajectories, collisions and impacts
+- [x] Range, accuracy and cooldowns
+- [x] Custom damage types
+- [x] Direct and area damage
+- [x] Radiation and impact damage
 - [x] Damage interception
-- [ ] Resistances, immunities and stuns
-- [ ] Combat and death events
+- [x] Resistances, immunities and stuns
+- [x] Combat and death events
 - [x] Enemy salvage drops
 
 ### Loot and crafting

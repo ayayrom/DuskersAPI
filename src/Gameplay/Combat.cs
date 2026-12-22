@@ -10,6 +10,7 @@ namespace DuskersAPI
         public IDamagableObject Target { get; }
         public ICombatTarget Attacker { get; }
         public DamageType Type { get; }
+        public string DamageId { get; internal set; }
         public float Requested { get; }
         public float Amount { get; set; }
         public float HealthBefore { get; }
@@ -64,9 +65,16 @@ namespace DuskersAPI
             out DamageHit __state)
         {
             __state = null;
-            if (notifying || (Combat.BeforeDamage.Count == 0 && Combat.AfterDamage.Count == 0) ||
+            if (notifying || (Combat.BeforeDamage.Count == 0 && Combat.AfterDamage.Count == 0 &&
+                Combat.Destroyed.Count == 0 && Combat.Pending == null) ||
                 !World.IsLoaded) return true;
             __state = new DamageHit(__instance, __2, __1, __0);
+            var pending = Combat.Pending;
+            if (pending != null && ReferenceEquals(pending.Target, __instance))
+            {
+                pending.Observed = __state;
+                __state.DamageId = pending.Id;
+            }
             notifying = true;
             try { Combat.BeforeDamage.Raise(__state); }
             finally { notifying = false; }
@@ -88,7 +96,12 @@ namespace DuskersAPI
             if (__state == null) return;
             __state.HealthAfter = __state.ReadHealth();
             notifying = true;
-            try { Combat.AfterDamage.Raise(__state); }
+            try
+            {
+                Combat.AfterDamage.Raise(__state);
+                if (!__state.IsCancelled && __state.HealthBefore > 0 && __state.HealthAfter <= 0 &&
+                    !(__state.Target is SlimeEnemy slime && slime.IsHibernating)) Combat.Destroyed.Raise(__state);
+            }
             finally { notifying = false; }
         }
     }

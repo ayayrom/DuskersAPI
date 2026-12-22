@@ -107,13 +107,15 @@ public sealed partial class Probe
                     Log("redocked at " + destination.Label);
                 }
                 SpawnEnemies();
+                FireWeapons();
                 break;
             case 6:
-                if (frames < 12) return;
+                if (frames < 12 || !ShotsComplete()) return;
                 EnemyBehaviors();
                 break;
             case 7:
                 if (frames < 12) return;
+                AreaDamage();
                 FinishEnemies();
                 break;
             case 8:
