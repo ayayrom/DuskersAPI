@@ -60,7 +60,10 @@ items. For example, one upgrade registry can support many different abilities.
 - [ ] Per-mod random seeds
 
 ### Save safety
-- [x] Vanilla save isolation whenever DuskersAPI loads
+- [x] Keep campaign, daily and weekly saves in `Duskers-Modded`
+- [x] Keep settings, aliases, boards and local statistics separate from vanilla files
+- [x] Block access to the vanilla profile if modded folder creation fails
+- [x] Log protection failures and request game exit
 - [ ] Per-mod storage
 - [ ] Profile, campaign and mission scopes
 - [ ] Save and load events
@@ -73,11 +76,10 @@ items. For example, one upgrade registry can support many different abilities.
 - [ ] Backups and restoration
 
 ### Competitive safeguards
-- [x] Automatic modded run activation and F3 indicator
+- [x] Start a modded run whenever DuskersAPI loads, even as the only plugin
 - [ ] Automatic detection of mods that bypass the API
-- [x] Separate local statistics for the modded profile
 - [x] Block Steam leaderboard submissions during modded runs
-- [x] Protect Steam achievement progress during modded runs
+- [x] Block Steam statistics and achievement changes through shutdown
 
 ## Roadmap areas
 
@@ -202,6 +204,7 @@ items. For example, one upgrade registry can support many different abilities.
 - [ ] Handcrafted ship layouts
 
 ### F3 mod management
+- [x] Show the isolated profile on the main menu and explain Steam restrictions in F3
 - [ ] Searchable mod list
 - [ ] Authors, versions and descriptions
 - [ ] Dependency status and conflicts
@@ -469,7 +472,9 @@ Example commands from the roadmap include `mods`, `help`, `commands`, `apiinfo`,
 
 ### Verification
 - [ ] Public API compatibility tests
-- [ ] Isolated game integration tests
+- [ ] Automate isolated game integration tests
+- [x] Verify automatic isolation with DuskersAPI as the only plugin
+- [x] Verify that a blocked modded folder leaves the vanilla save unchanged
 - [ ] Modded save recovery tests
 - [x] Steam leaderboard isolation tests with simulated writes
 - [x] Multi-mod command name conflict tests

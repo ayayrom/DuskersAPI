@@ -68,13 +68,13 @@ also covers live gameplay checks on Windows.
 
 ## What's still missing
 
-These checklists cover features DuskersAPI does not yet provide. Mods can
-still use BepInEx and HarmonyX directly.
+Checked items are available in the development build. See the
+[detailed checklist](docs/unsupported-systems.md) for individual features and tests.
 
 ### Planned for 1.0
 
-- [ ] Register and remove terminal commands across missions, detect name conflicts and isolate handler errors.
-- [ ] Support command descriptions, arguments, console replies and autocomplete.
+- [x] Register and remove [terminal commands](docs/terminal-commands.md) across missions, detect name conflicts and isolate handler errors.
+- [x] Support command descriptions, arguments, console replies and autocomplete.
 - [ ] Move, select, damage and repair drones.
 - [ ] Change room power, discovery and exploration state.
 - [ ] Inspect and operate doors and airlocks.
@@ -84,8 +84,10 @@ still use BepInEx and HarmonyX directly.
 - [ ] Add enemies, AI behaviors, hazards and environmental events.
 - [ ] Create ship layouts and customize procedural generation.
 - [ ] Provide advanced access to underlying game objects.
-- [ ] Store mod data separately from vanilla saves and check save compatibility.
-- [ ] Keep modded runs off competitive leaderboards.
+- [x] Start a [modded run](docs/modded-runs.md) whenever DuskersAPI loads, even as the only plugin.
+- [x] Keep saves in `Duskers-Modded` and show the isolated profile in F3.
+- [x] Block Steam leaderboard submissions, statistics updates and achievement changes.
+- [ ] Store each mod's data separately and check save compatibility.
 - [ ] Expand the F3 plugin count into a mod list with settings, metadata and dependencies.
 - [ ] Publish developer templates, API documentation and example mods, including terminal commands.
 - [ ] Extend [Windows tutorial checks](tests/Validation.md) to full campaigns and test installation and gameplay on Linux, Proton and Steam Deck.
