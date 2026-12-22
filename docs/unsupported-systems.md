@@ -505,10 +505,12 @@ See [schematic and drone views](views.md) for cameras, overlays and timed outage
 - [x] Lighting and rendering quality
 
 ### Assets and sound
-- [ ] Models, sprites and textures
-- [ ] Materials, shaders and visual effects
-- [ ] Drone skins and interface themes
-- [ ] Asset cleanup across scenes
+
+See [visual assets](assets.md) for asset lifetimes, models and appearance.
+- [x] Models, sprites and textures
+- [x] Materials, shaders and visual effects
+- [x] Drone skins and interface themes
+- [x] Asset cleanup across scenes
 - [ ] Sound effects, music and ambience
 - [ ] Volume and spatial audio
 - [ ] Microphone faults and interference

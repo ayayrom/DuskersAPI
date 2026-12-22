@@ -159,6 +159,12 @@ public sealed partial class Probe
                 if (Mission.Current == null || !Mission.Current.HasStarted || frames < 250) return;
                 Log("boarded " + Mission.Current.Rooms.Count + " rooms " + Mission.Current.Drones.Count + " drones");
                 CheckMission();
+                if (scenario == "campaign-assets")
+                {
+                    StartAssets();
+                    phase = 99;
+                    break;
+                }
                 if (scenario == "campaign-views")
                 {
                     StartViews();
@@ -295,6 +301,21 @@ public sealed partial class Probe
                 break;
             case 41:
                 if (frames < 30) return;
+                Finish("PASS");
+                return;
+            case 100:
+                if (frames < 12) return;
+                FinishAssets();
+                break;
+            case 101:
+                // OnLevelWasLoaded releases the assets. Object.Destroy completes at the end of that frame.
+                if (map == null || map.SelectedDungeon == null || ++assetMapFrames < 3) return;
+                VerifyAssetUnload();
+                break;
+            case 102:
+                if (frames < 3) return;
+                Check(stored == null, "persistent asset survived disposal");
+                Log("scene and shared assets released");
                 Finish("PASS");
                 return;
             case 90:
