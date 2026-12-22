@@ -122,7 +122,11 @@ namespace DuskersAPI
             training = GlobalSettings.IsTutorial;
             string before = campaign;
             campaign = Campaign.Id;
-            if (before != campaign) CampaignChanged.Raise(new Change<string>(before, campaign));
+            if (before != campaign)
+            {
+                GameHooks.Campaign(campaign);
+                CampaignChanged.Raise(new Change<string>(before, campaign));
+            }
         }
 
         internal static void Update()

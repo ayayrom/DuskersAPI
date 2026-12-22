@@ -6,6 +6,7 @@ mission snapshots and events. The development build adds
 and F3 management](modded-runs.md) and the features marked below.
 
 [Mod storage](storage.md) covers profile, campaign and mission data.
+See [custom equipment](equipment.md) for upgrades, recipes and missing content.
 See [drone controls](drone-control.md) for live handles, routing and events.
 See [rooms and doors](rooms-and-doors.md) for power, airlocks and redocking.
 Run the [isolated game checks](../tests/Integration/README.md) against a local installation.
@@ -75,7 +76,7 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Save the loaded BepInEx plugin IDs and versions for each modded profile
 - [x] Check for missing plugins and version changes before opening game files
 - [x] [Back up, warn and continue](modded-runs.md#what-happens-when-mods-change) when a plugin is missing or its version changes
-- [ ] Recover custom items and upgrades from missing plugins
+- [x] Recover custom items and upgrades from missing plugins
 - [x] Custom content serialization
 - [x] Schema migrations
 - [x] Interrupted write recovery
@@ -155,21 +156,21 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Fuel extraction
 
 ### Upgrades and modifications
-- [ ] Custom drone upgrades
-- [ ] Custom ship upgrades
-- [ ] Permanent ship systems
-- [ ] Custom upgrade modifications
-- [ ] Upgrade costs, weights and availability
-- [ ] Installation, removal and swapping
-- [ ] Activation and cancellation
-- [ ] Arming and disarming
-- [ ] Charges, cooldowns and duration
-- [ ] Activation, expiry and power events
-- [ ] Usage history
-- [ ] Usage and travel wear
-- [ ] Failure chances and breakage
-- [ ] Repair, recharge and resupply
-- [ ] Modification eligibility and stacking
+- [x] Custom drone upgrades
+- [x] Custom ship upgrades
+- [x] Permanent ship systems
+- [x] Custom upgrade modifications
+- [x] Upgrade costs, weights and availability
+- [x] Installation, removal and swapping
+- [x] Activation and cancellation
+- [x] Arming and disarming
+- [x] Charges, cooldowns and duration
+- [x] Activation, expiry and power events
+- [x] Usage history
+- [x] Usage and travel wear
+- [x] Failure chances and breakage
+- [x] Repair, recharge and resupply
+- [x] Modification eligibility and stacking
 
 ### Enemies and AI
 - [ ] Custom enemy types and attributes
@@ -315,14 +316,14 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [ ] Enemy salvage drops
 
 ### Loot and crafting
-- [ ] Custom items and resources
+- [x] Custom items and resources
 - [ ] Loot visibility and contents
 - [ ] Salvage placement and loot tables
-- [ ] Crafting and modification recipes
-- [ ] Crafting costs and yields
-- [ ] Repair and resupply prices
-- [ ] Dismantling returns
-- [ ] Crafting and maintenance events
+- [x] Crafting and modification recipes
+- [x] Crafting costs and yields
+- [x] Repair and resupply prices
+- [x] Dismantling returns
+- [x] Crafting and maintenance events
 
 ### Trading
 - [ ] Merchant stock
@@ -488,7 +489,7 @@ Example commands from the roadmap include `mods`, `help`, `commands`, `apiinfo`,
 - [x] Verify automatic isolation with DuskersAPI as the only plugin
 - [x] Verify that a blocked modded folder leaves the vanilla save unchanged
 - [x] Test plugin removal, version changes, malformed lists and failed backups
-- [ ] Test restoring full campaigns with custom content
+- [x] Test restoring full campaigns with custom content
 - [x] Steam leaderboard isolation tests with simulated writes
 - [x] Multi-mod command name conflict tests
 - [x] Multi-mod conflict tests for other systems

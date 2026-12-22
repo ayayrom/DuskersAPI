@@ -47,7 +47,7 @@ public sealed partial class Probe
                 if (MainMenu.Instance == null || MenuPanelUI.Instance == null || frames < 80) return;
                 GameSaveFile.Save("WS_NEVRVWD_TUT", true);
                 GameSaveFile.Save("VIEWED_TUT", true);
-                GalaxyMapManager.PreserveData = false;
+                GalaxyMapManager.PreserveData = scenario == "campaign-missing" || scenario == "campaign-restored";
                 MainMenu.LaunchGameFinal();
                 break;
             case 1:
@@ -56,12 +56,19 @@ public sealed partial class Probe
                     " selected " + map.SelectedDungeon.Name + " docked " + player.CurrentDockedDungeon.Name +
                     " parent " + (player.CurrentDockedDungeon.Parent != null) + " system " + (player.CurrentStarSystem != null));
                 Check(Campaign.Id != null && player.Drones.Count > 0, "campaign generation");
+                if (scenario == "campaign-missing" || scenario == "campaign-restored")
+                {
+                    CheckSavedEquipment(player);
+                    Finish("PASS");
+                    return;
+                }
                 typeof(GalaxyMapManager).GetMethod("BoardOrTravelButtonPressed", BindingFlags.NonPublic | BindingFlags.Instance)
                     .Invoke(map, null);
                 break;
             case 2:
                 if (frames < 180) return;
                 CheckCargo(player);
+                EquipCampaign(player);
                 mod.Patch(typeof(Airlocks));
                 mod.Patch(typeof(ReadLogs));
                 if (scenario == "campaign-generated")
@@ -86,11 +93,13 @@ public sealed partial class Probe
                 if (Mission.Current == null || !Mission.Current.HasStarted || frames < 250) return;
                 Log("boarded " + Mission.Current.Rooms.Count + " rooms " + Mission.Current.Drones.Count + " drones");
                 CheckMission();
+                UseEquipment();
                 CheckPumps();
                 TryDock();
                 break;
             case 5:
                 if (frames < 60 || BoardingShip.Instance.IsRedockingShip) return;
+                if (!EquipmentFinished()) return;
                 if (destination != null)
                 {
                     Check(destination.IsDocked && leftDock > 0 && redocked > 0, "redock events " + leftDock + " / " + redocked);
@@ -106,6 +115,7 @@ public sealed partial class Probe
                 if (map == null || map.SelectedDungeon == null || frames < 90) return;
                 Check(Cargo.Get(Supply.Rations) == 8 && Cargo.Capacity == 25, "saved stock on the map");
                 CheckReport();
+                SaveCampaignIdentity(player);
                 Finish("PASS");
                 return;
         }

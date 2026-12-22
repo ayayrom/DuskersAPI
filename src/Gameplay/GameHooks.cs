@@ -17,19 +17,24 @@ namespace DuskersAPI
                 typeof(CargoItemPatch), typeof(CollectPatch), typeof(FuelPatch));
             Api.Install(harmony, "mission-control", typeof(ExitCommandPatch), typeof(DeparturePatch),
                 typeof(SummaryPatch), typeof(ReturnPatch), typeof(DefeatPatch), typeof(MissionMenuPatch));
+            Api.Install(harmony, "equipment", typeof(EquipmentTravelPatch));
         }
 
         internal static void Load() => MissionControl.Load();
+        internal static void Campaign(string id) => Equipment.OnCampaign(id);
+        internal static void Stop() => Equipment.Exit();
 
         internal static void Update()
         {
             Navigation.Update();
             DoorTimers.Update();
+            Equipment.Update();
         }
 
         internal static void Unload()
         {
             MissionControl.Unload();
+            Equipment.Exit();
             DroneDeathPatch.Clear();
             Navigation.Clear();
             DoorTimers.Clear();

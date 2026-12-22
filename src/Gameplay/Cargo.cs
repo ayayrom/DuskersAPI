@@ -74,8 +74,12 @@ namespace DuskersAPI
             GameActions.Run("cargo.set", resource, () => Write(resource, amount));
 
         public static ActionResult Add(Supply resource, int delta) =>
-            GameActions.Run("cargo.add", resource, () => !Available ? World.Blocked("No campaign inventory.") :
-                Write(resource, (long)Get(resource) + delta));
+            GameActions.Run("cargo.add", resource, () =>
+            {
+                if (!Available) return World.Blocked("No campaign inventory.");
+                if (!Enum.IsDefined(typeof(Supply), resource)) return ActionResult.Reject("Unknown supply.");
+                return Write(resource, (long)Get(resource) + delta);
+            });
 
         private static ActionResult Write(Supply resource, long amount)
         {

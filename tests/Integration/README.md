@@ -29,6 +29,15 @@ the number of pumps tested. Add `--generated` to request a procedural
 starting ship with extra airlocks for redocking. On authored layouts
 the probe skips redocking if no second airlock exists.
 
+For a full campaign round trip run
+`dotnet run --project tests/Integration/Runner -c Release -- --campaign-only --generated --restore-campaign`.
+This adds a separate equipment supplier, crafts and activates an upgrade,
+then removes the supplier DLL from the fixture. A second process verifies
+the warning, missing content fallback and continued campaign play. It changes
+the inventory and schedules restoration. A third process verifies the
+original fleet, ship, materials, equipment, metadata and remaining charges
+and activates the restored upgrade with the supplier back in place.
+
 On failure, inspect `game/probe.log`, `game/BepInEx/LogOutput.log` and
 `game/unity.log` in the printed directory. Add `-- --keep` to retain a
 successful fixture. Never distribute the fixture or its game libraries.

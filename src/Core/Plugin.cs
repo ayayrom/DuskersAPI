@@ -69,6 +69,7 @@ namespace DuskersAPI
             try { monitor?.Unload(); }
             finally
             {
+                GameHooks.Stop();
                 Api.Shutdown();
                 FailureLog.Stop();
                 Terminal.Shutdown();

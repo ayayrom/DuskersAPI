@@ -41,6 +41,7 @@ static class LifecycleTests
         var second = Mods.Register(Component("test.b"), start: m => calls.Add("late"));
         Check(second.IsStarted && calls[calls.Count - 1] == "late", "Late startup");
         ContentTests.Run(first, second);
+        EquipmentTests.Run(first, second);
         var service = new object();
         Services.Provide(second, "demo", service);
         Check(Services.Find<object>("test.b:demo") == service && Services.Find<string>("test.b:demo") == null,

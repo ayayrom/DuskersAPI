@@ -117,7 +117,20 @@ Console.WriteLine("Isolated game in " + scratch);
 try
 {
     Prepare();
-    if (args.Contains("--campaign-only")) Run(args.Contains("--generated") ? "campaign-generated" : "campaign");
+    if (args.Contains("--campaign-only"))
+    {
+        string supplier = Path.Combine(plugins, "Supplier.dll");
+        string removed = Path.Combine(scratch, "Supplier.disabled");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "validation", "Supplier.dll"), supplier);
+        Run(args.Contains("--generated") ? "campaign-generated" : "campaign");
+        if (args.Contains("--restore-campaign"))
+        {
+            File.Move(supplier, removed);
+            Run("campaign-missing");
+            File.Move(removed, supplier);
+            Run("campaign-restored");
+        }
+    }
     else Run("tutorial");
     if (!args.Contains("--tutorial-only") && !args.Contains("--campaign-only"))
     {
