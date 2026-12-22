@@ -144,7 +144,14 @@ namespace DuskersAPI
     [HarmonyPatch(typeof(GalaxyMapManager), "ReadyButtonPressed")]
     internal static class ChooseEncounterPatch
     {
-        private static void Prefix()
+        private static bool Prefix()
+        {
+            if (!Boarding.Allow()) return false;
+            Choose();
+            return true;
+        }
+
+        private static void Choose()
         {
             if (Boards.Choosing.Count == 0) return;
             var ship = Cargo.Player?.CurrentDockedDungeon;

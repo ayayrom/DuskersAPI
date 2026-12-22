@@ -1,5 +1,4 @@
 using System;
-using System.Reflection;
 using DuskersAPI;
 using HarmonyLib;
 using UnityEngine;
@@ -86,8 +85,8 @@ public sealed partial class Probe
                     Finish("PASS");
                     return;
                 }
-                typeof(GalaxyMapManager).GetMethod("BoardOrTravelButtonPressed", BindingFlags.NonPublic | BindingFlags.Instance)
-                    .Invoke(map, null);
+                if (scenario == "campaign-boarding") CheckSurvey(map.SelectedDungeon);
+                Ok(Boarding.Open(), "boarding panel");
                 break;
             case 2:
                 if (frames < 180) return;
@@ -106,13 +105,13 @@ public sealed partial class Probe
                     ConfigureGeneration(map.SelectedDungeon);
                 }
                 Log("boarding " + map.SelectedDungeon.Name + " docked " + player.CurrentDockedDungeon.Name + " map " + map.CurrentMapState);
-                // Unity can leave unvisited systems' visual lists null in batch mode.
-                // Native Ready iterates every node while unsubscribing the UI.
-                foreach (var system in GlobalSettings.GameState.StarSystems)
-                    if (system.galaxyNode != null && system.galaxyNode.DungeonNodes == null)
-                        system.galaxyNode.DungeonNodes = new System.Collections.Generic.List<DungeonNode>();
-                typeof(GalaxyMapManager).GetMethod("ReadyButtonPressed", BindingFlags.NonPublic | BindingFlags.Instance)
-                    .Invoke(map, null);
+                if (scenario == "campaign-boarding")
+                {
+                    PrepareBoard(map.SelectedDungeon);
+                    CheckRoster(player);
+                    break;
+                }
+                Ok(Boarding.Ready(), "board");
                 break;
             case 3:
                 if (Mission.Current == null || ConsoleWindow3.Instance == null || frames < 120) return;
@@ -123,6 +122,12 @@ public sealed partial class Probe
                 if (Mission.Current == null || !Mission.Current.HasStarted || frames < 250) return;
                 Log("boarded " + Mission.Current.Rooms.Count + " rooms " + Mission.Current.Drones.Count + " drones");
                 CheckMission();
+                if (scenario == "campaign-boarding")
+                {
+                    CheckDeployment();
+                    Finish("PASS");
+                    return;
+                }
                 if (scenario == "campaign-drops")
                 {
                     CheckDrops();

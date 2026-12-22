@@ -393,16 +393,19 @@ See [fleet and travel](fleet-and-travel.md) for destinations, costs, repairs and
 - [x] Automatic drone repairs
 
 ### Boarding and docking
-- [ ] Ship name, class and age
-- [ ] Hull integrity
-- [ ] Quarantine and equipment requirements
-- [ ] Infestation and salvage estimates
-- [ ] Boarding roster and loadouts
-- [ ] Pre-boarding checks and warnings
+
+See [boarding and survey](boarding.md).
+
+- [x] Ship name, class and age
+- [x] Hull integrity
+- [x] Quarantine and equipment requirements
+- [x] Infestation and salvage estimates
+- [x] Boarding roster and loadouts
+- [x] Pre-boarding checks and warnings
 - [x] Docking and undocking events
 - [x] Airlock selection and redocking
-- [ ] Initial drone deployment
-- [ ] Derelict changes across visits
+- [x] Initial drone deployment
+- [x] Derelict changes across visits
 
 ### Mothership and commandeering
 - [x] Mothership condition and systems

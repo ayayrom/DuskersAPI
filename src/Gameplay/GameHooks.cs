@@ -39,6 +39,7 @@ namespace DuskersAPI
             Api.Install(harmony, "replays", typeof(GalaxyBuildPatch), typeof(GalaxySeedPatch),
                 typeof(GalaxyLoadSeedPatch), typeof(SystemSeedPatch), typeof(StartLocationPatch));
             Api.Install(harmony, "maps", typeof(GalaxyLayoutPatch), typeof(MapViewPatch));
+            Api.Install(harmony, "derelicts", typeof(DerelictChangesPatch), typeof(NurseryChangesPatch));
         }
 
         internal static void Load()
@@ -49,6 +50,7 @@ namespace DuskersAPI
             Enemies.LoadShip();
             Boards.Load();
             ShipGeneration.Finish();
+            Deployment.Load();
         }
         internal static void Campaign(string id)
         {

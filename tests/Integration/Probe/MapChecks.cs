@@ -78,6 +78,14 @@ public sealed partial class Probe
             key += "/" + ship.DungeonType + ":" + ship.InternalId;
             Ok(Maps.Select(ship), "select " + ship.DungeonType);
         }
+        var target = extra.Dungeons[0];
+        if (scenario.EndsWith("reload"))
+        {
+            var details = Derelicts.Inspect(target);
+            Check(details.Name == "Half Light" && details.Age == 428 && details.Hull == HullIntegrity.Poor &&
+                details.Quarantined, "persistent survey");
+        }
+        else Ok(Derelicts.Configure(target, "Half Light", 428, HullIntegrity.Poor, true), "save survey");
         Log("preview " + key + " overlay pins " + pins + "/" + draws);
         Check(!marker.Visible, "hidden at other zoom");
         marker.Dispose();

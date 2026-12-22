@@ -32,6 +32,10 @@ public sealed partial class Probe
         Ok(ShipGeneration.Infest(ship, 12, 0, 0, 0, 0), "remove infestations");
         Check(ship.InfestationTypeCountValue == 0, "infestation reset");
         Ok(ShipGeneration.Generate(ship), "select generated ship");
+        var report = Derelicts.Inspect(ship);
+        Check(report.MinimumScrap >= 0 && report.MaximumScrap >= report.MinimumScrap &&
+            report.MaximumDrones >= report.MinimumDrones && report.MaximumScrapPerRoom >= report.MinimumScrapPerRoom,
+            "configured salvage ranges");
         mod.Patch(typeof(ObserveDensity));
         ShipGeneration.Configuring.Subscribe(mod, rules =>
         {
