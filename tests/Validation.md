@@ -1,4 +1,3 @@
-<!-- Last edited: 2026-12-22T09:13:39Z by Aaron Ba -->
 # DuskersAPI 0.2.1 validation
 
 Tested on Windows with SDK 10.0.405. The baseline was the local 0.2.0

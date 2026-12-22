@@ -1,4 +1,3 @@
-// Last edited: 2026-12-22T09:13:39Z by Aaron Ba
 namespace DuskersAPI
 {
     public sealed class DroneInfo
