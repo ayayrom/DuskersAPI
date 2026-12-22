@@ -33,6 +33,7 @@ namespace DuskersAPI
             Api.Install(harmony, "ship-systems", typeof(RecoveryRollPatch), typeof(CollectorPatch));
             Api.Install(harmony, "deployables", typeof(DropPatch), typeof(DeviceLinkPatch));
             Api.Install(harmony, "turrets", typeof(TurretAimPatch));
+            Api.Install(harmony, "trading", typeof(StockPatch), typeof(TradePanelPatch));
         }
 
         internal static void Load()

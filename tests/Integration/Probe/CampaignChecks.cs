@@ -38,6 +38,13 @@ public sealed partial class Probe
                 break;
             case 1:
                 if (map == null || player == null || player.CurrentDockedDungeon == null || map.SelectedDungeon == null) return;
+                if (scenario == "campaign-trade")
+                {
+                    if (frames < 240) return;
+                    CheckMarket(player, map);
+                    Finish("PASS");
+                    return;
+                }
                 if (scenario == "campaign-travel")
                 {
                     if (frames < 240) return;

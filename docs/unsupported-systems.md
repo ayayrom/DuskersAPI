@@ -343,11 +343,14 @@ See [ship systems and devices](ship-systems.md) for native upgrade actions and t
 - [x] Crafting and maintenance events
 
 ### Trading
-- [ ] Merchant stock
-- [ ] Prices and exchange rates
-- [ ] Buying, selling and bartering
-- [ ] Custom offers and restrictions
-- [ ] Transaction events
+
+See [trading](trading.md).
+
+- [x] Merchant stock
+- [x] Prices and exchange rates
+- [x] Buying, selling and bartering
+- [x] Custom offers and restrictions
+- [x] Transaction events
 
 ## Campaign and scenarios
 
