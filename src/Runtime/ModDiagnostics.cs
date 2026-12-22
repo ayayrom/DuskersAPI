@@ -127,8 +127,12 @@ namespace DuskersAPI
                 foreach (string issue in plugin.Issues) report.AppendLine("  " + issue);
                 var owner = Mods.Find(plugin.Id);
                 if (owner != null)
+                {
                     report.AppendLine("  Registrations " + owner.RegistrationCount + ", callbacks " + owner.Calls +
                         ", errors " + owner.Errors + ", measured ms " + owner.HandlerMilliseconds.ToString("F3"));
+                    foreach (string id in owner.RegisteredContent) report.AppendLine("  Content " + id);
+                    foreach (string name in owner.Subscriptions) report.AppendLine("  Listener " + name);
+                }
             }
             foreach (string target in SharedTargets()) report.AppendLine("Shared patch " + target);
             foreach (string error in LoaderErrors) report.AppendLine(error);

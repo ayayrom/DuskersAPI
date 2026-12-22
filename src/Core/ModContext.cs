@@ -9,6 +9,8 @@ namespace DuskersAPI
     public sealed partial class ModContext : IDisposable
     {
         private readonly List<IDisposable> resources = new List<IDisposable>();
+        private readonly List<string> content = new List<string>();
+        private readonly List<string> subscriptions = new List<string>();
         private Action<ModContext> initialize;
         private Action<ModContext> shutdown;
         private volatile bool disposed;
@@ -19,6 +21,20 @@ namespace DuskersAPI
         public bool IsDisposed => disposed;
         public bool IsStarted { get; private set; }
         public int RegistrationCount => resources.Count;
+        public string[] RegisteredContent => content.ToArray();
+        public string[] Subscriptions => subscriptions.ToArray();
+
+        internal void RecordContent(string name, int change)
+        {
+            if (change > 0) content.Add(name);
+            else content.Remove(name);
+        }
+
+        internal void RecordSubscription(string name, bool add)
+        {
+            if (add) subscriptions.Add(name);
+            else subscriptions.Remove(name);
+        }
         public long Calls { get; private set; }
         public int Errors { get; private set; }
         public string LastError { get; private set; }

@@ -100,6 +100,7 @@ public sealed partial class Probe : BaseUnityPlugin
                     Check(ModDiagnostics.PatchOwners(method).Length == 1, "owned patch missing");
                 Check(ModDiagnostics.PatchOwners(method).Length == 0, "owned patch left installed");
                 var profile = ModStorage.Open(Id, SaveScope.Profile);
+                CheckContent();
                 if (scenario == "restore")
                 {
                     Check(ModdedRun.RestoredFrom != null && ModdedRun.PendingRestore == null, "startup restore");
@@ -129,6 +130,7 @@ public sealed partial class Probe : BaseUnityPlugin
                 Check(loads > 0 && saves > 0, "native hooks");
                 UniverseSaveFile.Save("UNIVERSE_SEED", 42);
                 ModStorage.Open(Id, SaveScope.Campaign).Write("pilot", "Ada");
+                mod.Storage(SaveScope.Campaign).Write("slot", new ContentState(mod.ContentIdFor("tool")).Serialize());
                 typeof(MainMenu).GetMethod("MenuPlayTutorial", BindingFlags.NonPublic | BindingFlags.Instance)
                     .Invoke(MainMenu.Instance, new object[] { null });
                 break;
@@ -163,5 +165,20 @@ public sealed partial class Probe : BaseUnityPlugin
         }
         Log("phase " + ++phase);
         frames = 0;
+    }
+
+    private void CheckContent()
+    {
+        string path = Path.Combine(Root, "content.xml");
+        File.WriteAllText(path, "<content schema=\"1\"><entry id=\"tool\" charges=\"3\"/></content>");
+        var tools = new ContentRegistry<Func<int>>();
+        var schema = new ContentSchema().Integer("charges", 1, 5);
+        var state = scenario == "tutorial" ? new ContentState(mod.ContentIdFor("tool")) :
+            ContentState.Parse(mod.Storage(SaveScope.Campaign).Read("slot"));
+        var tool = state.Resolve(tools, () => -1);
+        Check(tool.IsMissing && tool.Value() == -1, "missing content fallback");
+        using (tools.Load(mod, path, schema, row => () => row.Integer("charges")))
+            Check(tool.Value() == 3 && !tool.IsMissing, "content resolution");
+        Check(tool.IsMissing, "stale content");
     }
 }

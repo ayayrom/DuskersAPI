@@ -31,6 +31,7 @@ namespace DuskersAPI
             next[index] = item;
             Array.Copy(listeners, index, next, index + 1, listeners.Length - index);
             listeners = next;
+            owner.RecordSubscription(Name, true);
             return owner.OnDispose(() => Remove(item));
         }
 
@@ -39,6 +40,7 @@ namespace DuskersAPI
             int index = Array.IndexOf(listeners, item);
             if (index == -1) return;
             item.Handler = null;
+            item.Owner.RecordSubscription(Name, false);
             var next = new Listener[listeners.Length - 1];
             Array.Copy(listeners, next, index);
             Array.Copy(listeners, index + 1, next, index, next.Length - index);

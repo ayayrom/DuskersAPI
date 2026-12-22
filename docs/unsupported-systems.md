@@ -50,15 +50,17 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Event tracing
 
 ### Content registration
-- [ ] Namespaced IDs
-- [ ] Data files and schemas
-- [ ] C# behavior registration
-- [ ] Cross-mod content references
-- [ ] Duplicate ID detection
-- [ ] Validation errors with file locations
-- [ ] Override precedence
-- [ ] Missing content fallback
-- [ ] Per-mod random seeds
+
+[Load definitions, C# behaviors and custom save data](content.md).
+- [x] Namespaced IDs
+- [x] Data files and schemas
+- [x] C# behavior registration
+- [x] Cross-mod content references
+- [x] Duplicate ID detection
+- [x] Validation errors with file locations
+- [x] Override precedence
+- [x] Missing content fallback
+- [x] Per-mod random seeds
 
 ### Save safety
 - [x] Keep campaign, daily and weekly saves in `Duskers-Modded`
@@ -72,7 +74,7 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Check for missing plugins and version changes before opening game files
 - [x] [Back up, warn and continue](modded-runs.md#what-happens-when-mods-change) when a plugin is missing or its version changes
 - [ ] Recover custom items and upgrades from missing plugins
-- [ ] Custom content serialization
+- [x] Custom content serialization
 - [x] Schema migrations
 - [x] Interrupted write recovery
 - [x] Back up the full modded profile and [document manual restoration](modded-runs.md#restore-a-backup)
@@ -462,7 +464,7 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 ### Mod integration
 - [x] Shared services between mods
 - [ ] Mod load profiles
-- [ ] Content and subscription diagnostics
+- [x] Content and subscription diagnostics
 - [x] Crash and compatibility reports
 - [x] Per-mod performance measurements
 
