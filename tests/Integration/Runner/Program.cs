@@ -122,13 +122,14 @@ try
         string supplier = Path.Combine(plugins, "Supplier.dll");
         string removed = Path.Combine(scratch, "Supplier.disabled");
         File.Copy(Path.Combine(AppContext.BaseDirectory, "validation", "Supplier.dll"), supplier);
-        Run(args.Contains("--trade") ? "campaign-trade" :
+        Run(args.Contains("--progression") ? "campaign-progress" : args.Contains("--trade") ? "campaign-trade" :
             args.Contains("--abilities") ? "campaign-abilities" : args.Contains("--drops") ? "campaign-drops" :
             args.Contains("--systems") ? "campaign-systems-" +
             (args.Contains("--overload") ? "overload" : args.Contains("--collector") ? "collector" :
              args.Contains("--soder") ? "soder" : "cannon") :
             args.Contains("--travel") ? "campaign-travel" : args.Contains("--board") ? "campaign-board" :
             args.Contains("--generated") ? "campaign-generated" : "campaign");
+        if (args.Contains("--progression")) Run("campaign-progress-reload");
         if (args.Contains("--restore-campaign"))
         {
             File.Move(supplier, removed);

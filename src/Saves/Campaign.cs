@@ -3,7 +3,7 @@ using System;
 namespace DuskersAPI
 {
     /// <summary>The active game save. Read on Unity's main thread.</summary>
-    public static class Campaign
+    public static partial class Campaign
     {
         private const string Marker = "DUSKERSAPI_CAMPAIGN";
 

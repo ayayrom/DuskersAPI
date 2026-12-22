@@ -29,6 +29,9 @@ namespace DuskersAPI
         /// <summary>Apply a completed backup on the next launch. Pass null to cancel.</summary>
         public static void ScheduleRestore(string backupName) => ProfileRestore.Schedule(RequireProfile(), backupName);
 
+        /// <summary>Snapshot the active modded profile. Returns the completed backup directory.</summary>
+        public static string Backup() => ProfileMods.Backup(RequireProfile());
+
         /// <summary>Compatibility check for plugins written before automatic activation.</summary>
         public static void Enable()
         {

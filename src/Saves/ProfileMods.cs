@@ -81,7 +81,7 @@ namespace DuskersAPI
             return saved.ContainsKey(Plugin.PluginId) ? saved : null;
         }
 
-        private static string Backup(string directory)
+        internal static string Backup(string directory)
         {
             string root = directory + "-Backups";
             Directory.CreateDirectory(root);

@@ -34,6 +34,10 @@ namespace DuskersAPI
             Api.Install(harmony, "deployables", typeof(DropPatch), typeof(DeviceLinkPatch));
             Api.Install(harmony, "turrets", typeof(TurretAimPatch));
             Api.Install(harmony, "trading", typeof(StockPatch), typeof(TradePanelPatch));
+            Api.Install(harmony, "progression", typeof(CampaignMapPatch), typeof(SurvivalPatch),
+                typeof(ThreatPatch), typeof(DiscoveryPatch));
+            Api.Install(harmony, "replays", typeof(GalaxyBuildPatch), typeof(GalaxySeedPatch),
+                typeof(GalaxyLoadSeedPatch), typeof(SystemSeedPatch), typeof(StartLocationPatch));
         }
 
         internal static void Load()

@@ -5,6 +5,19 @@ public sealed partial class Probe
 {
     private int generated, populated;
     private int initialSeed;
+    private static DungeonConfigurationManager.DungeonHelper.DungeonRoomConfigRoom densitySample;
+    private static float props, debris;
+    private static bool densityApplied;
+
+    [HarmonyLib.HarmonyPatch(typeof(DungeonManager), "RandomlyPlaceLoot")]
+    private static class ObserveDensity
+    {
+        private static void Prefix()
+        {
+            densityApplied = densitySample != null && densitySample.propFactor == 0 &&
+                densitySample.debrisFactor == debris * 0.5f;
+        }
+    }
     private void ConfigureGeneration(DungeonInfo ship)
     {
         Check(Api.Supports("generation"), "generator hooks");
@@ -19,6 +32,7 @@ public sealed partial class Probe
         Ok(ShipGeneration.Infest(ship, 12, 0, 0, 0, 0), "remove infestations");
         Check(ship.InfestationTypeCountValue == 0, "infestation reset");
         Ok(ShipGeneration.Generate(ship), "select generated ship");
+        mod.Patch(typeof(ObserveDensity));
         ShipGeneration.Configuring.Subscribe(mod, rules =>
         {
             if (rules.Ship != ship) return;
@@ -26,6 +40,10 @@ public sealed partial class Probe
             initialSeed = DungeonManager.SeedScrap;
             generated++;
             rules.Size(30, 22);
+            densitySample = ship.Definition.Key.propertyHeader.dungeonRoomConfig.roomTileList[0];
+            props = densitySample.propFactor;
+            debris = densitySample.debrisFactor;
+            rules.Obstacles(0, 0.5f);
             rules.LayoutSeed = 761241;
             rules.SalvageSeed = 389;
             rules.Devices(extraAirlocks: 2, powerGrids: 2, fuelAccesses: 1,
@@ -50,5 +68,7 @@ public sealed partial class Probe
         Log("generated loot " + loot.Length + " hidden " + Array.FindAll(loot, item => item.Hidden).Length);
         Check(loot.Length == 6 && Array.FindAll(loot, item => item.Hidden).Length == 2, "scrap placement");
         Check(DungeonManager.SeedScrap == initialSeed, "seed leaked across generations");
+        Check(densityApplied && densitySample.propFactor == props && densitySample.debrisFactor == debris,
+            "density changes scoped to generation");
     }
 }

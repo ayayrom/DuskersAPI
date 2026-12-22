@@ -355,14 +355,17 @@ See [trading](trading.md).
 ## Campaign and scenarios
 
 ### Campaign progression
-- [ ] Active mode and difficulty
-- [ ] Starting fleet, gear and resources
-- [ ] Survival time and records
-- [ ] Discovered upgrades and unlocks
-- [ ] Victory and defeat conditions
-- [ ] Player, galaxy and universe resets
-- [ ] Seeded replays
-- [ ] Difficulty progression
+
+See [campaigns, replays and difficulty](campaign.md).
+
+- [x] Active mode and difficulty
+- [x] Starting fleet, gear and resources
+- [x] Survival time and records
+- [x] Discovered upgrades and unlocks
+- [x] Victory and defeat conditions
+- [x] Player, galaxy and universe resets
+- [x] Seeded replays
+- [x] Difficulty progression
 
 ### Maps
 - [ ] Universe, galaxy and system maps
@@ -434,9 +437,9 @@ See [ship layouts and scenarios](boards.md) for XML, brushes and campaign encoun
 - [ ] Contextual hints
 - [ ] Warning prompts and suppression
 - [ ] Help manual entries
-- [ ] Custom difficulty presets
-- [ ] Hazard and failure rates
-- [ ] Salvage scarcity and obstacle density
+- [x] Custom difficulty presets
+- [x] Hazard and failure rates
+- [x] Salvage scarcity and obstacle density
 
 ### Challenges and records
 - [ ] Daily and weekly challenge rules

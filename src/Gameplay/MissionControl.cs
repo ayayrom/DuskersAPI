@@ -213,7 +213,11 @@ namespace DuskersAPI
     [HarmonyPatch(typeof(GameplayManager), "InitiateGameOver")]
     internal static class DefeatPatch
     {
-        private static void Prefix() => MissionControl.End(MissionOutcome.Defeated, "Game over.");
+        private static void Prefix()
+        {
+            Campaign.CheckOutcome(defeated: true);
+            MissionControl.End(MissionOutcome.Defeated, "Game over.");
+        }
     }
 
     [HarmonyPatch(typeof(GameplayManager), "GotoMainMenu")]

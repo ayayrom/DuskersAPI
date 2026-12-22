@@ -20,6 +20,7 @@ public sealed partial class Probe : BaseUnityPlugin
     private string scenario;
     private int phase, frames, saves, loads, commands;
     private bool done;
+    private string unityFailure;
     private ModStorage mission;
     private ModContext mod;
     private bool ready;
@@ -39,6 +40,7 @@ public sealed partial class Probe : BaseUnityPlugin
     private void Finish(string message)
     {
         done = true;
+        if (message == "PASS" && unityFailure != null) message = "FAIL " + unityFailure;
         if (message == "PASS" && Api.Errors.Length > 0) message = "FAIL API errors " + string.Join(" / ", Api.Errors);
         Log(message);
         Application.Quit();
@@ -46,6 +48,7 @@ public sealed partial class Probe : BaseUnityPlugin
 
     private void Awake()
     {
+        Application.logMessageReceived += OnUnityMessage;
         scenario = File.ReadAllText(Path.Combine(Root, "scenario.txt"));
         var report = AccessTools.Field(typeof(Mission), "ReportError");
         Action<Exception> logger = (Action<Exception>)report.GetValue(null);
@@ -72,9 +75,18 @@ public sealed partial class Probe : BaseUnityPlugin
         finally { GlobalSettings.IsTutorial = true; }
     }
 
+    private void OnUnityMessage(string condition, string trace, LogType type)
+    {
+        if (unityFailure == null && (type == LogType.Exception || condition.StartsWith("CrashHandler.ShowDialog FATAL")))
+            unityFailure = condition + Environment.NewLine + trace;
+    }
+
+    private void OnDestroy() => Application.logMessageReceived -= OnUnityMessage;
+
     private void Update()
     {
         if (done) return;
+        if (unityFailure != null) { Finish("FAIL " + unityFailure); return; }
         try { Step(); }
         catch (Exception error) { Finish("FAIL " + error); }
     }

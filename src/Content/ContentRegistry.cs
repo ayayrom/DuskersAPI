@@ -34,13 +34,15 @@ namespace DuskersAPI
         public string ContentIdFor(string name) => ContentId.Create(Id, name);
 
         /// <summary>Derive a repeatable independent seed for one named stream.</summary>
-        public int Seed(string stream, int worldSeed)
+        public int Seed(string stream, int worldSeed) => SeedFor(Id, stream, worldSeed);
+
+        internal static int SeedFor(string owner, string stream, int worldSeed)
         {
             if (string.IsNullOrEmpty(stream)) throw new ArgumentException("Name the random stream.");
             unchecked
             {
                 uint seed = 2166136261U ^ (uint)worldSeed;
-                foreach (char c in Id + "\0" + stream) seed = (seed ^ c) * 16777619U;
+                foreach (char c in owner + "\0" + stream) seed = (seed ^ c) * 16777619U;
                 return (int)seed;
             }
         }

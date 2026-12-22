@@ -33,11 +33,23 @@ public sealed partial class Probe
                 if (MainMenu.Instance == null || MenuPanelUI.Instance == null || frames < 80) return;
                 GameSaveFile.Save("WS_NEVRVWD_TUT", true);
                 GameSaveFile.Save("VIEWED_TUT", true);
+                if (scenario.StartsWith("campaign-progress"))
+                {
+                    SetupProgress();
+                    break;
+                }
                 GalaxyMapManager.PreserveData = scenario == "campaign-missing" || scenario == "campaign-restored";
                 MainMenu.LaunchGameFinal();
                 break;
             case 1:
                 if (map == null || player == null || player.CurrentDockedDungeon == null || map.SelectedDungeon == null) return;
+                if (scenario.StartsWith("campaign-progress"))
+                {
+                    if (frames < 240) return;
+                    if (CheckProgress(player)) Finish("PASS");
+                    else frames = 0;
+                    return;
+                }
                 if (scenario == "campaign-trade")
                 {
                     if (frames < 240) return;

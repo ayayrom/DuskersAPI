@@ -24,6 +24,17 @@ namespace DuskersAPI
         public float? TerminalRatio { get; private set; }
         public float? DefenseChance { get; private set; }
         public float? DisabledChance { get; private set; }
+        public float ObstacleDensity { get; private set; } = 1;
+        public float DebrisDensity { get; private set; } = 1;
+
+        /// <summary>Scale large obstructions and small decorative debris independently for this ship.</summary>
+        public void Obstacles(float large, float debris)
+        {
+            if (!ItemSpec.Valid(large) || large > 4 || !ItemSpec.Valid(debris) || debris > 4)
+                throw new ArgumentOutOfRangeException(nameof(large), "Use multipliers from zero through four.");
+            ObstacleDensity = large;
+            DebrisDensity = debris;
+        }
 
         internal ShipRules(DungeonInfo ship, int width, int height) { Ship = ship; Width = width; Height = height; }
 
@@ -116,6 +127,18 @@ namespace DuskersAPI
             Configuring.Raise(rules);
             width = rules.Width;
             height = rules.Height;
+            if (rules.ObstacleDensity != 1 || rules.DebrisDensity != 1)
+            {
+                var rooms = ship.Definition.Key?.propertyHeader?.dungeonRoomConfig?.roomTileList;
+                if (rooms != null)
+                    foreach (var room in rooms)
+                    {
+                        float props = room.propFactor, debris = room.debrisFactor;
+                        restore.Add(() => { room.propFactor = props; room.debrisFactor = debris; });
+                        room.propFactor *= rules.ObstacleDensity;
+                        room.debrisFactor *= rules.DebrisDensity;
+                    }
+            }
             if (rules.RoomsPerVent.HasValue)
             {
                 int original = generator.minRoomsPerVent;
