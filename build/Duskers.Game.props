@@ -14,6 +14,7 @@
   <PropertyGroup Condition="'$(GameDir)' == '' and '$(OS)' != 'Windows_NT'">
     <!-- Steam uses the same library directory for native games and Proton. -->
     <_SteamGame>$(_DuskersHome)/.local/share/Steam/steamapps/common/Duskers</_SteamGame>
+    <_SteamGame Condition="$([MSBuild]::IsOSPlatform('OSX'))">$(_DuskersHome)/Library/Application Support/Steam/steamapps/common/Duskers</_SteamGame>
     <_SteamLink>$(_DuskersHome)/.steam/steam/steamapps/common/Duskers</_SteamLink>
     <_SteamFlatpak>$(_DuskersHome)/.var/app/com.valvesoftware.Steam/data/Steam/steamapps/common/Duskers</_SteamFlatpak>
     <_EpicGame Condition="'$(WINEPREFIX)' != ''">$(WINEPREFIX)/drive_c/Program Files/Epic Games/Duskers</_EpicGame>
@@ -30,17 +31,22 @@
         <_GameRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildStartupDirectory)', '$(GameDir)'))</_GameRoot>
       </PropertyGroup>
     </When>
-    <When Condition="Exists('$(_SteamGame)/Duskers_Data/Managed/UnityEngine.dll') and Exists('$(_SteamGame)/BepInEx/core/BepInEx.dll')">
+    <When Condition="Exists('$(_SteamGame)/BepInEx/core/BepInEx.dll') and
+                     (Exists('$(_SteamGame)/Duskers_Data/Managed/UnityEngine.dll') or
+                      Exists('$(_SteamGame)/Duskers_linux_Data/Managed/UnityEngine.dll') or
+                      Exists('$(_SteamGame)/Duskers_mac.app') or Exists('$(_SteamGame)/Duskers.app'))">
       <PropertyGroup>
         <_GameRoot>$(_SteamGame)/</_GameRoot>
       </PropertyGroup>
     </When>
-    <When Condition="'$(_SteamLink)' != '' and Exists('$(_SteamLink)/Duskers_Data/Managed/UnityEngine.dll') and Exists('$(_SteamLink)/BepInEx/core/BepInEx.dll')">
+    <When Condition="'$(_SteamLink)' != '' and Exists('$(_SteamLink)/BepInEx/core/BepInEx.dll') and
+                     (Exists('$(_SteamLink)/Duskers_Data/Managed/UnityEngine.dll') or Exists('$(_SteamLink)/Duskers_linux_Data/Managed/UnityEngine.dll'))">
       <PropertyGroup>
         <_GameRoot>$(_SteamLink)/</_GameRoot>
       </PropertyGroup>
     </When>
-    <When Condition="'$(_SteamFlatpak)' != '' and Exists('$(_SteamFlatpak)/Duskers_Data/Managed/UnityEngine.dll') and Exists('$(_SteamFlatpak)/BepInEx/core/BepInEx.dll')">
+    <When Condition="'$(_SteamFlatpak)' != '' and Exists('$(_SteamFlatpak)/BepInEx/core/BepInEx.dll') and
+                     (Exists('$(_SteamFlatpak)/Duskers_Data/Managed/UnityEngine.dll') or Exists('$(_SteamFlatpak)/Duskers_linux_Data/Managed/UnityEngine.dll'))">
       <PropertyGroup>
         <_GameRoot>$(_SteamFlatpak)/</_GameRoot>
       </PropertyGroup>
@@ -50,12 +56,16 @@
         <_GameRoot>$(_EpicGame)/</_GameRoot>
       </PropertyGroup>
     </When>
-    <When Condition="Exists('$(_HeroicGame)/Duskers_Data/Managed/UnityEngine.dll') and Exists('$(_HeroicGame)/BepInEx/core/BepInEx.dll')">
+    <When Condition="Exists('$(_HeroicGame)/BepInEx/core/BepInEx.dll') and
+                     (Exists('$(_HeroicGame)/Duskers_Data/Managed/UnityEngine.dll') or Exists('$(_HeroicGame)/Duskers_linux_Data/Managed/UnityEngine.dll') or
+                      Exists('$(_HeroicGame)/Duskers_mac.app') or Exists('$(_HeroicGame)/Duskers.app'))">
       <PropertyGroup>
         <_GameRoot>$(_HeroicGame)/</_GameRoot>
       </PropertyGroup>
     </When>
-    <When Condition="Exists('$(_LocalGame)/Duskers_Data/Managed/UnityEngine.dll') and Exists('$(_LocalGame)/BepInEx/core/BepInEx.dll')">
+    <When Condition="Exists('$(_LocalGame)/BepInEx/core/BepInEx.dll') and
+                     (Exists('$(_LocalGame)/Duskers_Data/Managed/UnityEngine.dll') or Exists('$(_LocalGame)/Duskers_linux_Data/Managed/UnityEngine.dll') or
+                      Exists('$(_LocalGame)/Duskers_mac.app') or Exists('$(_LocalGame)/Duskers.app'))">
       <PropertyGroup>
         <_GameRoot>$(_LocalGame)/</_GameRoot>
       </PropertyGroup>
@@ -65,13 +75,21 @@
   <PropertyGroup>
     <GameDir Condition="'$(GameDir)' == ''">$(_GameRoot)</GameDir>
     <PluginsDir Condition="'$(PluginsDir)' == ''">$(_GameRoot)BepInEx/plugins</PluginsDir>
-    <FrameworkPathOverride>$(_GameRoot)Duskers_Data/Managed</FrameworkPathOverride>
+    <!-- Keep BepInEx outside the macOS app. Look for UnityEngine.dll because
+         Contents/Data/Managed can contain only the Mono configuration. -->
+    <_GameData>Duskers_Data</_GameData>
+    <_GameData Condition="Exists('$(_GameRoot)Duskers_linux_Data/Managed/UnityEngine.dll')">Duskers_linux_Data</_GameData>
+    <_MacBundle Condition="Exists('$(_GameRoot)Duskers.app')">Duskers.app</_MacBundle>
+    <_MacBundle Condition="Exists('$(_GameRoot)Duskers_mac.app')">Duskers_mac.app</_MacBundle>
+    <_GameData Condition="'$(_MacBundle)' != '' and Exists('$(_GameRoot)$(_MacBundle)/Contents/Data/Managed/UnityEngine.dll')">$(_MacBundle)/Contents/Data</_GameData>
+    <_GameData Condition="'$(_MacBundle)' != '' and Exists('$(_GameRoot)$(_MacBundle)/Contents/Resources/Data/Managed/UnityEngine.dll')">$(_MacBundle)/Contents/Resources/Data</_GameData>
+    <FrameworkPathOverride>$(_GameRoot)$(_GameData)/Managed</FrameworkPathOverride>
     <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
     <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
   </PropertyGroup>
 
   <Target Name="CheckGamePath" BeforeTargets="PrepareForBuild">
-    <Error Condition="'$(_GameRoot)' == '' or !Exists('$(_GameRoot)Duskers_Data/Managed/UnityEngine.dll') or !Exists('$(_GameRoot)Duskers_Data/Managed/Assembly-CSharp.dll')" Text="Duskers game assemblies were not found. Set -p:GameDir=&quot;path/to/Duskers&quot; or DUSKERS_GAME_DIR to the folder containing Duskers_Data. Current path: '$(_GameRoot)'." />
+    <Error Condition="'$(_GameRoot)' == '' or !Exists('$(_GameRoot)$(_GameData)/Managed/UnityEngine.dll') or !Exists('$(_GameRoot)$(_GameData)/Managed/Assembly-CSharp.dll')" Text="Duskers game assemblies were not found. Set -p:GameDir=&quot;path/to/Duskers&quot; or DUSKERS_GAME_DIR to the folder containing Duskers_Data, Duskers_linux_Data or Duskers_mac.app. Current path: '$(_GameRoot)'." />
     <Error Condition="!Exists('$(_GameRoot)BepInEx/core/BepInEx.dll') or !Exists('$(_GameRoot)BepInEx/core/0Harmony.dll')" Text="BepInEx 5 and HarmonyX are required in '$(_GameRoot)BepInEx/core'. Install BepInEx 5 or select another installation with -p:GameDir." />
   </Target>
 </Project>

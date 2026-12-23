@@ -3,15 +3,16 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 
-internal enum GameHost { Windows, Linux, Proton }
+internal enum GameHost { Windows, Linux, MacOS, Proton }
 
 internal sealed record GameLaunch(GameHost Host, string Executable, string Proton = null, string Steam = null)
 {
     internal static GameLaunch Detect(string game, bool proton)
     {
         if (OperatingSystem.IsWindows() && !proton) return new(GameHost.Windows, "Duskers.exe");
+        if (OperatingSystem.IsMacOS() && !proton) return DetectMac(game);
         if (!OperatingSystem.IsLinux()) throw new PlatformNotSupportedException(
-            "Use Windows or Linux for the installed game. --proton requires a Linux host.");
+            "Use Windows, Linux or macOS for the installed game. --proton requires a Linux host.");
         if (proton)
         {
             var path = Environment.GetEnvironmentVariable("DUSKERS_PROTON");
@@ -27,6 +28,11 @@ internal sealed record GameLaunch(GameHost Host, string Executable, string Proto
             return new(GameHost.Proton, "Duskers.exe", Path.GetFullPath(path), Path.GetFullPath(steam));
         }
 
+        return DetectLinux(game);
+    }
+
+    internal static GameLaunch DetectLinux(string game)
+    {
         string loader = Path.Combine(game, "libdoorstop.so");
         if (!File.Exists(loader)) throw new FileNotFoundException(
             "Use BepInEx 5 for Linux with libdoorstop.so, or --proton for a Windows game.", loader);
@@ -35,10 +41,29 @@ internal sealed record GameLaunch(GameHost Host, string Executable, string Proto
         input.ReadExactly(header);
         if (!header[..4].SequenceEqual("\u007FELF"u8) || header[4] is not (1 or 2))
             throw new InvalidDataException("Expected an ELF libdoorstop.so.");
-        string executable = header[4] == 2 ? "Duskers.x86_64" : "Duskers.x86";
-        if (!File.Exists(Path.Combine(game, executable)))
-            throw new FileNotFoundException("No Duskers executable matches the installed Linux loader.", executable);
-        return new(GameHost.Linux, executable);
+        string extension = header[4] == 2 ? ".x86_64" : ".x86";
+        foreach (string name in new[] { "Duskers_linux", "Duskers" })
+            if (File.Exists(Path.Combine(game, name + extension)))
+                return new(GameHost.Linux, name + extension);
+        throw new FileNotFoundException("No Duskers executable matches the installed Linux loader. Expected " + extension);
+    }
+
+    internal static GameLaunch DetectMac(string game)
+    {
+        foreach (string bundle in new[] { "Duskers_mac.app", "Duskers.app" })
+            if (File.Exists(MacBinary(game, bundle))) return new(GameHost.MacOS, bundle);
+        throw new FileNotFoundException("Select the directory containing Duskers_mac.app and BepInEx.");
+    }
+
+    private static string MacBinary(string game, string bundle) =>
+        Path.Combine(game, bundle, "Contents", "MacOS", Path.GetFileNameWithoutExtension(bundle));
+
+    internal string DataDirectory(string game)
+    {
+        if (Host != GameHost.MacOS) return Path.GetFileNameWithoutExtension(Executable) + "_Data";
+        string resources = Path.Combine(Executable, "Contents", "Resources", "Data");
+        return File.Exists(Path.Combine(game, resources, "Managed", "Assembly-CSharp.dll"))
+            ? resources : Path.Combine(Executable, "Contents", "Data");
     }
 
     // The copied assembly runs under the Windows runtime in a disposable Proton prefix.
@@ -47,16 +72,11 @@ internal sealed record GameLaunch(GameHost Host, string Executable, string Proto
     internal void CopyLauncher(string copy, Action<string> copyFile)
     {
         copyFile(Executable);
-        if (Host == GameHost.Linux)
+        if (Host is GameHost.Linux or GameHost.MacOS)
         {
-            copyFile("libdoorstop.so");
+            copyFile(Host == GameHost.MacOS ? "libdoorstop.dylib" : "libdoorstop.so");
             copyFile("run_bepinex.sh");
-            var script = Path.Combine(copy, "run_bepinex.sh");
-            if (!File.ReadAllText(script).Contains("executable_name=\"$1\"", StringComparison.Ordinal))
-                throw new InvalidDataException("BepInEx launch script must accept the copied game as its first argument.");
-            if (OperatingSystem.IsLinux())
-                foreach (string target in new[] { script, Path.Combine(copy, Executable) })
-                    File.SetUnixFileMode(target, File.GetUnixFileMode(target) | UnixFileMode.UserExecute);
+            PrepareScript(copy);
         }
         else
         {
@@ -65,6 +85,17 @@ internal sealed record GameLaunch(GameHost Host, string Executable, string Proto
             File.WriteAllText(Path.Combine(copy, "doorstop_config.ini"),
                 "[General]\nenabled = true\ntarget_assembly = BepInEx\\core\\BepInEx.Preloader.dll\n");
         }
+    }
+
+    internal void PrepareScript(string copy)
+    {
+        var script = Path.Combine(copy, "run_bepinex.sh");
+        if (!File.ReadAllText(script).Contains("executable_name=\"$1\"", StringComparison.Ordinal))
+            throw new InvalidDataException("BepInEx launch script must accept the copied game as its first argument.");
+        string binary = Host == GameHost.MacOS ? MacBinary(copy, Executable) : Path.Combine(copy, Executable);
+        if (!OperatingSystem.IsWindows())
+            foreach (string target in new[] { script, binary })
+                File.SetUnixFileMode(target, File.GetUnixFileMode(target) | UnixFileMode.UserExecute);
     }
 
     internal ProcessStartInfo Start(string copy, string scratch, bool graphics)
@@ -86,12 +117,13 @@ internal sealed record GameLaunch(GameHost Host, string Executable, string Proto
             start.Environment["WINEDLLOVERRIDES"] = "winhttp=n,b";
             start.Environment.Remove("WINEPREFIX");
         }
-        else if (Host == GameHost.Linux)
+        else if (Host is GameHost.Linux or GameHost.MacOS)
         {
             start.FileName = Path.Combine(copy, "run_bepinex.sh");
             start.ArgumentList.Add(Path.Combine(copy, Executable));
             start.Environment["XDG_CONFIG_HOME"] = Path.Combine(scratch, "config");
             start.Environment["XDG_DATA_HOME"] = Path.Combine(scratch, "data");
+            if (Host == GameHost.MacOS) start.Environment["HOME"] = scratch;
         }
         else start.FileName = Path.Combine(copy, Executable);
 

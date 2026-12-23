@@ -30,8 +30,18 @@ See the [installation guide](INSTALL.md) to get started.
 - Repeated mission snapshots reuse unchanged room and drone data to reduce
   allocations. A new snapshot still records the current mission state.
 
-### Supported setup
+### Platform packages
 
-Manual installation on Windows x86 with BepInEx 5.4.23.6 is the supported
-path. Live gameplay on native Linux, Proton and Steam Deck and installation
+Each archive includes an installation guide and the BepInEx 5.4.23.6 loader
+for that game build. The API, profile patcher and example plugins are shared
+AnyCPU assemblies.
+
+- Windows x86 is the verified manual installation.
+- The generic Linux archive includes separate x64 and x86 loaders. Install
+  the one that matches the executable.
+- The macOS archive includes the universal loader.
+- Proton and Steam Deck use the Windows game's x86 loader with a Steam
+  launch option. Use the Linux archive for the native game on Steam Deck.
+
+Live gameplay on native Linux, macOS, Proton and Steam Deck and installation
 through a mod manager remain unverified.

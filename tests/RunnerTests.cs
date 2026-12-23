@@ -40,9 +40,14 @@ static class RunnerTests
         try
         {
             var copy = scratch.CreateSubdirectory("test game").FullName;
-            foreach (var host in new[] { GameHost.Windows, GameHost.Linux, GameHost.Proton })
+            foreach (var host in Enum.GetValues<GameHost>())
             {
-                string exe = host == GameHost.Linux ? "Duskers.x86_64" : "Duskers.exe";
+                string exe = host switch
+                {
+                    GameHost.Linux => "Duskers_linux.x86_64",
+                    GameHost.MacOS => "Duskers_mac.app",
+                    _ => "Duskers.exe"
+                };
                 var launch = new GameLaunch(host, exe, "/steam apps/proton", "/steam apps");
                 var start = launch.Start(copy, scratch.FullName, false);
                 Check(!start.UseShellExecute && start.WorkingDirectory == copy &&
@@ -50,9 +55,10 @@ static class RunnerTests
                     !launch.Start(copy, scratch.FullName, true).ArgumentList.Contains("-nographics"), "Wrong game arguments");
                 if (host == GameHost.Windows)
                     Check(start.FileName == Path.Combine(copy, exe), "Wrong Windows binary");
-                if (host == GameHost.Linux)
+                if (host is GameHost.Linux or GameHost.MacOS)
                     Check(start.FileName == Path.Combine(copy, "run_bepinex.sh") && start.ArgumentList[0] == Path.Combine(copy, exe) &&
-                        start.Environment["XDG_CONFIG_HOME"] == Path.Combine(scratch.FullName, "config"), "Wrong Linux game path");
+                        start.Environment["XDG_CONFIG_HOME"] == Path.Combine(scratch.FullName, "config"), "Wrong native game path");
+                if (host == GameHost.MacOS) Check(start.Environment["HOME"] == scratch.FullName, "Wrong macOS home");
                 if (host == GameHost.Proton)
                     Check(start.FileName == launch.Proton && start.ArgumentList[0] == "run" &&
                         start.ArgumentList[1] == Path.Combine(copy, exe) && start.Environment["WINEDLLOVERRIDES"] == "winhttp=n,b" &&
@@ -60,32 +66,57 @@ static class RunnerTests
                         !start.Environment.ContainsKey("WINEPREFIX") && launch.GamePath("/test space/Duskers") == @"Z:\test space\Duskers",
                         "Proton launch must use the disposable prefix and profile");
             }
-            if (OperatingSystem.IsLinux())
-            {
-                foreach (byte architecture in new byte[] { 1, 2 })
-                {
-                    File.WriteAllBytes(Path.Combine(copy, "libdoorstop.so"), new byte[] { 0x7f, 69, 76, 70, architecture });
-                    string name = architecture == 1 ? "Duskers.x86" : "Duskers.x86_64";
-                    File.WriteAllText(Path.Combine(copy, name), "");
-                    Check(GameLaunch.Detect(copy, false).Executable == name, "Wrong Linux loader architecture");
-                }
-                // Exercise argument quoting and Unix permissions using a local shell fixture.
-                // It records the command line in place of loading Unity.
-                File.WriteAllText(Path.Combine(copy, "run_bepinex.sh"),
-                    "#!/bin/sh\nexecutable_name=\"$1\"\nshift\nexec \"$executable_name\" \"$@\"\n");
-                File.WriteAllText(Path.Combine(copy, "Duskers.x86_64"),
-                    "#!/bin/sh\nprintf '%s\\n' \"$0\" \"$@\" > arguments.txt\n");
-                var launch = GameLaunch.Detect(copy, false);
-                var fixture = scratch.CreateSubdirectory("isolated copy").FullName;
-                launch.CopyLauncher(fixture, name => File.Copy(Path.Combine(copy, name), Path.Combine(fixture, name)));
-                var info = launch.Start(fixture, scratch.FullName, false);
-                using var process = Process.Start(info);
-                Check(process.WaitForExit(5000) && process.ExitCode == 0 &&
-                    File.ReadAllLines(Path.Combine(fixture, "arguments.txt")).SequenceEqual(info.ArgumentList),
-                    "Failed to launch the copied Linux executable with all arguments");
-            }
+            CheckNativeLayouts(copy, scratch);
         }
         finally { scratch.Delete(true); }
-        Console.WriteLine("Scenario selection and Windows, Linux and Proton launch arguments passed.");
+        Console.WriteLine("Scenario selection and Windows, Linux, macOS and Proton launch arguments passed.");
+    }
+
+    private static void CheckNativeLayouts(string game, DirectoryInfo scratch)
+    {
+        foreach (string stem in new[] { "Duskers", "Duskers_linux" })
+        foreach (byte architecture in new byte[] { 1, 2 })
+        {
+            File.WriteAllBytes(Path.Combine(game, "libdoorstop.so"), new byte[] { 0x7f, 69, 76, 70, architecture });
+            string name = stem + (architecture == 1 ? ".x86" : ".x86_64");
+            File.WriteAllText(Path.Combine(game, name), "");
+            var linux = GameLaunch.DetectLinux(game);
+            Check(linux.Executable == name && linux.DataDirectory(game) == stem + "_Data",
+                "Wrong Linux executable or data folder");
+        }
+
+        const string bundle = "Duskers_mac.app";
+        const string binary = "/Contents/MacOS/Duskers_mac";
+        var macData = Path.Combine(bundle, "Contents", "Resources", "Data");
+        var managed = Directory.CreateDirectory(Path.Combine(game, macData, "Managed"));
+        File.WriteAllText(Path.Combine(managed.FullName, "Assembly-CSharp.dll"), "");
+        Directory.CreateDirectory(Path.Combine(game, bundle, "Contents", "MacOS"));
+        File.WriteAllText(Path.Combine(game, bundle + binary), "");
+        Check(GameLaunch.DetectMac(game).DataDirectory(game) == macData, "Wrong macOS application data folder");
+
+        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsMacOS()) return;
+        // Record the command line instead of loading Unity. The macOS launcher
+        // accepts an app directory and runs the executable inside the bundle.
+        var launch = GameLaunch.Detect(game, false);
+        string suffix = launch.Host == GameHost.MacOS ? binary : "";
+        File.WriteAllText(Path.Combine(game, "libdoorstop.dylib"), "");
+        File.WriteAllText(Path.Combine(game, "run_bepinex.sh"),
+            "#!/bin/sh\nexecutable_name=\"$1\"\nshift\nexec \"$executable_name" + suffix + "\" \"$@\"\n");
+        File.WriteAllText(Path.Combine(game, launch.Executable + suffix),
+            "#!/bin/sh\nprintf '%s\\n' \"$0\" \"$@\" > arguments.txt\n");
+        var fixture = scratch.CreateSubdirectory("isolated copy").FullName;
+        launch.CopyLauncher(fixture, name =>
+        {
+            if (name == launch.Executable) name += suffix;
+            string target = Path.Combine(fixture, name);
+            Directory.CreateDirectory(Path.GetDirectoryName(target));
+            File.Copy(Path.Combine(game, name), target);
+        });
+        var info = launch.Start(fixture, scratch.FullName, false);
+        using var process = Process.Start(info);
+        Check(process.WaitForExit(5000) && process.ExitCode == 0 &&
+            File.ReadAllLines(Path.Combine(fixture, "arguments.txt")).SequenceEqual(
+                info.ArgumentList.Skip(1).Prepend(info.ArgumentList[0] + suffix)),
+            "Failed to launch the copied executable with all arguments");
     }
 }

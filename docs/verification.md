@@ -6,13 +6,13 @@ with the .NET 10 SDK. Pick the smallest check that covers your change.
 | I changed… | Run |
 | --- | --- |
 | Commands, events, saves or other API behavior | `dotnet run --project tests/MissionTests.csproj -c Release`. Look for `Mission checks passed.` |
-| A plugin's save data or upgrade behavior | [Portable campaign](#portable-campaign-on-windows-and-linux). This simulates removing, restoring and upgrading a plugin. |
+| A plugin's save data or upgrade behavior | [Portable campaign](#portable-campaign). This simulates removing, restoring and upgrading a plugin. |
 | A public method or type | [API compatibility check](compatibility.md#verify-an-api-change). It also checks the generated reference. |
 | A starter project or game hook | [Launch an isolated copy of Duskers](#installed-game). Choose a scenario below. |
 | The loader or package contents | [Build and verify the ZIPs](packaging.md#check-the-installation). |
 | Code that runs every frame | [Memory checks](#memory-checks). |
 
-## Portable campaign on Windows and Linux
+## Portable campaign
 
 ```sh
 dotnet run --project tests/MissionTests.csproj -c Release -- --gameplay
@@ -21,8 +21,8 @@ dotnet run --project tests/MissionTests.csproj -c Release -- --gameplay
 Look for `Portable campaign passed across five launches`. If a phase fails,
 use the table below to see what changed on that launch.
 
-[Mission tests](../.github/workflows/mission-tests.yml) runs this on both
-Windows and Ubuntu. Five separate processes share a temporary profile. In
+[Mission tests](../.github/workflows/mission-tests.yml) runs this on
+Windows, Ubuntu and macOS. Five separate processes share a temporary profile. In
 each process the API loads, a drone crosses a passage on the saved ship,
 the [Locator example](../examples/Locator/Locator.cs) reports its position,
 and an upgrade tries to draw power. The test checks mission cleanup and the
@@ -37,8 +37,8 @@ original save after each run.
 | Same versions again | Keep the empty scanner. Skip the backup and warning. |
 
 The test exercises production API code with stand-ins for Unity, BepInEx
-and game objects. It checks all three launcher configurations. On Linux
-it also starts a local shell fixture from a directory with spaces.
+and game objects. It checks all four launcher configurations. On Linux
+and macOS it also starts a local shell fixture from a directory with spaces.
 
 ## Installed game
 
@@ -86,7 +86,7 @@ tests enable graphics automatically.
 | No arguments | Tutorial, commands, movement, doors, mission restart, profile reload and restore. Use `--tutorial-only` for just the first launch. |
 | `--api-only` or `--blocked` | Automatic protection and blocked-folder handling. Repeat with `--no-patcher`. |
 | `--profiles` | Load selections, dependency rules and recovery from a damaged selection |
-| `--release-packages` | Verify the [Windows release ZIPs](packaging.md#build-the-windows-release) in a clean game copy |
+| `--release-packages` | Verify the [platform release ZIPs](packaging.md#build-all-platforms) in a clean game copy |
 | `--packages` | Verify the [local Thunderstore packages](packaging.md#install-the-zips) in a clean Windows game copy |
 | `--campaign-only --restore-campaign` | Board, extract, remove the supplier DLL, continue, restore and reactivate equipment |
 
@@ -109,8 +109,12 @@ For the following checks, add **one** option after `--campaign-only`.
   runner writes a fresh loader configuration inside each disposable copy.
 - **Native Linux** requires the executable matching `libdoorstop.so` and
   [BepInEx's launch script](https://github.com/BepInEx/BepInEx/blob/v5.4.23.6/doorstop/run_bepinex.sh).
-  The runner passes the copied executable as the first argument. Use an
+  The runner checks for `Duskers_linux.x86_64` or `Duskers_linux.x86` and
+  accepts `Duskers.x86_64` and `Duskers.x86` as well. Use an
   executable filesystem and a graphical session for the full suite.
+- **macOS** needs `Duskers_mac.app`, `libdoorstop.dylib` and `run_bepinex.sh`
+  in the same directory. The runner copies the app and uses the managed
+  assemblies in the bundle. See the [macOS guide](install-macos.md).
 - **Proton on Linux** uses a Windows game and Windows BepInEx. Set
   `DUSKERS_PROTON` to the local `proton` executable and add `--proton`.
   Set `STEAM_COMPAT_CLIENT_INSTALL_PATH` if Steam is outside the detected
@@ -118,7 +122,7 @@ For the following checks, add **one** option after `--campaign-only`.
   [BepInEx winhttp override](https://docs.bepinex.dev/articles/advanced/proton_wine.html).
 
 Hosted CI has no copy of Duskers. Live verification so far covers Windows.
-Native Linux, Proton and Steam Deck still need runs on those systems.
+Native Linux, macOS, Proton and Steam Deck still need runs on those systems.
 
 ## Memory checks
 

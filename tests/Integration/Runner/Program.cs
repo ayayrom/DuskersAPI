@@ -14,7 +14,7 @@ if (args is ["--list"] or ["--help"])
     foreach (var line in Scenario.Suite()) Console.WriteLine("  " + (line == "" ? "(no arguments) tutorial and restore" : line));
     Console.WriteLine("  --tutorial-only");
     Console.WriteLine("  --packages (after building local Windows x86 packages)");
-    Console.WriteLine("  --release-packages (after building the manual Windows release)");
+    Console.WriteLine("  --release-packages (after building the manual release for your platform)");
     Console.WriteLine("Optional flags are --keep, --graphics and --proton.");
     return 0;
 }
@@ -75,15 +75,29 @@ void Test(Scenario plan)
         Directory.CreateDirectory(vanilla);
         File.WriteAllText(sentinel, "vanilla-sentinel");
         Directory.CreateDirectory(plugins);
-        Copy("Duskers_Data");
+        // On macOS the entire app bundle, including Data, is copied as the executable below.
+        if (launch.Host != GameHost.MacOS) Copy(launch.DataDirectory(game));
         if (packaged)
         {
-            if (launch.Host == GameHost.Linux) throw new PlatformNotSupportedException("The packaged loader needs a Windows game.");
-            Copy("Duskers.exe");
-            using var exe = new System.Reflection.PortableExecutable.PEReader(File.OpenRead(Path.Combine(copy, "Duskers.exe")));
-            if (exe.PEHeaders.CoffHeader.Machine != System.Reflection.PortableExecutable.Machine.I386)
-                throw new PlatformNotSupportedException("The packaged loader needs the 32-bit game.");
-            PackageSet.InstallFixture(Metadata("Root"), copy, plan.ReleasePackages);
+            var (target, loader) = launch.Host switch
+            {
+                GameHost.MacOS => (ReleaseTarget.Mac, Loader.Mac),
+                GameHost.Linux => (ReleaseTarget.Linux, launch.Executable.EndsWith(".x86_64", StringComparison.Ordinal)
+                    ? Loader.Linux64 : Loader.Linux32),
+                GameHost.Proton => (ReleaseTarget.Proton, Loader.Windows),
+                _ => (ReleaseTarget.Windows, Loader.Windows)
+            };
+            if (!plan.ReleasePackages && loader != Loader.Windows)
+                throw new PlatformNotSupportedException("Use --release-packages with the native Linux or macOS archives.");
+            Copy(launch.Executable);
+            if (loader == Loader.Windows)
+            {
+                using var exe = new System.Reflection.PortableExecutable.PEReader(File.OpenRead(Path.Combine(copy, launch.Executable)));
+                if (exe.PEHeaders.CoffHeader.Machine != System.Reflection.PortableExecutable.Machine.I386)
+                    throw new PlatformNotSupportedException("The packaged Windows loader needs the 32-bit game.");
+            }
+            PackageSet.InstallFixture(Metadata("Root"), copy, plan.ReleasePackages, target, loader);
+            if (loader != Loader.Windows) launch.PrepareScript(copy);
         }
         else
         {
@@ -96,7 +110,7 @@ void Test(Scenario plan)
         }
         string profilePath = launch.GamePath(vanilla);
 
-        string assembly = Path.Combine(copy, "Duskers_Data", "Managed", "Assembly-CSharp.dll");
+        string assembly = Path.Combine(copy, launch.DataDirectory(copy), "Managed", "Assembly-CSharp.dll");
         using (var module = ModuleDefinition.ReadModule(assembly, new ReaderParameters { InMemory = true }))
         {
             var method = module.GetType("GameFileHelper").Methods.Single(m => m.Name == "GetBaseGameFileLocation");

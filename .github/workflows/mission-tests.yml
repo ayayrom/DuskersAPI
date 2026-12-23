@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,5 +33,5 @@ jobs:
         run: dotnet run --project tests/MissionTests.csproj --configuration Release --no-build -- --gameplay
       - name: Build the starter template package
         run: dotnet pack examples/DuskersAPI.Templates.csproj --configuration Release --output obj/templates
-      - name: Check Windows release and Thunderstore package layouts
+      - name: Check platform releases and Thunderstore package layouts
         run: dotnet run --project tools/Thunderstore --configuration Release -- --self-test

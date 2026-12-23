@@ -14,12 +14,22 @@ internal sealed class Package
     internal readonly string Version;
     internal readonly string Id;
     internal readonly string FileName;
+    internal readonly Loader? NativeLoader;
     private readonly SortedDictionary<string, byte[]> files = new(StringComparer.Ordinal);
+
+    // The outer archive only holds reviewed release assets and their checksums.
+    internal Package(ReleaseTarget target, string version)
+    {
+        Name = "DuskersAPI";
+        Version = version;
+        Id = $"DuskersAPI-{version}-{target.Name}";
+        FileName = Id + ".zip";
+    }
 
     // A manual ZIP has a versioned filename and a unique instruction file. It has
     // no Thunderstore namespace, manifest or icon to overwrite in the game folder.
     internal Package(string? team, string name, string version, string description, string instructions,
-        byte[] icon, Package? dependency = null)
+        byte[] icon, Package? dependency = null, Loader? loader = null)
     {
         if ((team != null && !Regex.IsMatch(team, @"\A[A-Za-z0-9](?:[A-Za-z0-9_]{0,62}[A-Za-z0-9])?\z")) ||
             !Names.Contains(name) || !Regex.IsMatch(version, @"\A[0-9]+\.[0-9]+\.[0-9]+\z") ||
@@ -27,12 +37,13 @@ internal sealed class Package
             throw new ArgumentException("Invalid team, package name, version or package text.");
         Name = name;
         Version = version;
+        NativeLoader = loader;
         string installGuide = team == null ? "INSTALL.md" : "docs/packaging.md#install-the-zips";
         var guide = Encoding.UTF8.GetBytes(
             $"# {name}\n\n{description}\n\n{instructions}\n\n[Installation guide]({Project}/blob/main/{installGuide})\n");
         if (team == null)
         {
-            Id = name == "DuskersLoader" ? $"{name}-{PackageSet.LoaderVersion}-win-x86" : $"{name}-{version}";
+            Id = loader?.PackageId ?? $"{name}-{version}";
             FileName = Id + ".zip";
             Add(name + ".md", guide);
             return;
@@ -72,6 +83,8 @@ internal sealed class Package
                 {
                     var entry = zip.CreateEntry(pair.Key);
                     entry.LastWriteTime = new DateTimeOffset(2000, 1, 1, 0, 0, 0, TimeSpan.Zero);
+                    if (pair.Key == "run_bepinex.sh")
+                        entry.ExternalAttributes = unchecked((int)0x81ED0000); // Regular file, 0755.
                     using var stream = entry.Open();
                     stream.Write(pair.Value);
                 }
@@ -98,12 +111,15 @@ internal sealed class Package
                 throw new InvalidDataException("Changed package file " + entry.FullName);
 
             if (game == null || (!entry.FullName.StartsWith("BepInEx/", StringComparison.Ordinal) &&
-                entry.FullName is not ("winhttp.dll" or "doorstop_config.ini" or ".doorstop_version"))) continue;
+                entry.FullName is not ("winhttp.dll" or "doorstop_config.ini" or ".doorstop_version" or
+                    "run_bepinex.sh" or "libdoorstop.so" or "libdoorstop.dylib"))) continue;
             // Only allow known, byte-checked runtime entries in a new test fixture.
             string target = Path.Combine(game, entry.FullName);
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             using var file = new FileStream(target, FileMode.CreateNew, FileAccess.Write);
             file.Write(actual);
+            if (!OperatingSystem.IsWindows() && entry.FullName == "run_bepinex.sh")
+                File.SetUnixFileMode(target, File.GetUnixFileMode(target) | UnixFileMode.UserExecute);
         }
     }
 }

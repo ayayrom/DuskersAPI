@@ -11,6 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../tools/Thunderstore/Package.cs;../../../tools/Thunderstore/PackageSet.cs;../../../tools/Thunderstore/Distribution.cs" />
+    <Compile Include="../../../tools/Thunderstore/ReleaseTarget.cs" />
     <Reference Include="Mono.Cecil" HintPath="$(_GameRoot)BepInEx/core/Mono.Cecil.dll" />
     <AssemblyMetadata Include="Game" Value="$(_GameRoot)" />
     <AssemblyMetadata Include="Root" Value="$(MSBuildProjectDirectory)/../../.." />

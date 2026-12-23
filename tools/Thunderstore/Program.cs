@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO.Compression;
+using System.Reflection.PortableExecutable;
 using System.Text.Json;
 
 string root = Directory.GetCurrentDirectory();
@@ -8,12 +9,12 @@ if (!File.Exists(Path.Combine(root, "DuskersAPI.csproj")))
 
 if (args is ["--self-test"])
 {
-    await PackageTests.Run(root, output => Dotnet("pack", "examples/DuskersAPI.Templates.csproj",
-        "-c", "Release", "-p:PackageVersion=1.2.3", "-o", output));
+    await PackageTests.Run(root, Dotnet);
     return 0;
 }
-string? team;
-string path;
+string? team = null;
+string? path = null;
+bool all = args is ["--release-all"];
 if (args is ["--team", var nameSpace, "--loader", var localLoader])
 {
     team = nameSpace;
@@ -21,24 +22,27 @@ if (args is ["--team", var nameSpace, "--loader", var localLoader])
 }
 else if (args is ["--release", "--loader", var releaseLoader])
 {
-    team = null;
     path = releaseLoader;
 }
-else
+else if (!all)
 {
-    Console.WriteLine("Use --release or --team Local followed by --loader <official x86 BepInEx 5.4.23.6 zip>, or --self-test.");
+    Console.WriteLine("Use --release-all, --self-test, or --release / --team Local followed by --loader <official Windows x86 BepInEx 5.4.23.6 zip>.");
     return 2;
 }
 
 string cache = Directory.CreateDirectory(PackageSet.Cache(root)).FullName;
-var loader = PackageSet.Verified(path, File.ReadAllBytes(path), PackageSet.LoaderHash);
-var cached = Path.Combine(cache, PackageSet.LoaderArchive);
-if (!File.Exists(cached)) File.WriteAllBytes(cached, loader);
-else PackageSet.Verified(cached, File.ReadAllBytes(cached), PackageSet.LoaderHash);
+if (path != null)
+{
+    var loader = PackageSet.Verified(path, File.ReadAllBytes(path), Loader.Windows.Hash);
+    var cached = Path.Combine(cache, Loader.Windows.Archive);
+    if (!File.Exists(cached)) File.WriteAllBytes(cached, loader);
+}
 
 using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(45) };
 http.DefaultRequestHeaders.UserAgent.ParseAdd("DuskersAPI-package-builder/1.0");
-foreach (var (file, hash, url) in PackageSet.Sources(root))
+ReleaseTarget[] targets = all ? ReleaseTarget.All : [ReleaseTarget.Windows];
+var loaders = targets.SelectMany(t => t.Loaders).Distinct().Select(l => (l.Archive, l.Hash, l.Url));
+foreach (var (file, hash, url) in PackageSet.Sources(root).Concat(loaders))
 {
     string local = Path.Combine(cache, file);
     if (File.Exists(local))
@@ -70,28 +74,37 @@ if (team == null)
 foreach (string name in Package.Names.Skip(2))
     await Dotnet("build", Path.Combine("examples", name), "-c", "Release", "-v", "quiet",
         "-p:InstallMod=false", "-p:DuskersApiPath=" + plugin);
-var packages = PackageSet.Create(root, team);
 if (team == null)
 {
     var staging = Directory.CreateTempSubdirectory("DuskersAPI-release-");
     try
     {
         await Dotnet("pack", "examples/DuskersAPI.Templates.csproj", "-c", "Release", "-o", staging.FullName);
-        new Distribution(root, packages).Write(staging.FullName);
+        var templates = staging.GetFiles("*.nupkg").Single();
+        var builds = new List<Distribution>();
+        foreach (var target in targets)
+        {
+            var directory = staging.CreateSubdirectory(target.Name);
+            templates.CopyTo(Path.Combine(directory.FullName, templates.Name));
+            var build = new Distribution(root, PackageSet.Create(root, null, target: target), target);
+            build.Write(directory.FullName);
+            builds.Add(build);
+        }
+        if (all) Distribution.BundleAll(root, builds);
     }
     finally { staging.Delete(true); }
 }
 else
 {
     string output = Directory.CreateDirectory(PackageSet.Output(root)).FullName;
-    foreach (var package in packages) package.Write(output);
+    foreach (var package in PackageSet.Create(root, team)) package.Write(output);
     File.WriteAllText(Path.Combine(output, "team.txt"), team);
 }
 return 0;
 
 static partial class PackageTests
 {
-    internal static async Task Run(string root, Func<string, Task> packTemplates)
+    internal static async Task Run(string root, Func<string[], Task> dotnet)
     {
         var scratch = Directory.CreateTempSubdirectory("Duskers package ");
         try
@@ -120,15 +133,22 @@ static partial class PackageTests
                     zip.GetEntry("icon.png") == null || zip.GetEntry("README.md") == null)
                     throw new Exception("Package metadata mismatch " + package.Name);
             }
-            if (Directory.GetFiles(game, "*.dll", SearchOption.AllDirectories).Length != 5 ||
+            if (Directory.GetFiles(Path.Combine(game, "BepInEx"), "*.dll", SearchOption.AllDirectories).Length != 5 ||
                 !File.Exists(Path.Combine(game, "BepInEx", "patchers", "DuskersAPI", "DuskersAPI.Profiles.dll")))
                 throw new Exception("Bad installation layout.");
             Reject(() => PackageSet.Create(root, "invalid-team", test: true));
             Reject(() => PackageSet.CheckVersions(new Version(1, 0, 0, 0), new Version(1, 0, 1, 0)));
+            PackageSet.CheckAnyCpu(Machine.I386, CorFlags.ILOnly, "AnyCPU");
+            Reject(() => PackageSet.CheckAnyCpu(Machine.Amd64, CorFlags.ILOnly, "x64"));
+            Reject(() => PackageSet.CheckAnyCpu(Machine.I386, CorFlags.ILOnly | CorFlags.Requires32Bit, "x86"));
+            Reject(() => PackageSet.CheckAnyCpu(Machine.I386, CorFlags.ILOnly | CorFlags.Prefers32Bit, "prefer x86"));
+            Reject(() => PackageSet.CheckAnyCpu(Machine.I386, 0, "mixed"));
             string staging = scratch.CreateSubdirectory("stage").FullName;
-            await packTemplates(staging);
+            await dotnet(["pack", "examples/DuskersAPI.Templates.csproj",
+                "-c", "Release", "-p:PackageVersion=1.2.3", "-o", staging]);
+            await TestGameLayouts(scratch.FullName, staging, dotnet);
             TestDistribution(root, scratch.FullName, staging);
-            Reject(() => PackageSet.Verified("loader", new byte[] { 1 }, PackageSet.LoaderHash));
+            Reject(() => PackageSet.Verified("loader", new byte[] { 1 }, Loader.Windows.Hash));
             Reject(() => packages[2].Add("../bad", new byte[] { 1 }));
             Reject(() => packages[2].Add("Icon.png", new byte[] { 1 }));
             string corrupt = Path.Combine(scratch.FullName, "Locator.zip");

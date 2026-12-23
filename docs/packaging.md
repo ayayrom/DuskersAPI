@@ -1,11 +1,41 @@
-# Build and test Windows packages
+# Build and test DuskersAPI packages
 
-These packages target **32-bit Windows Duskers** with BepInEx 5.4.23.6.
-The build creates files on your computer. It doesn't publish them.
-Installation through a mod manager still needs testing.
+## Choose a download
 
-Already have the versioned ZIPs? Follow the [player install guide](../INSTALL.md).
-For a local Thunderstore build, [use a team name](#build-local-thunderstore-packages).
+Choose the archive for the game executable. Extract it outside the game
+folder and open `INSTALL.md`. Each archive also contains the API, profile
+patcher, three optional mods, project templates and checksums.
+
+| Game | Archive | Install |
+| --- | --- | --- |
+| Windows `Duskers.exe`, including on 64-bit Windows | `DuskersAPI-1.0.0-Windows-x86.zip` | [Windows](../INSTALL.md) |
+| Native Linux, including native play on Steam Deck | `DuskersAPI-1.0.0-Linux.zip` | [Choose the x64 or x86 loader](install-linux.md) |
+| `Duskers_mac.app` | `DuskersAPI-1.0.0-macOS.zip` | [macOS](install-macos.md) |
+| Windows `Duskers.exe` on Linux or Steam Deck | `DuskersAPI-1.0.0-Proton-SteamDeck.zip` | [Proton](install-proton.md) |
+
+Manual Windows installation has been tested in the game. Other platforms
+and mod-manager installs still need live verification.
+
+## Build all platforms
+
+Use the .NET 10 SDK and a local copy of Duskers with BepInEx 5.4.23.6.
+Set `DUSKERS_GAME_DIR` to the directory containing `BepInEx` and the game
+executable or app bundle. Run this from the repository root.
+
+```sh
+dotnet run --project tools/Thunderstore -c Release -- --release-all
+```
+
+Find the four archives and `SHA256SUMS.txt` in `bin/Release/Platforms/1.0.0/`.
+The tool builds the AnyCPU assemblies once, checks their architecture and
+packages the same DLLs with each [official native loader](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6).
+It checks the downloaded archives against [pinned hashes](../tools/Thunderstore/ReleaseTarget.cs)
+and reuses verified files in `obj/package-sources`. No game files are
+distributed. The build runs locally and publishes nothing.
+
+Each archive has its own `SHA256SUMS.txt`. To check the files after
+extracting one, run `sha256sum -c SHA256SUMS.txt` on Linux or
+`shasum -a 256 -c SHA256SUMS.txt` on macOS from that directory.
 
 ## Build the Windows release
 
@@ -77,11 +107,17 @@ named load profile.
 From the repository root, run the check for the files you built. Each
 check uses a clean copy of the game and leaves your installation alone.
 
-**Windows release ZIPs** built with `--release`
+**Platform releases** built with `--release-all`, or Windows files built
+with `--release`
 
 ```sh
 dotnet run --project tests/Integration/Runner -c Release -- --release-packages
 ```
+
+Run this on the target system with its own game and loader. For Proton,
+[set the two Steam paths](verification.md#host-setup) and append `--proton`.
+The runner uses the files under `bin/Release/Distribution/`. The Linux check
+uses the architecture of the installed `libdoorstop.so`.
 
 **Local Thunderstore ZIPs** built with `--team Local`
 
@@ -89,12 +125,12 @@ dotnet run --project tests/Integration/Runner -c Release -- --release-packages
 dotnet run --project tests/Integration/Runner -c Release -- --packages
 ```
 
-The release check verifies the eight SHA-256 checksums and checks all three
+The release check verifies the SHA-256 checksums and checks all three
 templates for required files. Both checks compare the ZIPs with the build
 outputs, then install the runtime files in a [disposable game copy](verification.md#installed-game).
 It checks profile protection, the patcher and all three mods through
 extraction. On Windows look for `1/1 Windows scenarios passed.`
-If a DLL differs, rebuild all five ZIPs before retrying.
+If a DLL differs, rebuild the packages before retrying.
 
 To check packaging rules offline without a game installation, use
 `dotnet run --project tools/Thunderstore -c Release -- --self-test`.

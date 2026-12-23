@@ -110,7 +110,7 @@ of 2,036 entries across 209 public types. It checks signatures, accessors,
 constants, parameter names and defaults. It also checks the older contracts
 from `2aab2ab` and `c388eb3`. Additional members are allowed.
 
-Windows and Linux CI check public declarations against the 1.0.0 source
+Windows, Linux and macOS CI check public declarations against the 1.0.0 source
 baseline, including game-specific code that the portable tests cannot
 compile. Look for `public entries ... are compatible` and a verified type
 count. Then [test the behavior in a mission](verification.md#installed-game).

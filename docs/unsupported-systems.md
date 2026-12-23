@@ -600,11 +600,11 @@ Build the [starter projects](starters.md) or open their source directly.
 - [x] [Command examples](terminal-commands.md)
 
 The `whereis` example belongs to a mod. DuskersAPI adds no gameplay commands.
-See [packaging](packaging.md) to build and test the Windows release ZIPs or local Thunderstore packages.
+See [packaging](packaging.md) for Windows, Linux, macOS and Proton release archives and local Thunderstore packages.
 
 ### Verification
 
-Run the [portable campaign on Windows and Linux](verification.md#portable-campaign-on-windows-and-linux)
+Run the [portable campaign](verification.md#portable-campaign)
 or the [installed game suite](verification.md#installed-game). Live testing so far covers Windows.
 See [memory checks](verification.md#memory-checks) for allocation budgets and measured results.
 

@@ -148,7 +148,7 @@ means the game backed up your modded profile.
 | Symptom | Fix |
 | --- | --- |
 | `duskers-command` is missing | Run `dotnet new list duskers`. If the three templates are absent, repeat [step 1](#generate-a-project) with the template package or the source. |
-| Game assemblies or BepInEx missing | Set `DUSKERS_GAME_DIR` to the folder containing `Duskers_Data` and `BepInEx` in the terminal where you build. |
+| Game assemblies or BepInEx missing | Set `DUSKERS_GAME_DIR` to the folder containing `BepInEx` and `Duskers_Data`, `Duskers_linux_Data` or `Duskers_mac.app`. On macOS choose the folder beside the app. |
 | `DuskersAPI.dll` missing | Install DuskersAPI 1.0.0 in `BepInEx/plugins/DuskersAPI`. For a separate build, set `DUSKERS_API_PATH` to the full DLL path. |
 | The build succeeds but the command is missing | [Check the loaded plugin, mission and command name](terminal-commands.md#my-command-is-missing). |
 

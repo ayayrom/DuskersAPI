@@ -1,5 +1,10 @@
 # Install DuskersAPI 1.0.0 on Windows
 
+Using another platform? Follow the guide in your ZIP for
+[native Linux](https://github.com/ayayrom/DuskersAPI/blob/main/docs/install-linux.md),
+[macOS](https://github.com/ayayrom/DuskersAPI/blob/main/docs/install-macos.md)
+or [Proton and Steam Deck](https://github.com/ayayrom/DuskersAPI/blob/main/docs/install-proton.md).
+
 Use the 32-bit Windows build of Duskers 1.205. Close the game and open the
 folder containing `Duskers.exe`. Extract downloads to a temporary folder
 first, then copy the files listed below. Playing with the ZIPs requires no SDK.
