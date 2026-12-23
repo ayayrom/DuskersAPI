@@ -131,8 +131,15 @@ static class ProfileTests
             var root = original + "-Modded";
             Directory.CreateDirectory(root);
             var manifest = Path.Combine(root, ProfileMods.FileName);
-            File.WriteAllText(manifest, "DuskersAPI mods v1\n" + Plugin.PluginId + "=0.2.1\nmissing=1.0\nend\n");
-            Chainloader.PluginInfos.Add(Plugin.PluginId, new(new BepInPlugin(Plugin.PluginId, "API", "0.2.1")));
+            var metadata = typeof(Plugin).GetCustomAttribute<BepInPlugin>();
+            if (metadata.GUID != Plugin.PluginId || metadata.Version.ToString() != Api.Version.ToString(3) ||
+                !Api.IsCompatible(new Version(1, 0, 0)))
+                throw new Exception("The BepInEx plugin and assembly must advertise the same 1.0+ release");
+            var dependency = typeof(Locator).GetCustomAttribute<BepInDependency>();
+            if (dependency.Id != Plugin.PluginId || dependency.MinimumVersion != new Version(1, 0, 0))
+                throw new Exception("Locator must require DuskersAPI 1.0.0");
+            File.WriteAllText(manifest, "DuskersAPI mods v1\n" + Plugin.PluginId + "=" + metadata.Version + "\nmissing=1.0\nend\n");
+            Chainloader.PluginInfos.Add(Plugin.PluginId, new(metadata));
             var api = new Plugin();
             Invoke(api, "Awake");
             LifecycleTests.Awake();

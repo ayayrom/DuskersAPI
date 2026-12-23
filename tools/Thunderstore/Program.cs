@@ -8,12 +8,25 @@ if (!File.Exists(Path.Combine(root, "DuskersAPI.csproj")))
 
 if (args is ["--self-test"])
 {
-    PackageTests.Run(root);
+    await PackageTests.Run(root, output => Dotnet("pack", "examples/DuskersAPI.Templates.csproj",
+        "-c", "Release", "-p:PackageVersion=1.2.3", "-o", output));
     return 0;
 }
-if (args is not ["--team", var team, "--loader", var path])
+string? team;
+string path;
+if (args is ["--team", var nameSpace, "--loader", var localLoader])
 {
-    Console.WriteLine("Use --team Local --loader <official x86 BepInEx 5.4.23.6 zip> or --self-test.");
+    team = nameSpace;
+    path = localLoader;
+}
+else if (args is ["--release", "--loader", var releaseLoader])
+{
+    team = null;
+    path = releaseLoader;
+}
+else
+{
+    Console.WriteLine("Use --release or --team Local followed by --loader <official x86 BepInEx 5.4.23.6 zip>, or --self-test.");
     return 2;
 }
 
@@ -37,29 +50,48 @@ foreach (var (file, hash, url) in PackageSet.Sources(root))
     File.WriteAllBytes(local, bytes);
 }
 
-foreach (string name in Package.Names.Skip(1))
+static async Task Dotnet(params string[] arguments)
 {
-    string project = name == "DuskersAPI" ? "DuskersAPI.csproj" : Path.Combine("examples", name);
     var command = new ProcessStartInfo("dotnet")
     {
-        UseShellExecute = false, CreateNoWindow = true,
-        ArgumentList = { "build", project, "-c", "Release", "--nologo", "-v", "quiet", "-p:InstallMod=false" }
+        UseShellExecute = false, CreateNoWindow = true, WindowStyle = ProcessWindowStyle.Hidden
     };
     command.Environment.Remove("DUSKERS_API_PATH");
-    if (name != "DuskersAPI") command.ArgumentList.Add("-p:DuskersApiPath=" + PackageSet.PluginPath(root, "DuskersAPI"));
+    foreach (var arg in arguments) command.ArgumentList.Add(arg);
     using var build = Process.Start(command)!;
     await build.WaitForExitAsync();
-    if (build.ExitCode != 0) return build.ExitCode;
+    if (build.ExitCode != 0) throw new InvalidOperationException("Failed dotnet " + string.Join(" ", arguments));
 }
+
+var plugin = PackageSet.PluginPath(root, "DuskersAPI");
+await Dotnet("build", "DuskersAPI.csproj", "-c", "Release", "-v", "quiet", "-p:InstallMod=false");
+if (team == null)
+    await Dotnet("run", "--project", "tools/ApiChecks", "-c", "Release", "--", "--assembly", plugin);
+foreach (string name in Package.Names.Skip(2))
+    await Dotnet("build", Path.Combine("examples", name), "-c", "Release", "-v", "quiet",
+        "-p:InstallMod=false", "-p:DuskersApiPath=" + plugin);
 var packages = PackageSet.Create(root, team);
-string output = Directory.CreateDirectory(PackageSet.Output(root)).FullName;
-foreach (var package in packages) package.Write(output);
-File.WriteAllText(Path.Combine(output, "team.txt"), team);
+if (team == null)
+{
+    var staging = Directory.CreateTempSubdirectory("DuskersAPI-release-");
+    try
+    {
+        await Dotnet("pack", "examples/DuskersAPI.Templates.csproj", "-c", "Release", "-o", staging.FullName);
+        new Distribution(root, packages).Write(staging.FullName);
+    }
+    finally { staging.Delete(true); }
+}
+else
+{
+    string output = Directory.CreateDirectory(PackageSet.Output(root)).FullName;
+    foreach (var package in packages) package.Write(output);
+    File.WriteAllText(Path.Combine(output, "team.txt"), team);
+}
 return 0;
 
-static class PackageTests
+static partial class PackageTests
 {
-    internal static void Run(string root)
+    internal static async Task Run(string root, Func<string, Task> packTemplates)
     {
         var scratch = Directory.CreateTempSubdirectory("Duskers package ");
         try
@@ -92,6 +124,10 @@ static class PackageTests
                 !File.Exists(Path.Combine(game, "BepInEx", "patchers", "DuskersAPI", "DuskersAPI.Profiles.dll")))
                 throw new Exception("Bad installation layout.");
             Reject(() => PackageSet.Create(root, "invalid-team", test: true));
+            Reject(() => PackageSet.CheckVersions(new Version(1, 0, 0, 0), new Version(1, 0, 1, 0)));
+            string staging = scratch.CreateSubdirectory("stage").FullName;
+            await packTemplates(staging);
+            TestDistribution(root, scratch.FullName, staging);
             Reject(() => PackageSet.Verified("loader", new byte[] { 1 }, PackageSet.LoaderHash));
             Reject(() => packages[2].Add("../bad", new byte[] { 1 }));
             Reject(() => packages[2].Add("Icon.png", new byte[] { 1 }));

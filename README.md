@@ -1,12 +1,12 @@
-# DuskersAPI
+# DuskersAPI 1.0.0
 
 DuskersAPI is a C# library for [Duskers](https://store.steampowered.com/app/254320/Duskers/)
 mods built with BepInEx 5 and HarmonyX. Mods can add terminal commands,
 control drones, create ships and equipment, and change how campaigns play.
 
-[Install](#installation) · [Try a terminal command](#try-a-terminal-command) ·
-[Create a mod](docs/starters.md) · [API reference](docs/api-reference.md) ·
-[Feature checklist](docs/unsupported-systems.md)
+[Windows install guide](INSTALL.md) · [Try a terminal command](#try-a-terminal-command) ·
+[Create a mod](docs/starters.md) · [All guides](docs/README.md) ·
+[API reference](docs/api-reference.md) · [Changelog](CHANGELOG.md)
 
 > **Loading DuskersAPI starts a modded run**, even when it is the only plugin.
 > On Windows, the first launch creates a fresh profile in
@@ -16,15 +16,28 @@ control drones, create ships and equipment, and change how campaigns play.
 
 ## Installation
 
-[Download the source from main](https://github.com/ayayrom/DuskersAPI/archive/refs/heads/main.zip)
-and extract it outside the game folder, or clone this repository.
-The development build still reports **0.2.1**. Earlier builds with that
-version lack terminal commands and automatic save isolation.
-Use the API and patcher from the [same build](docs/compatibility.md)
-and keep just one copy of each.
+### Install the ZIPs
+
+For **Duskers 1.205 on Windows (32-bit)**, check
+[Releases](https://github.com/ayayrom/DuskersAPI/releases) for the files
+below. If the ZIPs aren't listed, [build from source](#building-from-source).
+
+1. Close the game. On a clean install, copy the runtime files from
+   `DuskersLoader-5.4.23.6-win-x86.zip` next to `Duskers.exe`. Already have
+   BepInEx 5.4.23.6 x86? [Check its settings](INSTALL.md#1-set-up-the-loader)
+   and keep your existing loader.
+2. Merge the `BepInEx` folder from `DuskersAPI-1.0.0.zip` into the game
+   folder. This installs both the API and its profile patcher.
+3. Start Duskers. Press **F3** at the main menu and look for **Modded
+   profile** and **DuskersAPI 1.0.0**.
+
+The [installation guide](INSTALL.md) lists the exact files and how to
+remove them. You only need the .NET SDK if you're building from source.
 
 ### Building from source
 
+[Download the source](https://github.com/ayayrom/DuskersAPI/archive/refs/heads/main.zip)
+and extract it outside the game folder, or clone this repository.
 The tested Windows setup uses Duskers 1.205, the 32-bit
 [BepInEx 5.4.23.6 loader](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6)
 and the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
@@ -88,8 +101,9 @@ and manual recovery.
 ## Try a terminal command
 
 DuskersAPI registers no gameplay commands of its own. To add `whereis`,
-install the [Locator example](examples/Locator/Locator.cs) after installing
-the API. Close Duskers and run this from the repository root.
+close Duskers and merge the `BepInEx` folder from `Locator-1.0.0.zip` into
+the game folder. To build [Locator](examples/Locator/Locator.cs) yourself,
+run this from the repository root after installing the API.
 
 ```sh
 dotnet build examples/Locator -c Release -p:InstallMod=true
@@ -111,7 +125,11 @@ your own command, read targets and reply to the player.
 
 ## Make a mod
 
-Start with a [working template](docs/starters.md). Read `Mission.Current`
+Start with a [working template](docs/starters.md). Declare
+`[BepInDependency(DuskersAPI.Plugin.PluginId, "1.0.0")]` above your plugin
+class to require the [stable API](docs/compatibility.md#the-1x-compatibility-policy).
+
+Read `Mission.Current`
 on Unity's main thread for a snapshot, or use `World` for live controls.
 `Mission.DroneRoomChanged` samples movement every 0.2 seconds. Use
 `World.DroneMoved` to catch a drone leaving and entering a room in the same frame.
@@ -154,8 +172,8 @@ dotnet run --project tests/Integration/Runner -c Release -- --suite
 
 ## Project status
 
-All 370 items on the [detailed checklist](docs/unsupported-systems.md) are
-implemented in the development build. The API may change before 1.0.
+Version 1.0.0 implements all 370 items on the [feature checklist](docs/unsupported-systems.md).
+Manual installation on Windows is the supported setup.
 See the [verification guide](docs/verification.md) for platform setup and
 memory measurements.
 
@@ -163,5 +181,5 @@ memory measurements.
 - [x] Build and test separate loader, API and example mod ZIPs locally.
 - [ ] Verify installation and live gameplay on native Linux, Proton and Steam Deck.
 
-The ZIPs are local builds. They have not been published to Thunderstore
-or tested through a mod manager.
+The [packaging tool](docs/packaging.md) can also build local Thunderstore
+packages. Installation through a mod manager remains unverified.

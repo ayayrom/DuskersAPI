@@ -1,9 +1,9 @@
-# DuskersAPI guides
+# DuskersAPI 1.0.0 guides
 
 ## I want to play with mods
 
-1. [Install DuskersAPI](../README.md#installation). At the main menu press **F3**.
-   Look for the modded profile and your plugins.
+1. [Install the Windows ZIPs](../INSTALL.md) or [build from source](../README.md#building-from-source).
+   Press **F3** at the main menu. Look for the modded profile and **DuskersAPI 1.0.0**.
 2. [Install Locator](starters.md#try-a-working-mod). In a mission, type
    `whereis 1 2` to see the rooms those drones are in. DuskersAPI itself
    adds no gameplay commands.
@@ -43,13 +43,15 @@ what to look for after you rebuild and restart.
 
 | Symptom | First thing to check |
 | --- | --- |
-| F3 does nothing | Check [the loader settings](../README.md#building-from-source) and `BepInEx/LogOutput.log`. |
+| F3 does nothing | Check [the loader settings](../INSTALL.md#1-set-up-the-loader) and `BepInEx/LogOutput.log`. |
 | A plugin is missing | Press **F3 → L** to check the active list, then **F3 → D** for startup errors. [Load profiles](modded-runs.md#choose-which-plugins-load) |
 | A command is missing | [Check the mission, command name and aliases](terminal-commands.md#my-command-is-missing). |
-| The DLL says 0.2.1 but a method is missing | [Match the API you built against to the installed DLL](compatibility.md). |
+| A method or type is missing | [Check the installed API version](compatibility.md#choose-the-right-build) and look for duplicate DLLs. |
 | A lookup is null or an action failed | [Check when your code runs and whether the object still exists](plugin-lifecycle.md#when-to-use-game-objects). |
 | My save needs recovery | [Restore a backup](modded-runs.md#restore-a-backup) before playing further. |
 
-For exact method signatures, use the [API reference](api-reference.md).
+See the [API reference](api-reference.md) for exact method signatures and
+the [1.x compatibility policy](compatibility.md#the-1x-compatibility-policy)
+for what can change.
 For project work, see [feature coverage](unsupported-systems.md),
 [testing](verification.md) and [building local ZIPs](packaging.md).

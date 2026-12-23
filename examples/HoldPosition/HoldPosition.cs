@@ -3,7 +3,7 @@ using DuskersAPI;
 using UnityEngine;
 
 [BepInPlugin("example.holdposition", "HoldPosition", "1.0.0")]
-[BepInDependency(DuskersAPI.Plugin.PluginId)]
+[BepInDependency(DuskersAPI.Plugin.PluginId, "1.0.0")]
 public sealed class HoldPosition : BaseUnityPlugin
 {
     private ModContext mod;

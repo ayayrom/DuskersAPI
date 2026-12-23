@@ -1,0 +1,2036 @@
+DuskersAPI.AchievementSpec..ctor(String title, String counter [Optional] = null, Int32 goal [Optional] = Int32 0x01000000) : Void
+DuskersAPI.AchievementSpec.get_Counter() : String
+DuskersAPI.AchievementSpec.get_Goal() : Int32
+DuskersAPI.AchievementSpec.get_Title() : String
+DuskersAPI.AchievementUnlock.get_Id() : String
+DuskersAPI.AchievementUnlock.get_Title() : String
+DuskersAPI.AchievementUnlock.get_UnlockedUtc() : System.DateTime
+DuskersAPI.Achievements.Get(AchievementId native) : DuskersAPI.AchievementUnlock [Static]
+DuskersAPI.Achievements.Get(String id) : DuskersAPI.AchievementUnlock [Static]
+DuskersAPI.Achievements.Unlock(String id) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Achievements.get_Definitions() : DuskersAPI.ContentRegistry`1<DuskersAPI.AchievementSpec> [Static]
+DuskersAPI.Achievements.get_Unlocked() : DuskersAPI.GameEvent`1<DuskersAPI.AchievementUnlock> [Static]
+DuskersAPI.ActionRequest.get_Name() : String
+DuskersAPI.ActionRequest.get_Result() : DuskersAPI.ActionResult
+DuskersAPI.ActionRequest.get_Target() : Object
+DuskersAPI.ActionResult.Reject(String reason, DuskersAPI.ActionStatus status [Optional] = Int32 0x01000000) : DuskersAPI.ActionResult [Static]
+DuskersAPI.ActionResult.Success : DuskersAPI.ActionResult [Static, InitOnly]
+DuskersAPI.ActionResult.ToString() : String [Virtual]
+DuskersAPI.ActionResult.get_Reason() : String
+DuskersAPI.ActionResult.get_Status() : DuskersAPI.ActionStatus
+DuskersAPI.ActionResult.get_Succeeded() : Boolean
+DuskersAPI.ActionStatus.Cancelled : DuskersAPI.ActionStatus [Static, Literal] = Int32 0x04000000
+DuskersAPI.ActionStatus.Failed : DuskersAPI.ActionStatus [Static, Literal] = Int32 0x05000000
+DuskersAPI.ActionStatus.Invalid : DuskersAPI.ActionStatus [Static, Literal] = Int32 0x01000000
+DuskersAPI.ActionStatus.Stale : DuskersAPI.ActionStatus [Static, Literal] = Int32 0x03000000
+DuskersAPI.ActionStatus.Success : DuskersAPI.ActionStatus [Static, Literal] = Int32 0x00000000
+DuskersAPI.ActionStatus.Unavailable : DuskersAPI.ActionStatus [Static, Literal] = Int32 0x02000000
+DuskersAPI.ActionStatus.value__ : Int32
+DuskersAPI.ActivationRequest.get_Item() : DuskersAPI.ModItem
+DuskersAPI.ActivationRequest.get_Target() : Object
+DuskersAPI.Aliases.Find(String name) : DuskersAPI.CommandAlias [Static]
+DuskersAPI.Aliases.OpenEditor() : DuskersAPI.ActionResult [Static]
+DuskersAPI.Aliases.Register(DuskersAPI.ModContext owner, String name, String template) : DuskersAPI.CommandAlias [Static]
+DuskersAPI.Aliases.get_Player() : CommandDefinition[] [Static]
+DuskersAPI.Aliases.get_Registered() : DuskersAPI.CommandAlias[] [Static]
+DuskersAPI.Api.IsCompatible(System.Version minimum, String gameVersion [Optional] = null) : Boolean [Static]
+DuskersAPI.Api.Supports(String feature) : Boolean [Static]
+DuskersAPI.Api.get_CampaignChanged() : DuskersAPI.GameEvent`1<DuskersAPI.Change`1<String>> [Static]
+DuskersAPI.Api.get_Errors() : String[] [Static]
+DuskersAPI.Api.get_Features() : String[] [Static]
+DuskersAPI.Api.get_GameVersion() : String [Static]
+DuskersAPI.Api.get_IsReady() : Boolean [Static]
+DuskersAPI.Api.get_MeasureHandlers() : Boolean [Static]
+DuskersAPI.Api.get_MissionLoaded() : DuskersAPI.GameEvent`1<DuskersAPI.MissionSnapshot> [Static]
+DuskersAPI.Api.get_MissionStarted() : DuskersAPI.GameEvent`1<DuskersAPI.MissionSnapshot> [Static]
+DuskersAPI.Api.get_MissionUnloaded() : DuskersAPI.GameEvent`1<DuskersAPI.MissionSnapshot> [Static]
+DuskersAPI.Api.get_Ready() : DuskersAPI.GameEvent`1<System.Version> [Static]
+DuskersAPI.Api.get_RecentEvents() : String[] [Static]
+DuskersAPI.Api.get_SceneChanged() : DuskersAPI.GameEvent`1<DuskersAPI.Change`1<String>> [Static]
+DuskersAPI.Api.get_ShuttingDown() : DuskersAPI.GameEvent`1<System.Version> [Static]
+DuskersAPI.Api.get_TraceEvents() : Boolean [Static]
+DuskersAPI.Api.get_Version() : System.Version [Static]
+DuskersAPI.Api.set_MeasureHandlers(Boolean value) : Void [Static]
+DuskersAPI.Api.set_TraceEvents(Boolean value) : Void [Static]
+DuskersAPI.AssetScope implements System.IDisposable
+DuskersAPI.AssetScope..ctor(DuskersAPI.ModContext owner, Boolean keepAcrossScenes [Optional] = false) : Void
+DuskersAPI.AssetScope.Burst(UnityEngine.Vector3 position, UnityEngine.Material material, UnityEngine.Color color, Int32 count [Optional] = Int32 0x0C000000, Single seconds [Optional] = Single 0x0000803F) : UnityEngine.ParticleSystem
+DuskersAPI.AssetScope.CreateAudio(String name, Single[] samples, Int32 rate, Int32 channels [Optional] = Int32 0x01000000) : UnityEngine.AudioClip
+DuskersAPI.AssetScope.CreateMaterial(UnityEngine.Shader shader, UnityEngine.Texture texture [Optional] = null, System.Nullable`1<UnityEngine.Color> color [Optional] = null) : UnityEngine.Material
+DuskersAPI.AssetScope.CreateSprite(UnityEngine.Texture2D texture, Single pixelsPerUnit [Optional] = Single 0x0000C842) : UnityEngine.Sprite
+DuskersAPI.AssetScope.Dispose() : Void [Final, Virtual]
+DuskersAPI.AssetScope.LoadBundle(String path) : UnityEngine.AssetBundle
+DuskersAPI.AssetScope.LoadTexture(Byte[] image) : UnityEngine.Texture2D
+DuskersAPI.AssetScope.LoadWave(String name, Byte[] data) : UnityEngine.AudioClip
+DuskersAPI.AssetScope.Model(UnityEngine.Vector3[] vertices, Int32[] triangles, UnityEngine.Material material, UnityEngine.Vector2[] uv [Optional] = null) : UnityEngine.GameObject
+DuskersAPI.AssetScope.Play(UnityEngine.AudioClip clip, DuskersAPI.SoundChannel channel [Optional] = Int32 0x00000000, Single volume [Optional] = Single 0x0000803F, System.Nullable`1<Boolean> loop [Optional] = null, System.Nullable`1<UnityEngine.Vector3> position [Optional] = null, Single range [Optional] = Single 0x0000F041) : DuskersAPI.SoundTrack
+DuskersAPI.AssetScope.Skin(DuskersAPI.DroneHandle drone, UnityEngine.Texture texture, System.Nullable`1<CameraMode> view [Optional] = null) : Void
+DuskersAPI.AssetScope.Spawn(UnityEngine.GameObject prefab, UnityEngine.Vector3 position, UnityEngine.Quaternion rotation) : UnityEngine.GameObject
+DuskersAPI.AssetScope.Theme(UnityEngine.GameObject panel, DuskersAPI.PanelStyle style, UnityEngine.UI.Graphic background [Optional] = null) : Int32
+DuskersAPI.AssetScope.get_IsDisposed() : Boolean
+DuskersAPI.AssetScope.get_KeepAcrossScenes() : Boolean
+DuskersAPI.BoardBrush..ctor(Object object, IntPtr method) : Void
+DuskersAPI.BoardBrush.BeginInvoke(DuskersAPI.ShipBoard board, Int32 column, Int32 row, System.AsyncCallback callback, Object object) : System.IAsyncResult [Virtual]
+DuskersAPI.BoardBrush.EndInvoke(System.IAsyncResult result) : Void [Virtual]
+DuskersAPI.BoardBrush.Invoke(DuskersAPI.ShipBoard board, Int32 column, Int32 row) : Void [Virtual]
+DuskersAPI.BoardKind.Corridor : DuskersAPI.BoardKind [Static, Literal] = Int32 0x01000000
+DuskersAPI.BoardKind.Defense : DuskersAPI.BoardKind [Static, Literal] = Int32 0x06000000
+DuskersAPI.BoardKind.FuelAccess : DuskersAPI.BoardKind [Static, Literal] = Int32 0x03000000
+DuskersAPI.BoardKind.PowerInlet : DuskersAPI.BoardKind [Static, Literal] = Int32 0x02000000
+DuskersAPI.BoardKind.Room : DuskersAPI.BoardKind [Static, Literal] = Int32 0x00000000
+DuskersAPI.BoardKind.SubSystem : DuskersAPI.BoardKind [Static, Literal] = Int32 0x07000000
+DuskersAPI.BoardKind.Terminal : DuskersAPI.BoardKind [Static, Literal] = Int32 0x05000000
+DuskersAPI.BoardKind.Vent : DuskersAPI.BoardKind [Static, Literal] = Int32 0x04000000
+DuskersAPI.BoardKind.value__ : Int32
+DuskersAPI.BoardPart.Covers(Int32 x, Int32 y) : Boolean
+DuskersAPI.BoardPart.get_First() : String
+DuskersAPI.BoardPart.get_Height() : Int32
+DuskersAPI.BoardPart.get_Id() : String
+DuskersAPI.BoardPart.get_IsAirlock() : Boolean
+DuskersAPI.BoardPart.get_Kind() : DuskersAPI.BoardKind
+DuskersAPI.BoardPart.get_Metadata() : System.Collections.Generic.Dictionary`2<String, String>
+DuskersAPI.BoardPart.get_PowerGrid() : Int32
+DuskersAPI.BoardPart.get_Right() : Int32
+DuskersAPI.BoardPart.get_Second() : String
+DuskersAPI.BoardPart.get_StartingAirlock() : Boolean
+DuskersAPI.BoardPart.get_Top() : Int32
+DuskersAPI.BoardPart.get_Vertical() : Boolean
+DuskersAPI.BoardPart.get_Width() : Int32
+DuskersAPI.BoardPart.get_X() : Int32
+DuskersAPI.BoardPart.get_Y() : Int32
+DuskersAPI.BoardPart.set_PowerGrid(Int32 value) : Void
+DuskersAPI.BoardPart.set_StartingAirlock(Boolean value) : Void
+DuskersAPI.BoardSide.Bottom : DuskersAPI.BoardSide [Static, Literal] = Int32 0x02000000
+DuskersAPI.BoardSide.Left : DuskersAPI.BoardSide [Static, Literal] = Int32 0x00000000
+DuskersAPI.BoardSide.Right : DuskersAPI.BoardSide [Static, Literal] = Int32 0x01000000
+DuskersAPI.BoardSide.Top : DuskersAPI.BoardSide [Static, Literal] = Int32 0x03000000
+DuskersAPI.BoardSide.value__ : Int32
+DuskersAPI.BoardTile.Airlock : DuskersAPI.BoardTile [Static, Literal] = Int32 0x04000000
+DuskersAPI.BoardTile.Device : DuskersAPI.BoardTile [Static, Literal] = Int32 0x05000000
+DuskersAPI.BoardTile.Floor : DuskersAPI.BoardTile [Static, Literal] = Int32 0x02000000
+DuskersAPI.BoardTile.Passage : DuskersAPI.BoardTile [Static, Literal] = Int32 0x03000000
+DuskersAPI.BoardTile.Space : DuskersAPI.BoardTile [Static, Literal] = Int32 0x00000000
+DuskersAPI.BoardTile.Wall : DuskersAPI.BoardTile [Static, Literal] = Int32 0x01000000
+DuskersAPI.BoardTile.value__ : Int32
+DuskersAPI.Boarding.Assign(IDrone member, Int32 slot) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Boarding.Open() : DuskersAPI.ActionResult [Static]
+DuskersAPI.Boarding.Ready(Boolean acknowledgeWarnings [Optional] = false) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Boarding.get_Checking() : DuskersAPI.GameEvent`1<DuskersAPI.BoardingCheck> [Static]
+DuskersAPI.Boarding.get_Deploying() : DuskersAPI.GameEvent`1<DuskersAPI.Deployment> [Static]
+DuskersAPI.Boarding.get_Preparing() : Boolean [Static]
+DuskersAPI.Boarding.get_Roster() : IDrone[] [Static]
+DuskersAPI.Boarding.get_Target() : DungeonInfo [Static]
+DuskersAPI.BoardingCheck.Warn(String message) : Void
+DuskersAPI.BoardingCheck.get_Acknowledged() : Boolean
+DuskersAPI.BoardingCheck.get_Roster() : IDrone[]
+DuskersAPI.BoardingCheck.get_Target() : DuskersAPI.ShipReport
+DuskersAPI.BoardingCheck.get_Warnings() : String[]
+DuskersAPI.Boards.Apply(DungeonInfo ship, DuskersAPI.ShipBoard board) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Boards.Paint(DuskersAPI.ShipBoard original, String brushId, Int32 column, Int32 row) : DuskersAPI.ShipBoard [Static]
+DuskersAPI.Boards.Read(DungeonInfo ship) : DuskersAPI.ShipBoard [Static]
+DuskersAPI.Boards.ReadEditor() : DuskersAPI.ShipBoard [Static]
+DuskersAPI.Boards.ReplaceDraft(DuskersAPI.ShipBoard board) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Boards.Select(DungeonInfo ship, String id, Int32 layoutSeed, Int32 salvageSeed) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Boards.SetBrush(Int32 size) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Boards.get_Brushes() : DuskersAPI.ContentRegistry`1<DuskersAPI.BoardBrush> [Static]
+DuskersAPI.Boards.get_Choosing() : DuskersAPI.GameEvent`1<DuskersAPI.EncounterChoice> [Static]
+DuskersAPI.Boards.get_Current() : DuskersAPI.ScenarioRun [Static]
+DuskersAPI.Boards.get_EditorOpen() : Boolean [Static]
+DuskersAPI.Boards.get_Ended() : DuskersAPI.GameEvent`1<DuskersAPI.ScenarioRun> [Static]
+DuskersAPI.Boards.get_Scenarios() : DuskersAPI.ContentRegistry`1<DuskersAPI.ShipScenario> [Static]
+DuskersAPI.Boards.get_Started() : DuskersAPI.GameEvent`1<DuskersAPI.ScenarioRun> [Static]
+DuskersAPI.Campaign.Discover(DroneUpgradeType type) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Campaign.Evaluate() : DuskersAPI.ActionResult [Static]
+DuskersAPI.Campaign.IncreaseThreat() : DuskersAPI.ActionResult [Static]
+DuskersAPI.Campaign.Knows(DroneUpgradeType type) : Boolean [Static]
+DuskersAPI.Campaign.Reset(DuskersAPI.CampaignReset scope, System.Nullable`1<Int32> seed [Optional] = null) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Campaign.StartSeeded(Int32 seed) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Campaign.add_Loaded(System.Action`1<DuskersAPI.SaveEvent> value) : Void [Static]
+DuskersAPI.Campaign.add_Saved(System.Action`1<DuskersAPI.SaveEvent> value) : Void [Static]
+DuskersAPI.Campaign.get_BestDays() : Int32 [Static]
+DuskersAPI.Campaign.get_DaysAlive() : Int32 [Static]
+DuskersAPI.Campaign.get_DaysChanged() : DuskersAPI.GameEvent`1<DuskersAPI.Change`1<Int32>> [Static]
+DuskersAPI.Campaign.get_Difficulty() : DuskersAPI.DifficultyPreset [Static]
+DuskersAPI.Campaign.get_Discovered() : DuskersAPI.GameEvent`1<DroneUpgradeType> [Static]
+DuskersAPI.Campaign.get_EndReason() : String [Static]
+DuskersAPI.Campaign.get_Ended() : DuskersAPI.GameEvent`1<DuskersAPI.CampaignDecision> [Static]
+DuskersAPI.Campaign.get_Evaluating() : DuskersAPI.GameEvent`1<DuskersAPI.CampaignDecision> [Static]
+DuskersAPI.Campaign.get_GalaxySeed() : Int32 [Static]
+DuskersAPI.Campaign.get_Id() : String [Static]
+DuskersAPI.Campaign.get_KnownUpgrades() : DroneUpgradeType[] [Static]
+DuskersAPI.Campaign.get_MapReady() : DuskersAPI.GameEvent`1<LocalPlayer> [Static]
+DuskersAPI.Campaign.get_Mode() : GameModeEnum [Static]
+DuskersAPI.Campaign.get_Outcome() : DuskersAPI.CampaignOutcome [Static]
+DuskersAPI.Campaign.get_ResetStarted() : DuskersAPI.GameEvent`1<DuskersAPI.ResetRequest> [Static]
+DuskersAPI.Campaign.get_Resetting() : DuskersAPI.GameEvent`1<DuskersAPI.ResetRequest> [Static]
+DuskersAPI.Campaign.get_Seeded() : Boolean [Static]
+DuskersAPI.Campaign.get_Started() : DuskersAPI.GameEvent`1<LocalPlayer> [Static]
+DuskersAPI.Campaign.get_ThreatChanged() : DuskersAPI.GameEvent`1<DuskersAPI.Change`1<Int32>> [Static]
+DuskersAPI.Campaign.get_ThreatLevel() : Int32 [Static]
+DuskersAPI.Campaign.get_UniverseDays() : Int32 [Static]
+DuskersAPI.Campaign.get_UniverseSeed() : Int32 [Static]
+DuskersAPI.Campaign.remove_Loaded(System.Action`1<DuskersAPI.SaveEvent> value) : Void [Static]
+DuskersAPI.Campaign.remove_Saved(System.Action`1<DuskersAPI.SaveEvent> value) : Void [Static]
+DuskersAPI.CampaignDecision..ctor() : Void
+DuskersAPI.CampaignDecision.Conclude(DuskersAPI.CampaignOutcome outcome, String reason) : Boolean
+DuskersAPI.CampaignDecision.get_Days() : Int32
+DuskersAPI.CampaignDecision.get_Outcome() : DuskersAPI.CampaignOutcome
+DuskersAPI.CampaignDecision.get_Reason() : String
+DuskersAPI.CampaignOutcome.Active : DuskersAPI.CampaignOutcome [Static, Literal] = Int32 0x00000000
+DuskersAPI.CampaignOutcome.Defeat : DuskersAPI.CampaignOutcome [Static, Literal] = Int32 0x02000000
+DuskersAPI.CampaignOutcome.Victory : DuskersAPI.CampaignOutcome [Static, Literal] = Int32 0x01000000
+DuskersAPI.CampaignOutcome.value__ : Int32
+DuskersAPI.CampaignReset.Galaxy : DuskersAPI.CampaignReset [Static, Literal] = Int32 0x01000000
+DuskersAPI.CampaignReset.Player : DuskersAPI.CampaignReset [Static, Literal] = Int32 0x00000000
+DuskersAPI.CampaignReset.Universe : DuskersAPI.CampaignReset [Static, Literal] = Int32 0x02000000
+DuskersAPI.CampaignReset.value__ : Int32
+DuskersAPI.Cancellable..ctor() : Void
+DuskersAPI.Cancellable.Cancel(String reason) : Void
+DuskersAPI.Cancellable.get_IsCancelled() : Boolean
+DuskersAPI.Cancellable.get_Reason() : String
+DuskersAPI.Cargo.Add(DuskersAPI.Supply resource, Int32 delta) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Cargo.Count(InventoryTypeEnum category) : Int32 [Static]
+DuskersAPI.Cargo.Discard(IInventoryItem item) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Cargo.Equip(IDrone drone, Int32 slot, BaseDroneUpgrade item) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Cargo.Get(DuskersAPI.Supply resource) : Int32 [Static]
+DuskersAPI.Cargo.Limit(DuskersAPI.Supply resource) : Int32 [Static]
+DuskersAPI.Cargo.Resize(Int32 slotsPerCategory) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Cargo.Set(DuskersAPI.Supply resource, Int32 amount) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Cargo.Unequip(IDrone drone, Int32 slot) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Cargo.get_Available() : Boolean [Static]
+DuskersAPI.Cargo.get_Capacity() : Int32 [Static]
+DuskersAPI.Cargo.get_Changed() : DuskersAPI.GameEvent`1<DuskersAPI.CargoChange> [Static]
+DuskersAPI.Cargo.get_Collected() : DuskersAPI.GameEvent`1<LootItem> [Static]
+DuskersAPI.Cargo.get_FuelCollected() : DuskersAPI.GameEvent`1<GathererUpgrade> [Static]
+DuskersAPI.Cargo.get_Items() : IInventoryItem[] [Static]
+DuskersAPI.Cargo.get_Native() : Inventory [Static]
+DuskersAPI.Cargo.get_RationsToNextDerelict() : Int32 [Static]
+DuskersAPI.CargoChange.get_Current() : Int32
+DuskersAPI.CargoChange.get_Inventory() : Inventory
+DuskersAPI.CargoChange.get_Previous() : Int32
+DuskersAPI.CargoChange.get_Resource() : System.Nullable`1<DuskersAPI.Supply>
+DuskersAPI.ChallengeLevel.Easy : DuskersAPI.ChallengeLevel [Static, Literal] = Int32 0x01000000
+DuskersAPI.ChallengeLevel.Hard : DuskersAPI.ChallengeLevel [Static, Literal] = Int32 0x02000000
+DuskersAPI.ChallengeLevel.Normal : DuskersAPI.ChallengeLevel [Static, Literal] = Int32 0x00000000
+DuskersAPI.ChallengeLevel.value__ : Int32
+DuskersAPI.ChallengeOutcome.Abandoned : DuskersAPI.ChallengeOutcome [Static, Literal] = Int32 0x04000000
+DuskersAPI.ChallengeOutcome.Active : DuskersAPI.ChallengeOutcome [Static, Literal] = Int32 0x00000000
+DuskersAPI.ChallengeOutcome.Expired : DuskersAPI.ChallengeOutcome [Static, Literal] = Int32 0x03000000
+DuskersAPI.ChallengeOutcome.Failed : DuskersAPI.ChallengeOutcome [Static, Literal] = Int32 0x02000000
+DuskersAPI.ChallengeOutcome.Won : DuskersAPI.ChallengeOutcome [Static, Literal] = Int32 0x01000000
+DuskersAPI.ChallengeOutcome.value__ : Int32
+DuskersAPI.ChallengePeriod.Daily : DuskersAPI.ChallengePeriod [Static, Literal] = Int32 0x01000000
+DuskersAPI.ChallengePeriod.Open : DuskersAPI.ChallengePeriod [Static, Literal] = Int32 0x00000000
+DuskersAPI.ChallengePeriod.Weekly : DuskersAPI.ChallengePeriod [Static, Literal] = Int32 0x02000000
+DuskersAPI.ChallengePeriod.value__ : Int32
+DuskersAPI.ChallengeRules..ctor(String title, DuskersAPI.ChallengePeriod period, Int32 goal, Int32 maxMissions [Optional] = Int32 0x00000000, Int32 maxSeconds [Optional] = Int32 0x00000000, Boolean requireSeed [Optional] = false, Int32 attempts [Optional] = Int32 0x00000000) : Void
+DuskersAPI.ChallengeRules.get_Attempts() : Int32
+DuskersAPI.ChallengeRules.get_Goal() : Int32
+DuskersAPI.ChallengeRules.get_MaxMissions() : Int32
+DuskersAPI.ChallengeRules.get_MaxSeconds() : Int32
+DuskersAPI.ChallengeRules.get_Period() : DuskersAPI.ChallengePeriod
+DuskersAPI.ChallengeRules.get_RequireSeed() : Boolean
+DuskersAPI.ChallengeRules.get_Title() : String
+DuskersAPI.ChallengeRun.get_Attempt() : Int32
+DuskersAPI.ChallengeRun.get_CampaignId() : String
+DuskersAPI.ChallengeRun.get_EndsUtc() : System.DateTime
+DuskersAPI.ChallengeRun.get_FinishedUtc() : System.Nullable`1<System.DateTime>
+DuskersAPI.ChallengeRun.get_Goal() : Int32
+DuskersAPI.ChallengeRun.get_Id() : String
+DuskersAPI.ChallengeRun.get_Missions() : Int32
+DuskersAPI.ChallengeRun.get_Outcome() : DuskersAPI.ChallengeOutcome
+DuskersAPI.ChallengeRun.get_Pilot() : String
+DuskersAPI.ChallengeRun.get_Progress() : Int32
+DuskersAPI.ChallengeRun.get_Score() : Int32
+DuskersAPI.ChallengeRun.get_Seconds() : Int32
+DuskersAPI.ChallengeRun.get_Seed() : Int32
+DuskersAPI.ChallengeRun.get_StartedUtc() : System.DateTime
+DuskersAPI.ChallengeRun.get_Window() : String
+DuskersAPI.ChallengeScoring.get_Failed() : Boolean
+DuskersAPI.ChallengeScoring.get_Mission() : DuskersAPI.MissionSummary
+DuskersAPI.ChallengeScoring.get_Points() : Int32
+DuskersAPI.ChallengeScoring.get_Progress() : Int32
+DuskersAPI.ChallengeScoring.get_Run() : DuskersAPI.ChallengeRun
+DuskersAPI.ChallengeScoring.set_Failed(Boolean value) : Void
+DuskersAPI.ChallengeScoring.set_Points(Int32 value) : Void
+DuskersAPI.ChallengeScoring.set_Progress(Int32 value) : Void
+DuskersAPI.ChallengeWindow..ctor(String id, DuskersAPI.ChallengePeriod period, System.DateTime nowUtc) : Void
+DuskersAPI.ChallengeWindow.get_EndsUtc() : System.DateTime
+DuskersAPI.ChallengeWindow.get_Key() : String
+DuskersAPI.ChallengeWindow.get_Period() : DuskersAPI.ChallengePeriod
+DuskersAPI.ChallengeWindow.get_Seed() : Int32
+DuskersAPI.Challenges.Abandon() : DuskersAPI.ActionResult [Static]
+DuskersAPI.Challenges.Credit(Int32 points, Int32 progress [Optional] = Int32 0x00000000) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Challenges.Launch(String id, String pilot) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Challenges.Leaderboard(String id, String window [Optional] = null) : DuskersAPI.ChallengeRun[] [Static]
+DuskersAPI.Challenges.Start(String id, String pilot) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Challenges.Window(String id) : DuskersAPI.ChallengeWindow [Static]
+DuskersAPI.Challenges.get_Changed() : DuskersAPI.GameEvent`1<DuskersAPI.ChallengeRun> [Static]
+DuskersAPI.Challenges.get_Completed() : DuskersAPI.GameEvent`1<DuskersAPI.ChallengeRun> [Static]
+DuskersAPI.Challenges.get_Current() : DuskersAPI.ChallengeRun [Static]
+DuskersAPI.Challenges.get_DailyHiddenScrap() : Int32 [Static]
+DuskersAPI.Challenges.get_DailySentryScrap() : Int32 [Static]
+DuskersAPI.Challenges.get_NativePeriod() : DuskersAPI.ChallengePeriod [Static]
+DuskersAPI.Challenges.get_Rules() : DuskersAPI.ContentRegistry`1<DuskersAPI.ChallengeRules> [Static]
+DuskersAPI.Challenges.get_Scoring() : DuskersAPI.GameEvent`1<DuskersAPI.ChallengeScoring> [Static]
+DuskersAPI.Challenges.get_Started() : DuskersAPI.GameEvent`1<DuskersAPI.ChallengeRun> [Static]
+DuskersAPI.Challenges.get_WeeklySeconds() : Int32 [Static]
+DuskersAPI.Change`1.get_After() : !0
+DuskersAPI.Change`1.get_Before() : !0
+DuskersAPI.Combat.Area(UnityEngine.Vector2 center, Single radius, Single damage, DamageType type [Optional] = Int32 0x02000000, ICombatTarget source [Optional] = null, String damageId [Optional] = null, System.Predicate`1<ICombatTarget> include [Optional] = null, Boolean falloff [Optional] = true) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Combat.Cooldown(String id, ICombatTarget source) : Single [Static]
+DuskersAPI.Combat.Fire(String id, ICombatTarget source, ICombatTarget target, DuskersAPI.Shot& shot [Out]) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Combat.Hit(IDamagableObject target, Single amount, DamageType type [Optional] = Int32 0x01000000, ICombatTarget source [Optional] = null, String damageId [Optional] = null) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Combat.Resist(DuskersAPI.ModContext owner, System.Predicate`1<DuskersAPI.DamageHit> applies, Single fraction, Int32 priority [Optional] = Int32 0x00000000) : System.IDisposable [Static]
+DuskersAPI.Combat.Stun(ICombatTarget target, Single seconds) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Combat.Targets(UnityEngine.Vector2 center, Single radius) : ICombatTarget[] [Static]
+DuskersAPI.Combat.get_AfterDamage() : DuskersAPI.GameEvent`1<DuskersAPI.DamageHit> [Static]
+DuskersAPI.Combat.get_BeforeDamage() : DuskersAPI.GameEvent`1<DuskersAPI.DamageHit> [Static]
+DuskersAPI.Combat.get_Destroyed() : DuskersAPI.GameEvent`1<DuskersAPI.DamageHit> [Static]
+DuskersAPI.Combat.get_Ended() : DuskersAPI.GameEvent`1<DuskersAPI.Shot> [Static]
+DuskersAPI.Combat.get_Launched() : DuskersAPI.GameEvent`1<DuskersAPI.Shot> [Static]
+DuskersAPI.Combat.get_Moving() : DuskersAPI.GameEvent`1<DuskersAPI.Shot> [Static]
+DuskersAPI.Combat.get_Types() : DuskersAPI.ContentRegistry`1<DuskersAPI.DamageSpec> [Static]
+DuskersAPI.Combat.get_Weapons() : DuskersAPI.ContentRegistry`1<DuskersAPI.WeaponSpec> [Static]
+DuskersAPI.CommandAlias implements System.IDisposable
+DuskersAPI.CommandAlias.Dispose() : Void [Final, Virtual]
+DuskersAPI.CommandAlias.Set(String template) : Void
+DuskersAPI.CommandAlias.get_Active() : Boolean
+DuskersAPI.CommandAlias.get_Name() : String
+DuskersAPI.CommandAlias.get_OwnerId() : String
+DuskersAPI.CommandAlias.get_Template() : String
+DuskersAPI.CommandContext.Alert(String message) : Void
+DuskersAPI.CommandContext.CheckArgumentCount(Int32 minimum, Int32 maximum) : Boolean
+DuskersAPI.CommandContext.Confirm(String question) : Boolean
+DuskersAPI.CommandContext.Reply(String message) : Void
+DuskersAPI.CommandContext.TryGetDrones(System.Collections.ObjectModel.ReadOnlyCollection`1<DuskersAPI.DroneInfo>& drones [Out]) : Boolean
+DuskersAPI.CommandContext.get_Arguments() : System.Collections.ObjectModel.ReadOnlyCollection`1<String>
+DuskersAPI.CommandContext.get_DroneNumbers() : System.Collections.ObjectModel.ReadOnlyCollection`1<Int32>
+DuskersAPI.CommandContext.get_IsConfirmed() : Boolean
+DuskersAPI.CommandContext.get_IsPartOfSequence() : Boolean
+DuskersAPI.CommandContext.get_Mission() : DuskersAPI.MissionSnapshot
+DuskersAPI.CommandContext.get_Name() : String
+DuskersAPI.CommandContext.get_RawCommandLine() : String
+DuskersAPI.CommandExecution.get_ConfirmationRequested() : Boolean
+DuskersAPI.CommandExecution.get_Confirmed() : Boolean
+DuskersAPI.CommandExecution.get_Handled() : Boolean
+DuskersAPI.CommandExecution.get_IsPartOfSequence() : Boolean
+DuskersAPI.CommandExecution.get_Name() : String
+DuskersAPI.CommandExecution.get_Queued() : Boolean
+DuskersAPI.CommandExecution.get_Text() : String
+DuskersAPI.CommandLine.get_FromApi() : Boolean
+DuskersAPI.CommandLine.get_Original() : String
+DuskersAPI.CommandLine.get_Text() : String
+DuskersAPI.CommandLine.set_Text(String value) : Void
+DuskersAPI.ContentId.Create(String pluginId, String name) : String [Static]
+DuskersAPI.ContentId.IsValid(String id) : Boolean [Static]
+DuskersAPI.ContentRef`1.get_Id() : String
+DuskersAPI.ContentRef`1.get_IsMissing() : Boolean
+DuskersAPI.ContentRef`1.get_Value() : !0
+DuskersAPI.ContentRegistry`1..ctor() : Void
+DuskersAPI.ContentRegistry`1.Get(String id) : !0
+DuskersAPI.ContentRegistry`1.Load(DuskersAPI.ModContext owner, String path, DuskersAPI.ContentSchema schema, System.Func`2<DuskersAPI.ContentRow, !0> create) : System.IDisposable
+DuskersAPI.ContentRegistry`1.Override(DuskersAPI.ModContext owner, String id, !0 value, Int32 priority [Optional] = Int32 0x00000000) : System.IDisposable
+DuskersAPI.ContentRegistry`1.Providers(String id) : String[]
+DuskersAPI.ContentRegistry`1.Reference(String id, !0 fallback [Optional] = null) : DuskersAPI.ContentRef`1<!0>
+DuskersAPI.ContentRegistry`1.Register(DuskersAPI.ModContext owner, String name, !0 value) : System.IDisposable
+DuskersAPI.ContentRegistry`1.get_Ids() : String[]
+DuskersAPI.ContentRow.Flag(String key) : Boolean
+DuskersAPI.ContentRow.Integer(String key) : Int32
+DuskersAPI.ContentRow.Number(String key) : Single
+DuskersAPI.ContentRow.get_Column() : Int32
+DuskersAPI.ContentRow.get_Item(String key) : String
+DuskersAPI.ContentRow.get_Line() : Int32
+DuskersAPI.ContentRow.get_Name() : String
+DuskersAPI.ContentRow.get_OverrideId() : String
+DuskersAPI.ContentRow.get_Path() : String
+DuskersAPI.ContentRow.get_Priority() : Int32
+DuskersAPI.ContentSchema..ctor(Int32 version [Optional] = Int32 0x01000000) : Void
+DuskersAPI.ContentSchema.Flag(String name, System.Nullable`1<Boolean> fallback [Optional] = null) : DuskersAPI.ContentSchema
+DuskersAPI.ContentSchema.Integer(String name, Int32 min, Int32 max, System.Nullable`1<Int32> fallback [Optional] = null) : DuskersAPI.ContentSchema
+DuskersAPI.ContentSchema.Number(String name, Single min, Single max, System.Nullable`1<Single> fallback [Optional] = null) : DuskersAPI.ContentSchema
+DuskersAPI.ContentSchema.Read(String path) : DuskersAPI.ContentRow[]
+DuskersAPI.ContentSchema.Reference(String name, String fallback [Optional] = null) : DuskersAPI.ContentSchema
+DuskersAPI.ContentSchema.Text(String name, String fallback [Optional] = null) : DuskersAPI.ContentSchema
+DuskersAPI.ContentState..ctor(String id, Int32 schema [Optional] = Int32 0x01000000) : Void
+DuskersAPI.ContentState.Integer(String key, Int32 missing [Optional] = Int32 0x00000000) : Int32
+DuskersAPI.ContentState.Number(String key, Single missing [Optional] = Single 0x00000000) : Single
+DuskersAPI.ContentState.Parse(String text) : DuskersAPI.ContentState [Static]
+DuskersAPI.ContentState.Resolve`1(DuskersAPI.ContentRegistry`1<!!0> registry, !!0 fallback [Optional] = null) : DuskersAPI.ContentRef`1<!!0> where 0 ReferenceTypeConstraint
+DuskersAPI.ContentState.Serialize() : String
+DuskersAPI.ContentState.Set(String key, Int32 value) : Void
+DuskersAPI.ContentState.Set(String key, Single value) : Void
+DuskersAPI.ContentState.get_Id() : String
+DuskersAPI.ContentState.get_Item(String key) : String
+DuskersAPI.ContentState.get_Keys() : String[]
+DuskersAPI.ContentState.get_Schema() : Int32
+DuskersAPI.ContentState.set_Item(String key, String value) : Void
+DuskersAPI.Controls.Bind(DuskersAPI.ModContext owner, String name, UnityEngine.KeyCode key, System.Action`1<DuskersAPI.Shortcut> pressed, DuskersAPI.InputLayer layers [Optional] = Int32 0xC0000000, DuskersAPI.KeyModifiers modifiers [Optional] = Int32 0x00000000, Int32 priority [Optional] = Int32 0x00000000) : DuskersAPI.Shortcut [Static]
+DuskersAPI.Controls.Capture(DuskersAPI.ModContext owner) : System.IDisposable [Static]
+DuskersAPI.Controls.Press(UnityEngine.KeyCode key, DuskersAPI.KeyModifiers modifiers [Optional] = Int32 0x00000000) : Boolean [Static]
+DuskersAPI.Controls.get_Bindings() : DuskersAPI.Shortcut[] [Static]
+DuskersAPI.Controls.get_CapturedBy() : String [Static]
+DuskersAPI.Controls.get_Focus() : DuskersAPI.InputLayer [Static]
+DuskersAPI.Controls.get_FocusChanged() : DuskersAPI.GameEvent`1<DuskersAPI.Change`1<DuskersAPI.InputLayer>> [Static]
+DuskersAPI.CounterChange.get_After() : Int32
+DuskersAPI.CounterChange.get_Before() : Int32
+DuskersAPI.CounterChange.get_Id() : String
+DuskersAPI.CounterChange.get_Scope() : DuskersAPI.SaveScope
+DuskersAPI.DamageHit.get_Amount() : Single
+DuskersAPI.DamageHit.get_Attacker() : ICombatTarget
+DuskersAPI.DamageHit.get_DamageId() : String
+DuskersAPI.DamageHit.get_HealthAfter() : Single
+DuskersAPI.DamageHit.get_HealthBefore() : Single
+DuskersAPI.DamageHit.get_Requested() : Single
+DuskersAPI.DamageHit.get_Target() : IDamagableObject
+DuskersAPI.DamageHit.get_Type() : DamageType
+DuskersAPI.DamageHit.set_Amount(Single value) : Void
+DuskersAPI.DamageSpec..ctor(DamageType type, Single stunSeconds [Optional] = Single 0x00000000, Single impulse [Optional] = Single 0x00000000) : Void
+DuskersAPI.DamageSpec.get_Impulse() : Single
+DuskersAPI.DamageSpec.get_StunSeconds() : Single
+DuskersAPI.DamageSpec.get_Type() : DamageType
+DuskersAPI.DeployableHandle.Deactivate() : DuskersAPI.ActionResult
+DuskersAPI.DeployableHandle.Detonate() : DuskersAPI.ActionResult
+DuskersAPI.DeployableHandle.SetConnection(Boolean connected) : DuskersAPI.ActionResult
+DuskersAPI.DeployableHandle.get_Active() : Boolean
+DuskersAPI.DeployableHandle.get_Connected() : Boolean
+DuskersAPI.DeployableHandle.get_Health() : System.Nullable`1<Single>
+DuskersAPI.DeployableHandle.get_InSpace() : Boolean
+DuskersAPI.DeployableHandle.get_Kind() : DropItemType
+DuskersAPI.DeployableHandle.get_Motion() : DuskersAPI.MotionReading
+DuskersAPI.DeployableHandle.get_Position() : UnityEngine.Vector3
+DuskersAPI.DeployableHandle.get_Room() : DuskersAPI.RoomHandle
+DuskersAPI.Deployables.get_All() : DuskersAPI.DeployableHandle[] [Static]
+DuskersAPI.Deployables.get_ConnectionChanged() : DuskersAPI.GameEvent`1<DuskersAPI.DeployableHandle> [Static]
+DuskersAPI.Deployables.get_Placed() : DuskersAPI.GameEvent`1<DuskersAPI.DeployableHandle> [Static]
+DuskersAPI.Deployment.Place(DuskersAPI.DroneHandle drone, DuskersAPI.RoomHandle room, System.Nullable`1<Single> heading [Optional] = null) : DuskersAPI.ActionResult
+DuskersAPI.Deployment.get_Ship() : DungeonInfo
+DuskersAPI.Derelicts.Configure(DungeonInfo ship, String name [Optional] = null, System.Nullable`1<Int32> age [Optional] = null, System.Nullable`1<HullIntegrity> hull [Optional] = null, System.Nullable`1<Boolean> quarantined [Optional] = null) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Derelicts.Inspect(DungeonInfo ship) : DuskersAPI.ShipReport [Static]
+DuskersAPI.Derelicts.get_Changed() : DuskersAPI.GameEvent`1<DuskersAPI.ShipReport> [Static]
+DuskersAPI.DeviceHandle.Configure(DuskersAPI.TerminalFeatures features) : DuskersAPI.ActionResult
+DuskersAPI.DeviceHandle.Connect(Boolean connected [Optional] = true) : DuskersAPI.ActionResult
+DuskersAPI.DeviceHandle.ControlDefense(DuskersAPI.DeviceHandle defense, Boolean armed) : DuskersAPI.ActionResult
+DuskersAPI.DeviceHandle.Damage(Single amount, DamageType type [Optional] = Int32 0x01000000) : DuskersAPI.ActionResult
+DuskersAPI.DeviceHandle.Repair() : DuskersAPI.ActionResult
+DuskersAPI.DeviceHandle.Scan(DuskersAPI.RoomScan[]& results [Out], DuskersAPI.RoomHandle target [Optional] = null) : DuskersAPI.ActionResult
+DuskersAPI.DeviceHandle.SetArmed(Boolean armed) : DuskersAPI.ActionResult
+DuskersAPI.DeviceHandle.SetReceiver(Boolean online) : DuskersAPI.ActionResult
+DuskersAPI.DeviceHandle.Survey() : DuskersAPI.ActionResult
+DuskersAPI.DeviceHandle.get_Armed() : Boolean
+DuskersAPI.DeviceHandle.get_CanRepair() : Boolean
+DuskersAPI.DeviceHandle.get_Connected() : Boolean
+DuskersAPI.DeviceHandle.get_Destroyed() : Boolean
+DuskersAPI.DeviceHandle.get_Features() : DuskersAPI.TerminalFeatures
+DuskersAPI.DeviceHandle.get_Health() : System.Nullable`1<Single>
+DuskersAPI.DeviceHandle.get_Powered() : Boolean
+DuskersAPI.DeviceHandle.get_Responding() : Boolean
+DuskersAPI.DeviceHandle.get_Room() : DuskersAPI.RoomHandle
+DuskersAPI.Devices.get_Changed() : DuskersAPI.GameEvent`1<DuskersAPI.DeviceHandle> [Static]
+DuskersAPI.Devices.get_Defenses() : DuskersAPI.DeviceHandle[] [Static]
+DuskersAPI.Devices.get_Receivers() : DuskersAPI.DeviceHandle[] [Static]
+DuskersAPI.Devices.get_Terminals() : DuskersAPI.DeviceHandle[] [Static]
+DuskersAPI.DialogAnswer.get_Button() : ModalWindowResult
+DuskersAPI.DialogAnswer.get_Input() : String
+DuskersAPI.DialogRequest.Suppress() : Boolean
+DuskersAPI.DialogRequest.get_CanSuppress() : Boolean
+DuskersAPI.DialogRequest.get_Kind() : ModalWindowType
+DuskersAPI.DialogRequest.get_Suppressed() : Boolean
+DuskersAPI.DialogRequest.get_Text() : String
+DuskersAPI.DialogRequest.get_Title() : String
+DuskersAPI.Dialogs.Ask(DuskersAPI.ModContext owner, String title, String message, System.Action`1<DuskersAPI.DialogAnswer> callback, ModalWindowType kind [Optional] = Int32 0x03000000, String initial [Optional] = "") : DuskersAPI.ActionResult [Static]
+DuskersAPI.Dialogs.Warn(String title, String message) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Dialogs.get_Answered() : DuskersAPI.GameEvent`1<ModalWindowResult> [Static]
+DuskersAPI.Dialogs.get_Opening() : DuskersAPI.GameEvent`1<DuskersAPI.DialogRequest> [Static]
+DuskersAPI.Dialogs.get_Visible() : Boolean [Static]
+DuskersAPI.DifficultyPreset..ctor() : Void
+DuskersAPI.DifficultyPreset.Apply() : DuskersAPI.ActionResult
+DuskersAPI.DifficultyPreset.get_AbnormalRevisits() : Boolean
+DuskersAPI.DifficultyPreset.get_AirlockWarnings() : Boolean
+DuskersAPI.DifficultyPreset.get_Applied() : DuskersAPI.GameEvent`1<DuskersAPI.DifficultyPreset> [Static]
+DuskersAPI.DifficultyPreset.get_BlockingDrones() : Boolean
+DuskersAPI.DifficultyPreset.get_Current() : DuskersAPI.DifficultyPreset [Static]
+DuskersAPI.DifficultyPreset.get_EasyFirstGalaxy() : Boolean
+DuskersAPI.DifficultyPreset.get_EnemyReticles() : Boolean
+DuskersAPI.DifficultyPreset.get_ObstaclesInOtherRooms() : Boolean
+DuskersAPI.DifficultyPreset.get_ObstaclesInStartRoom() : Boolean
+DuskersAPI.DifficultyPreset.get_Presets() : DuskersAPI.ContentRegistry`1<DuskersAPI.DifficultyPreset> [Static]
+DuskersAPI.DifficultyPreset.get_Radiation() : Boolean
+DuskersAPI.DifficultyPreset.get_ResetEnemies() : Boolean
+DuskersAPI.DifficultyPreset.get_Scrap() : DuskersAPI.ChallengeLevel
+DuskersAPI.DifficultyPreset.get_Slime() : SlimeDifficulty
+DuskersAPI.DifficultyPreset.get_UpgradeWear() : DuskersAPI.ChallengeLevel
+DuskersAPI.DifficultyPreset.get_Vents() : Boolean
+DuskersAPI.DifficultyPreset.set_AbnormalRevisits(Boolean value) : Void
+DuskersAPI.DifficultyPreset.set_AirlockWarnings(Boolean value) : Void
+DuskersAPI.DifficultyPreset.set_BlockingDrones(Boolean value) : Void
+DuskersAPI.DifficultyPreset.set_EasyFirstGalaxy(Boolean value) : Void
+DuskersAPI.DifficultyPreset.set_EnemyReticles(Boolean value) : Void
+DuskersAPI.DifficultyPreset.set_ObstaclesInOtherRooms(Boolean value) : Void
+DuskersAPI.DifficultyPreset.set_ObstaclesInStartRoom(Boolean value) : Void
+DuskersAPI.DifficultyPreset.set_Radiation(Boolean value) : Void
+DuskersAPI.DifficultyPreset.set_ResetEnemies(Boolean value) : Void
+DuskersAPI.DifficultyPreset.set_Scrap(DuskersAPI.ChallengeLevel value) : Void
+DuskersAPI.DifficultyPreset.set_Slime(SlimeDifficulty value) : Void
+DuskersAPI.DifficultyPreset.set_UpgradeWear(DuskersAPI.ChallengeLevel value) : Void
+DuskersAPI.DifficultyPreset.set_Vents(Boolean value) : Void
+DuskersAPI.DoorChange.get_After() : DuskersAPI.DoorStatus
+DuskersAPI.DoorChange.get_Before() : DuskersAPI.DoorStatus
+DuskersAPI.DoorChange.get_Door() : DuskersAPI.DoorHandle
+DuskersAPI.DoorHandle.CancelSealFailure() : DuskersAPI.ActionResult
+DuskersAPI.DoorHandle.Close() : DuskersAPI.ActionResult
+DuskersAPI.DoorHandle.Damage(Single amount, DamageType type [Optional] = Int32 0x01000000, Boolean allowVacuum [Optional] = false) : DuskersAPI.ActionResult
+DuskersAPI.DoorHandle.Disconnect() : DuskersAPI.ActionResult
+DuskersAPI.DoorHandle.Dock(Boolean confirmBlockedDeparture [Optional] = false) : DuskersAPI.ActionResult
+DuskersAPI.DoorHandle.FailSeal(Single delaySeconds, Boolean allowVacuum [Optional] = false) : DuskersAPI.ActionResult
+DuskersAPI.DoorHandle.MovePartway(Single seconds) : DuskersAPI.ActionResult
+DuskersAPI.DoorHandle.Open(Boolean allowVacuum [Optional] = false) : DuskersAPI.ActionResult
+DuskersAPI.DoorHandle.Pry(Boolean allowVacuum [Optional] = false) : DuskersAPI.ActionResult
+DuskersAPI.DoorHandle.Reconnect() : DuskersAPI.ActionResult
+DuskersAPI.DoorHandle.Repair(Single amount) : DuskersAPI.ActionResult
+DuskersAPI.DoorHandle.SetPower(Boolean powered) : DuskersAPI.ActionResult
+DuskersAPI.DoorHandle.Stun(Single seconds) : DuskersAPI.ActionResult
+DuskersAPI.DoorHandle.Weld() : DuskersAPI.ActionResult
+DuskersAPI.DoorHandle.get_Corridor() : Corridor
+DuskersAPI.DoorHandle.get_ExposesVacuum() : Boolean
+DuskersAPI.DoorHandle.get_Health() : Single
+DuskersAPI.DoorHandle.get_IsAirlock() : Boolean
+DuskersAPI.DoorHandle.get_IsDisconnected() : Boolean
+DuskersAPI.DoorHandle.get_IsDocked() : Boolean
+DuskersAPI.DoorHandle.get_IsObstructed() : Boolean
+DuskersAPI.DoorHandle.get_IsPartial() : Boolean
+DuskersAPI.DoorHandle.get_IsPowered() : Boolean
+DuskersAPI.DoorHandle.get_IsStunned() : Boolean
+DuskersAPI.DoorHandle.get_IsWelded() : Boolean
+DuskersAPI.DoorHandle.get_Label() : String
+DuskersAPI.DoorHandle.get_MaxHealth() : Single
+DuskersAPI.DoorHandle.get_Position() : UnityEngine.Vector3
+DuskersAPI.DoorHandle.get_Rooms() : DuskersAPI.RoomHandle[]
+DuskersAPI.DoorHandle.get_State() : DoorState
+DuskersAPI.DoorStatus.get_Disconnected() : Boolean
+DuskersAPI.DoorStatus.get_Health() : Single
+DuskersAPI.DoorStatus.get_Partial() : Boolean
+DuskersAPI.DoorStatus.get_Powered() : Boolean
+DuskersAPI.DoorStatus.get_SealFailing() : Boolean
+DuskersAPI.DoorStatus.get_State() : DoorState
+DuskersAPI.DoorStatus.get_Stunned() : Boolean
+DuskersAPI.DoorStatus.get_Welded() : Boolean
+DuskersAPI.DroneAbilities.Available(DroneUpgradeType type) : Boolean [Static]
+DuskersAPI.DroneAbilities.Grant(DroneUpgradeType type, BaseDroneUpgrade& item [Out]) : DuskersAPI.ActionResult [Static]
+DuskersAPI.DroneCollision.get_Adjustment() : UnityEngine.Vector3
+DuskersAPI.DroneCollision.get_Drone() : DuskersAPI.DroneHandle
+DuskersAPI.DroneHandle.AvoidObstacles(Boolean enabled, Boolean walls [Optional] = true) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Boost(DuskersAPI.ModContext owner, Single multiplier, System.IDisposable& effect [Out]) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Brake() : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.CancelMovement() : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.CancelSuction() : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Charge(DroneUpgradeType type, Single power) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Configure(Single maxHealth, Single speed, Int32 slots) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Damage(Single amount, DamageType type [Optional] = Int32 0x01000000, ICombatTarget attacker [Optional] = null) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Deploy(DroneUpgradeType type, DuskersAPI.DeployableHandle& item [Out]) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Disable() : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.DisruptMicrophone(Single seconds) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Extract(FuelAccess pump, Int32 propulsion, Int32 jump) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.FieldRepair(IBreakable target, Boolean useKit [Optional] = true) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Follow(DuskersAPI.RouteStop[] stops) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Gather(DuskersAPI.LootHandle loot) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Generator(Boolean enabled) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Motion(Boolean enabled) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Move(Boolean reverse [Optional] = false) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Navigate(DuskersAPI.RoomHandle destination) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Navigate(DuskersAPI.RoomHandle room, UnityEngine.Vector2 point) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.PlayCallSign() : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.PullToward(DuskersAPI.DoorHandle airlock) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.RadiationProtection(Boolean enabled) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Recover() : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.ReleaseTow() : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Remove() : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Rename(String name) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Repair(Single amount) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Restock(DroneUpgradeType type, Int32 count) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.RestoreMicrophone() : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Retrieve(DroneUpgradeType type, Int32& count [Out]) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Revive(Single health) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.ScanSalvage() : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Select() : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.SelfDestruct() : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.SetHandling(EngineTypeEnum engine, Single veer, Single pitch) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.SetLight(UnityEngine.Color color, Single intensity, Single range) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.SetNote(String text) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.SetTurret(Boolean armed, Boolean safety [Optional] = false, DroneUpgradeType type [Optional] = Int32 0x07000000) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.SetVision(Boolean stale, Int32 lifetime [Optional] = Int32 0x01000000, Int32 lights [Optional] = Int32 0x28000000, Single brightness [Optional] = Single 0x0000803F) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Shield(Boolean enabled) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Snapshot() : DuskersAPI.DroneInfo
+DuskersAPI.DroneHandle.Sonic(Boolean enabled) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Stealth(Boolean enabled) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.SwapNumber(Int32 number) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Teleport(DuskersAPI.RoomHandle target) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Tow(ITowItem target) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Turn(Single degrees) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Upgrade(DroneUpgradeType type) : BaseDroneUpgrade
+DuskersAPI.DroneHandle.get_BeingPulled() : Boolean
+DuskersAPI.DroneHandle.get_Bullets() : Int32
+DuskersAPI.DroneHandle.get_DaysDisabled() : Int32
+DuskersAPI.DroneHandle.get_Equipment() : BaseDroneUpgrade[]
+DuskersAPI.DroneHandle.get_Heading() : UnityEngine.Vector3
+DuskersAPI.DroneHandle.get_Health() : Single
+DuskersAPI.DroneHandle.get_Hidden() : Boolean
+DuskersAPI.DroneHandle.get_History() : DuskersAPI.FlightRecord[]
+DuskersAPI.DroneHandle.get_InSpace() : Boolean
+DuskersAPI.DroneHandle.get_IsManual() : Boolean
+DuskersAPI.DroneHandle.get_IsSalvage() : Boolean
+DuskersAPI.DroneHandle.get_IsSelected() : Boolean
+DuskersAPI.DroneHandle.get_JumpFuel() : Int32
+DuskersAPI.DroneHandle.get_MaxHealth() : Single
+DuskersAPI.DroneHandle.get_MicrophoneFault() : Boolean
+DuskersAPI.DroneHandle.get_MissionSeconds() : Single
+DuskersAPI.DroneHandle.get_MovementState() : String
+DuskersAPI.DroneHandle.get_Name() : String
+DuskersAPI.DroneHandle.get_Note() : String
+DuskersAPI.DroneHandle.get_Number() : Int32
+DuskersAPI.DroneHandle.get_PersistentId() : Int32
+DuskersAPI.DroneHandle.get_Position() : UnityEngine.Vector3
+DuskersAPI.DroneHandle.get_PropulsionFuel() : Int32
+DuskersAPI.DroneHandle.get_ProtectedFromRadiation() : Boolean
+DuskersAPI.DroneHandle.get_RepairTargets() : IBreakable[]
+DuskersAPI.DroneHandle.get_Room() : DuskersAPI.RoomHandle
+DuskersAPI.DroneHandle.get_Scrap() : Int32
+DuskersAPI.DroneHandle.get_ShieldHealth() : Single
+DuskersAPI.DroneHandle.get_Shielded() : Boolean
+DuskersAPI.DroneHandle.get_Slots() : Int32
+DuskersAPI.DroneHandle.get_SonicActive() : Boolean
+DuskersAPI.DroneHandle.get_Speed() : Single
+DuskersAPI.DroneHandle.get_TowTarget() : ITowItem
+DuskersAPI.DroneHandle.get_TurretArmed() : Boolean
+DuskersAPI.DroneHandle.get_TurretSafety() : Boolean
+DuskersAPI.DroneHandle.get_Velocity() : UnityEngine.Vector3
+DuskersAPI.DroneHandle.get_Video() : DuskersAPI.VideoFeed
+DuskersAPI.DroneHandle.get_Vision() : DroneViewProcessor
+DuskersAPI.DroneInfo.get_Health() : Single
+DuskersAPI.DroneInfo.get_IsDead() : Boolean
+DuskersAPI.DroneInfo.get_IsDisabled() : Boolean
+DuskersAPI.DroneInfo.get_MaxHealth() : Single
+DuskersAPI.DroneInfo.get_MissionId() : String
+DuskersAPI.DroneInfo.get_Name() : String
+DuskersAPI.DroneInfo.get_Number() : Int32
+DuskersAPI.DroneInfo.get_PersistentId() : Int32
+DuskersAPI.DroneInfo.get_RoomLabel() : String
+DuskersAPI.DroneNoteChange.get_After() : String
+DuskersAPI.DroneNoteChange.get_Before() : String
+DuskersAPI.DroneNoteChange.get_DroneId() : Int32
+DuskersAPI.DroneRoomChange.get_After() : DuskersAPI.DroneInfo
+DuskersAPI.DroneRoomChange.get_Before() : DuskersAPI.DroneInfo
+DuskersAPI.DroneTransition.get_Drone() : DuskersAPI.DroneHandle
+DuskersAPI.DroneTransition.get_From() : DuskersAPI.RoomHandle
+DuskersAPI.DroneTransition.get_To() : DuskersAPI.RoomHandle
+DuskersAPI.EncounterChoice.get_LayoutSeed() : Int32
+DuskersAPI.EncounterChoice.get_SalvageSeed() : Int32
+DuskersAPI.EncounterChoice.get_ScenarioId() : String
+DuskersAPI.EncounterChoice.get_Ship() : DungeonInfo
+DuskersAPI.EncounterChoice.set_LayoutSeed(Int32 value) : Void
+DuskersAPI.EncounterChoice.set_SalvageSeed(Int32 value) : Void
+DuskersAPI.EncounterChoice.set_ScenarioId(String value) : Void
+DuskersAPI.Enemies.Populate(String id, DuskersAPI.RoomHandle[] rooms, Single probability, Int32 limit, Int32 seed) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Enemies.RegisterState(DuskersAPI.ModContext owner, String name, System.Action`1<DuskersAPI.EnemyThinking> update, System.Action`1<DuskersAPI.EnemyThinking> enter [Optional] = null, System.Action`1<DuskersAPI.EnemyThinking> exit [Optional] = null) : System.IDisposable [Static]
+DuskersAPI.Enemies.Spawn(DuskersAPI.EnemyKind kind, DuskersAPI.RoomHandle room, DuskersAPI.EnemyHandle& created [Out], Int32 swarmSize [Optional] = Int32 0x04000000) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Enemies.Spawn(String id, DuskersAPI.RoomHandle room, DuskersAPI.EnemyHandle& created [Out]) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Enemies.get_All() : DuskersAPI.EnemyHandle[] [Static]
+DuskersAPI.Enemies.get_Charging() : DuskersAPI.GameEvent`1<DuskersAPI.EnemyHandle> [Static]
+DuskersAPI.Enemies.get_ChoosingTarget() : DuskersAPI.GameEvent`1<DuskersAPI.TargetChoice> [Static]
+DuskersAPI.Enemies.get_Died() : DuskersAPI.GameEvent`1<DuskersAPI.EnemyHandle> [Static]
+DuskersAPI.Enemies.get_Impact() : DuskersAPI.GameEvent`1<DuskersAPI.TargetChoice> [Static]
+DuskersAPI.Enemies.get_Moved() : DuskersAPI.GameEvent`1<DuskersAPI.EnemyMovement> [Static]
+DuskersAPI.Enemies.get_Outbreak() : DuskersAPI.GameEvent`1<DuskersAPI.VentHandle> [Static]
+DuskersAPI.Enemies.get_Scanning() : DuskersAPI.GameEvent`1<DuskersAPI.EnemyHandle> [Static]
+DuskersAPI.Enemies.get_Sighted() : DuskersAPI.GameEvent`1<DuskersAPI.EnemyHandle> [Static]
+DuskersAPI.Enemies.get_Spawned() : DuskersAPI.GameEvent`1<DuskersAPI.EnemyHandle> [Static]
+DuskersAPI.Enemies.get_Types() : DuskersAPI.ContentRegistry`1<DuskersAPI.EnemySpec> [Static]
+DuskersAPI.EnemyHandle.Access(DuskersAPI.DoorHandle door, Boolean breach [Optional] = false) : DuskersAPI.ActionResult
+DuskersAPI.EnemyHandle.Attack(ICombatTarget target, Boolean projectile [Optional] = false) : DuskersAPI.ActionResult
+DuskersAPI.EnemyHandle.Charge(ICombatTarget target) : DuskersAPI.ActionResult
+DuskersAPI.EnemyHandle.Detects(ICombatTarget target) : Boolean
+DuskersAPI.EnemyHandle.DirectSwarm(DuskersAPI.RoomHandle target, Single flightSpeed) : DuskersAPI.ActionResult
+DuskersAPI.EnemyHandle.Has(EnemyAiBehaviors behavior) : Boolean
+DuskersAPI.EnemyHandle.Hibernate(Boolean sleep [Optional] = true) : DuskersAPI.ActionResult
+DuskersAPI.EnemyHandle.Investigate(ICombatTarget target) : DuskersAPI.ActionResult
+DuskersAPI.EnemyHandle.MoveTo(DuskersAPI.RoomHandle room) : DuskersAPI.ActionResult
+DuskersAPI.EnemyHandle.Patrol() : DuskersAPI.ActionResult
+DuskersAPI.EnemyHandle.Persist(Boolean enabled [Optional] = true) : DuskersAPI.ActionResult
+DuskersAPI.EnemyHandle.Pursue(ICombatTarget target) : DuskersAPI.ActionResult
+DuskersAPI.EnemyHandle.Relocate(DuskersAPI.RoomHandle room) : DuskersAPI.ActionResult
+DuskersAPI.EnemyHandle.Remove() : DuskersAPI.ActionResult
+DuskersAPI.EnemyHandle.Replicate(UnityEngine.Vector3 direction) : DuskersAPI.ActionResult
+DuskersAPI.EnemyHandle.Rescue() : DuskersAPI.ActionResult
+DuskersAPI.EnemyHandle.Retreat(Single speed [Optional] = Single 0x00000000) : DuskersAPI.ActionResult
+DuskersAPI.EnemyHandle.Scan() : DuskersAPI.ActionResult
+DuskersAPI.EnemyHandle.SelectTarget() : ICombatTarget
+DuskersAPI.EnemyHandle.Transition(String id) : DuskersAPI.ActionResult
+DuskersAPI.EnemyHandle.get_Brain() : BaseEnemyBrain
+DuskersAPI.EnemyHandle.get_Health() : Single
+DuskersAPI.EnemyHandle.get_IsAlpha() : Boolean
+DuskersAPI.EnemyHandle.get_IsBoarding() : Boolean
+DuskersAPI.EnemyHandle.get_IsDead() : Boolean
+DuskersAPI.EnemyHandle.get_IsHibernating() : Boolean
+DuskersAPI.EnemyHandle.get_IsKnown() : Boolean
+DuskersAPI.EnemyHandle.get_IsStunned() : Boolean
+DuskersAPI.EnemyHandle.get_Kind() : DuskersAPI.EnemyKind
+DuskersAPI.EnemyHandle.get_LastSeen() : System.Nullable`1<UnityEngine.Vector3>
+DuskersAPI.EnemyHandle.get_MaxHealth() : Single
+DuskersAPI.EnemyHandle.get_PersistenceKey() : String
+DuskersAPI.EnemyHandle.get_Position() : UnityEngine.Vector3
+DuskersAPI.EnemyHandle.get_Room() : DuskersAPI.RoomHandle
+DuskersAPI.EnemyHandle.get_State() : String
+DuskersAPI.EnemyHandle.get_Target() : ICombatTarget
+DuskersAPI.EnemyHandle.get_TypeId() : String
+DuskersAPI.EnemyKind.Brute : DuskersAPI.EnemyKind [Static, Literal] = Int32 0x00000000
+DuskersAPI.EnemyKind.Companion : DuskersAPI.EnemyKind [Static, Literal] = Int32 0x04000000
+DuskersAPI.EnemyKind.PatrolBot : DuskersAPI.EnemyKind [Static, Literal] = Int32 0x01000000
+DuskersAPI.EnemyKind.Slime : DuskersAPI.EnemyKind [Static, Literal] = Int32 0x02000000
+DuskersAPI.EnemyKind.Swarm : DuskersAPI.EnemyKind [Static, Literal] = Int32 0x03000000
+DuskersAPI.EnemyKind.value__ : Int32
+DuskersAPI.EnemyMovement.get_Current() : DuskersAPI.RoomHandle
+DuskersAPI.EnemyMovement.get_Enemy() : DuskersAPI.EnemyHandle
+DuskersAPI.EnemyMovement.get_Previous() : DuskersAPI.RoomHandle
+DuskersAPI.EnemySpec..ctor(DuskersAPI.EnemyKind kind, Single health [Optional] = Single 0x00000000, Single speedFactor [Optional] = Single 0x0000803F, Single damageFactor [Optional] = Single 0x0000803F, System.Nullable`1<EnemyAiBehaviors> behaviors [Optional] = null, Int32 swarmSize [Optional] = Int32 0x04000000, String startState [Optional] = null, String lootTable [Optional] = null) : Void
+DuskersAPI.EnemySpec.get_Behaviors() : System.Nullable`1<EnemyAiBehaviors>
+DuskersAPI.EnemySpec.get_DamageFactor() : Single
+DuskersAPI.EnemySpec.get_Health() : Single
+DuskersAPI.EnemySpec.get_Kind() : DuskersAPI.EnemyKind
+DuskersAPI.EnemySpec.get_LootTable() : String
+DuskersAPI.EnemySpec.get_SpeedFactor() : Single
+DuskersAPI.EnemySpec.get_StartState() : String
+DuskersAPI.EnemySpec.get_SwarmSize() : Int32
+DuskersAPI.EnemyThinking.get_Data() : Object
+DuskersAPI.EnemyThinking.get_Elapsed() : Single
+DuskersAPI.EnemyThinking.get_Enemy() : DuskersAPI.EnemyHandle
+DuskersAPI.EnemyThinking.get_State() : String
+DuskersAPI.EnemyThinking.set_Data(Object value) : Void
+DuskersAPI.Equipment.get_Activating() : DuskersAPI.GameEvent`1<DuskersAPI.ActivationRequest> [Static]
+DuskersAPI.Equipment.get_Changed() : DuskersAPI.GameEvent`1<DuskersAPI.ItemChange> [Static]
+DuskersAPI.Equipment.get_Current() : DuskersAPI.Loadout [Static]
+DuskersAPI.Equipment.get_Items() : DuskersAPI.ContentRegistry`1<DuskersAPI.ItemSpec> [Static]
+DuskersAPI.Equipment.get_LoadFailed() : Boolean [Static]
+DuskersAPI.Equipment.get_Modifications() : DuskersAPI.ContentRegistry`1<DuskersAPI.ModificationSpec> [Static]
+DuskersAPI.Equipment.get_Recipes() : DuskersAPI.ContentRegistry`1<DuskersAPI.Recipe> [Static]
+DuskersAPI.ExitRequest.get_Preview() : DuskersAPI.MissionSummary
+DuskersAPI.Fleet.Find(Int32 droneId) : IDrone [Static]
+DuskersAPI.Fleet.History(System.Nullable`1<Int32> droneId [Optional] = null) : DuskersAPI.FlightRecord[] [Static]
+DuskersAPI.Fleet.Note(Int32 droneId) : String [Static]
+DuskersAPI.Fleet.SetNote(Int32 droneId, String text) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Fleet.get_Members() : IDrone[] [Static]
+DuskersAPI.Fleet.get_NoteChanged() : DuskersAPI.GameEvent`1<DuskersAPI.DroneNoteChange> [Static]
+DuskersAPI.Fleet.get_Recorded() : DuskersAPI.GameEvent`1<DuskersAPI.FlightRecord> [Static]
+DuskersAPI.FleetRepair.get_Days() : Int32
+DuskersAPI.FleetRepair.set_Days(Int32 value) : Void
+DuskersAPI.FlightKind.Mission : DuskersAPI.FlightKind [Static, Literal] = Int32 0x00000000
+DuskersAPI.FlightKind.Travel : DuskersAPI.FlightKind [Static, Literal] = Int32 0x01000000
+DuskersAPI.FlightKind.value__ : Int32
+DuskersAPI.FlightRecord.Includes(Int32 droneId) : Boolean
+DuskersAPI.FlightRecord.get_Day() : Int32
+DuskersAPI.FlightRecord.get_DaysTraveled() : Int32
+DuskersAPI.FlightRecord.get_DroneIds() : Int32[]
+DuskersAPI.FlightRecord.get_Kind() : DuskersAPI.FlightKind
+DuskersAPI.FlightRecord.get_MissionId() : String
+DuskersAPI.FlightRecord.get_MissionSeconds() : Single
+DuskersAPI.FlightRecord.get_Outcome() : System.Nullable`1<DuskersAPI.MissionOutcome>
+DuskersAPI.FlightRecord.get_ScrapCollected() : Int32
+DuskersAPI.FlightRecord.get_ShipId() : Int32
+DuskersAPI.FlightRecord.get_ShipName() : String
+DuskersAPI.FlightRecord.get_SystemId() : Int32
+DuskersAPI.FlightRecord.get_SystemName() : String
+DuskersAPI.GalaxyLayout.AddSystem(String id, String name, UnityEngine.Vector2 position, StarSystemInfo& created [Out], Int32 derelicts [Optional] = Int32 0x01000000, Int32 stations [Optional] = Int32 0x00000000, Int32 outposts [Optional] = Int32 0x00000000, Int32 traders [Optional] = Int32 0x00000000, Single min [Optional] = Single 0xCDCC4C3E, Single max [Optional] = Single 0x9A99193F) : DuskersAPI.ActionResult
+DuskersAPI.GalaxyLayout.get_Bounds() : UnityEngine.Rect
+DuskersAPI.GalaxyLayout.get_Name() : String
+DuskersAPI.GalaxyLayout.get_Seed() : Int32
+DuskersAPI.GalaxyLayout.get_Systems() : StarSystemInfo[]
+DuskersAPI.GameActions.Run(String name, Object target, System.Func`1<DuskersAPI.ActionResult> action) : DuskersAPI.ActionResult [Static]
+DuskersAPI.GameActions.get_After() : DuskersAPI.GameEvent`1<DuskersAPI.ActionRequest> [Static]
+DuskersAPI.GameActions.get_Before() : DuskersAPI.GameEvent`1<DuskersAPI.ActionRequest> [Static]
+DuskersAPI.GameEvent`1.Subscribe(DuskersAPI.ModContext owner, System.Action`1<!0> handler, Int32 priority [Optional] = Int32 0x00000000) : System.IDisposable
+DuskersAPI.GameEvent`1.get_Count() : Int32
+DuskersAPI.GameEvent`1.get_Name() : String
+DuskersAPI.GameMenus.Back() : DuskersAPI.ActionResult [Static]
+DuskersAPI.GameMenus.Options() : DuskersAPI.ActionResult [Static]
+DuskersAPI.GameMenus.Pause() : DuskersAPI.ActionResult [Static]
+DuskersAPI.GameMenus.Uses(UnityEngine.KeyCode key) : Boolean [Static]
+DuskersAPI.GameMenus.get_Current() : MenuScreenClass [Static]
+DuskersAPI.GameMenus.get_Kind() : DuskersAPI.MenuKind [Static]
+DuskersAPI.GameMenus.get_Opened() : DuskersAPI.GameEvent`1<MenuScreenClass> [Static]
+DuskersAPI.GameMenus.get_Opening() : DuskersAPI.GameEvent`1<DuskersAPI.MenuOpening> [Static]
+DuskersAPI.GameThread.Require() : Void [Static]
+DuskersAPI.GameThread.get_IsCurrent() : Boolean [Static]
+DuskersAPI.HazardChange.get_Current() : DuskersAPI.RoomHazard
+DuskersAPI.HazardChange.get_Previous() : DuskersAPI.RoomHazard
+DuskersAPI.HazardChange.get_Room() : DuskersAPI.RoomHandle
+DuskersAPI.HazardTimer implements System.IDisposable
+DuskersAPI.HazardTimer.Dispose() : Void [Final, Virtual]
+DuskersAPI.HazardTimer.get_Checks() : Int32
+DuskersAPI.HazardTimer.get_Id() : String
+DuskersAPI.HazardTimer.get_IsCancelled() : Boolean
+DuskersAPI.HazardTimer.get_Occurrences() : Int32
+DuskersAPI.HazardTimer.get_Remaining() : Single
+DuskersAPI.Hazards.Debris(DuskersAPI.RoomHandle room, String model, UnityEngine.Vector2 at, UnityEngine.Vector2 velocity, UnityEngine.GameObject& debris [Out]) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Hazards.DebrisModels() : String[] [Static]
+DuskersAPI.Hazards.Schedule(DuskersAPI.ModContext owner, String name, System.Action`1<DuskersAPI.HazardTimer> execute, Single delay, Single interval [Optional] = Single 0x00000000, Single chance [Optional] = Single 0x0000803F, Single cooldown [Optional] = Single 0x00000000, Int32 seed [Optional] = Int32 0x00000000) : DuskersAPI.HazardTimer [Static]
+DuskersAPI.Hazards.Trigger(BaseGameEvent hazard) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Hazards.Tune(BaseGameEvent hazard, Single chance, Single interval, Single cooldown, Boolean once [Optional] = false) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Hazards.get_Changed() : DuskersAPI.GameEvent`1<DuskersAPI.HazardChange> [Static]
+DuskersAPI.Hazards.get_Ejecting() : DuskersAPI.GameEvent`1<DuskersAPI.DroneHandle> [Static]
+DuskersAPI.Hazards.get_Impact() : DuskersAPI.GameEvent`1<DuskersAPI.RoomHandle> [Static]
+DuskersAPI.Hazards.get_NativeEvents() : BaseGameEvent[] [Static]
+DuskersAPI.Hazards.get_Radiating() : DuskersAPI.GameEvent`1<DuskersAPI.RadiationRequest> [Static]
+DuskersAPI.HelpTopics.Add(DuskersAPI.ModContext owner, String name, String body, Boolean command [Optional] = false) : System.IDisposable [Static]
+DuskersAPI.Hints.Dismiss() : Void [Static]
+DuskersAPI.Hints.IsCustom(IHint hint) : Boolean [Static]
+DuskersAPI.Hints.On`1(DuskersAPI.ModContext owner, DuskersAPI.GameEvent`1<!!0> source, System.Func`2<!!0, String> message, Single seconds [Optional] = Single 0x0000A040, System.Nullable`1<UnityEngine.Color> color [Optional] = null) : System.IDisposable [Static]
+DuskersAPI.Hints.Show(String text, Single seconds [Optional] = Single 0x0000A040, System.Nullable`1<UnityEngine.Color> color [Optional] = null) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Hints.get_Current() : IHint [Static]
+DuskersAPI.Hints.get_Enabled() : Boolean [Static]
+DuskersAPI.Hints.get_Started() : DuskersAPI.GameEvent`1<IHint> [Static]
+DuskersAPI.Ingredient..ctor(String id, Int32 count [Optional] = Int32 0x01000000) : Void
+DuskersAPI.Ingredient.get_Count() : Int32
+DuskersAPI.Ingredient.get_Id() : String
+DuskersAPI.InputLayer.Boarding : DuskersAPI.InputLayer [Static, Literal] = Int32 0x00010000
+DuskersAPI.InputLayer.Boot : DuskersAPI.InputLayer [Static, Literal] = Int32 0x01000000
+DuskersAPI.InputLayer.Dialog : DuskersAPI.InputLayer [Static, Literal] = Int32 0x00080000
+DuskersAPI.InputLayer.Gameplay : DuskersAPI.InputLayer [Static, Literal] = Int32 0xC0000000
+DuskersAPI.InputLayer.Inventory : DuskersAPI.InputLayer [Static, Literal] = Int32 0x00040000
+DuskersAPI.InputLayer.Loading : DuskersAPI.InputLayer [Static, Literal] = Int32 0x02000000
+DuskersAPI.InputLayer.MainMenu : DuskersAPI.InputLayer [Static, Literal] = Int32 0x04000000
+DuskersAPI.InputLayer.Map : DuskersAPI.InputLayer [Static, Literal] = Int32 0x40000000
+DuskersAPI.InputLayer.Menu : DuskersAPI.InputLayer [Static, Literal] = Int32 0x20000000
+DuskersAPI.InputLayer.Menus : DuskersAPI.InputLayer [Static, Literal] = Int32 0x3C000000
+DuskersAPI.InputLayer.Mission : DuskersAPI.InputLayer [Static, Literal] = Int32 0x80000000
+DuskersAPI.InputLayer.None : DuskersAPI.InputLayer [Static, Literal] = Int32 0x00000000
+DuskersAPI.InputLayer.Options : DuskersAPI.InputLayer [Static, Literal] = Int32 0x10000000
+DuskersAPI.InputLayer.Overlay : DuskersAPI.InputLayer [Static, Literal] = Int32 0x00200000
+DuskersAPI.InputLayer.Pause : DuskersAPI.InputLayer [Static, Literal] = Int32 0x08000000
+DuskersAPI.InputLayer.Text : DuskersAPI.InputLayer [Static, Literal] = Int32 0x00100000
+DuskersAPI.InputLayer.Trade : DuskersAPI.InputLayer [Static, Literal] = Int32 0x00020000
+DuskersAPI.InputLayer.Window : DuskersAPI.InputLayer [Static, Literal] = Int32 0x00400000
+DuskersAPI.InputLayer.value__ : Int32
+DuskersAPI.InterferenceRequest.get_Drone() : DuskersAPI.DroneHandle
+DuskersAPI.ItemChange.get_Item() : DuskersAPI.ModItem
+DuskersAPI.ItemChange.get_Operation() : DuskersAPI.ItemOperation
+DuskersAPI.ItemChange.get_RecipeId() : String
+DuskersAPI.ItemChange.get_Target() : Object
+DuskersAPI.ItemKind.DroneUpgrade : DuskersAPI.ItemKind [Static, Literal] = Int32 0x01000000
+DuskersAPI.ItemKind.Material : DuskersAPI.ItemKind [Static, Literal] = Int32 0x00000000
+DuskersAPI.ItemKind.PermanentSystem : DuskersAPI.ItemKind [Static, Literal] = Int32 0x03000000
+DuskersAPI.ItemKind.ShipUpgrade : DuskersAPI.ItemKind [Static, Literal] = Int32 0x02000000
+DuskersAPI.ItemKind.value__ : Int32
+DuskersAPI.ItemOperation.Activated : DuskersAPI.ItemOperation [Static, Literal] = Int32 0x06000000
+DuskersAPI.ItemOperation.Added : DuskersAPI.ItemOperation [Static, Literal] = Int32 0x00000000
+DuskersAPI.ItemOperation.Armed : DuskersAPI.ItemOperation [Static, Literal] = Int32 0x04000000
+DuskersAPI.ItemOperation.Broken : DuskersAPI.ItemOperation [Static, Literal] = Int32 0x0C000000
+DuskersAPI.ItemOperation.Cancelled : DuskersAPI.ItemOperation [Static, Literal] = Int32 0x08000000
+DuskersAPI.ItemOperation.Crafted : DuskersAPI.ItemOperation [Static, Literal] = Int32 0x11000000
+DuskersAPI.ItemOperation.Disarmed : DuskersAPI.ItemOperation [Static, Literal] = Int32 0x05000000
+DuskersAPI.ItemOperation.Dismantled : DuskersAPI.ItemOperation [Static, Literal] = Int32 0x10000000
+DuskersAPI.ItemOperation.Expired : DuskersAPI.ItemOperation [Static, Literal] = Int32 0x07000000
+DuskersAPI.ItemOperation.Installed : DuskersAPI.ItemOperation [Static, Literal] = Int32 0x02000000
+DuskersAPI.ItemOperation.Modified : DuskersAPI.ItemOperation [Static, Literal] = Int32 0x0F000000
+DuskersAPI.ItemOperation.Powered : DuskersAPI.ItemOperation [Static, Literal] = Int32 0x09000000
+DuskersAPI.ItemOperation.Recharged : DuskersAPI.ItemOperation [Static, Literal] = Int32 0x0E000000
+DuskersAPI.ItemOperation.Removed : DuskersAPI.ItemOperation [Static, Literal] = Int32 0x03000000
+DuskersAPI.ItemOperation.Repaired : DuskersAPI.ItemOperation [Static, Literal] = Int32 0x0D000000
+DuskersAPI.ItemOperation.Spent : DuskersAPI.ItemOperation [Static, Literal] = Int32 0x01000000
+DuskersAPI.ItemOperation.Unpowered : DuskersAPI.ItemOperation [Static, Literal] = Int32 0x0A000000
+DuskersAPI.ItemOperation.Updated : DuskersAPI.ItemOperation [Static, Literal] = Int32 0x12000000
+DuskersAPI.ItemOperation.Worn : DuskersAPI.ItemOperation [Static, Literal] = Int32 0x0B000000
+DuskersAPI.ItemOperation.value__ : Int32
+DuskersAPI.ItemSpec..ctor(String name, DuskersAPI.ItemKind kind [Optional] = Int32 0x00000000, Int32 price [Optional] = Int32 0x00000000, Int32 salvage [Optional] = Int32 0x00000000, Single weight [Optional] = Single 0x0000803F, DuskersAPI.UpgradeSpec upgrade [Optional] = null, System.Func`1<Boolean> available [Optional] = null) : Void
+DuskersAPI.ItemSpec.get_Available() : System.Func`1<Boolean>
+DuskersAPI.ItemSpec.get_Kind() : DuskersAPI.ItemKind
+DuskersAPI.ItemSpec.get_Name() : String
+DuskersAPI.ItemSpec.get_Price() : Int32
+DuskersAPI.ItemSpec.get_Salvage() : Int32
+DuskersAPI.ItemSpec.get_Upgrade() : DuskersAPI.UpgradeSpec
+DuskersAPI.ItemSpec.get_Weight() : Single
+DuskersAPI.KeyModifiers.Alt : DuskersAPI.KeyModifiers [Static, Literal] = Int32 0x04000000
+DuskersAPI.KeyModifiers.Command : DuskersAPI.KeyModifiers [Static, Literal] = Int32 0x08000000
+DuskersAPI.KeyModifiers.Control : DuskersAPI.KeyModifiers [Static, Literal] = Int32 0x02000000
+DuskersAPI.KeyModifiers.None : DuskersAPI.KeyModifiers [Static, Literal] = Int32 0x00000000
+DuskersAPI.KeyModifiers.Shift : DuskersAPI.KeyModifiers [Static, Literal] = Int32 0x01000000
+DuskersAPI.KeyModifiers.value__ : Int32
+DuskersAPI.LoadingProgress.get_Fraction() : Single
+DuskersAPI.LoadingProgress.get_Native() : LoadingUI
+DuskersAPI.LoadingProgress.get_Status() : String
+DuskersAPI.LoadingProgress.set_Status(String value) : Void
+DuskersAPI.Loadout.Activate(DuskersAPI.ModItem item, Object target [Optional] = null) : DuskersAPI.ActionResult
+DuskersAPI.Loadout.Arm(DuskersAPI.ModItem item, Boolean armed [Optional] = true) : DuskersAPI.ActionResult
+DuskersAPI.Loadout.At(DuskersAPI.ItemKind kind, Int32 hostId, Int32 slot) : DuskersAPI.ModItem
+DuskersAPI.Loadout.Break(DuskersAPI.ModItem item) : DuskersAPI.ActionResult
+DuskersAPI.Loadout.Buy(String id, Int32 count [Optional] = Int32 0x01000000) : DuskersAPI.ActionResult
+DuskersAPI.Loadout.Cancel(DuskersAPI.ModItem item) : DuskersAPI.ActionResult
+DuskersAPI.Loadout.Count(String id) : Int32
+DuskersAPI.Loadout.Craft(String recipeId, Int32 times [Optional] = Int32 0x01000000) : DuskersAPI.ActionResult
+DuskersAPI.Loadout.Dismantle(DuskersAPI.ModItem item) : DuskersAPI.ActionResult
+DuskersAPI.Loadout.Find(String key) : DuskersAPI.ModItem
+DuskersAPI.Loadout.First(String id) : DuskersAPI.ModItem
+DuskersAPI.Loadout.Grant(String id, Int32 count [Optional] = Int32 0x01000000) : DuskersAPI.ActionResult
+DuskersAPI.Loadout.Install(DuskersAPI.ModItem item, Int32 hostId, Int32 slot, Boolean swap [Optional] = false) : DuskersAPI.ActionResult
+DuskersAPI.Loadout.Modify(DuskersAPI.ModItem item, String modificationId) : DuskersAPI.ActionResult
+DuskersAPI.Loadout.Recharge(DuskersAPI.ModItem item, Int32 amount) : DuskersAPI.ActionResult
+DuskersAPI.Loadout.Remove(DuskersAPI.ModItem item) : DuskersAPI.ActionResult
+DuskersAPI.Loadout.Repair(DuskersAPI.ModItem item) : DuskersAPI.ActionResult
+DuskersAPI.Loadout.SetData(DuskersAPI.ModItem item, String data) : DuskersAPI.ActionResult
+DuskersAPI.Loadout.Spend(String id, Int32 count [Optional] = Int32 0x01000000) : DuskersAPI.ActionResult
+DuskersAPI.Loadout.get_IsCurrent() : Boolean
+DuskersAPI.Loadout.get_Items() : DuskersAPI.ModItem[]
+DuskersAPI.Loadout.get_TotalWeight() : Single
+DuskersAPI.Localization.Load(DuskersAPI.ModContext owner, String locale, String path) : System.IDisposable [Static]
+DuskersAPI.Localization.Register(DuskersAPI.ModContext owner, String locale, System.Collections.Generic.IDictionary`2<String, String> entries) : System.IDisposable [Static]
+DuskersAPI.Localization.Select(String locale) : Void [Static]
+DuskersAPI.Localization.Text(String id, String fallback [Optional] = null) : String [Static]
+DuskersAPI.Localization.get_Changed() : DuskersAPI.GameEvent`1<DuskersAPI.Change`1<String>> [Static]
+DuskersAPI.Localization.get_Language() : String [Static]
+DuskersAPI.LogBook.Discover(String id, Int32 fragment) : DuskersAPI.ActionResult [Static]
+DuskersAPI.LogBook.Enqueue(String id, DuskersAPI.LogTemplate template, Int32 seed [Optional] = Int32 0x00000000, System.Collections.Generic.IDictionary`2<String, String> fields [Optional] = null, Int32 fragments [Optional] = Int32 0x01000000) : DuskersAPI.ActionResult [Static]
+DuskersAPI.LogBook.Fields() : System.Collections.Generic.Dictionary`2<String, String> [Static]
+DuskersAPI.LogBook.Get(String id) : DuskersAPI.LogEntry [Static]
+DuskersAPI.LogBook.Show(String id) : DuskersAPI.ActionResult [Static]
+DuskersAPI.LogBook.ShowNext() : DuskersAPI.ActionResult [Static]
+DuskersAPI.LogBook.get_Describing() : DuskersAPI.GameEvent`1<DuskersAPI.LogHeader> [Static]
+DuskersAPI.LogBook.get_History() : DuskersAPI.LogEntry[] [Static]
+DuskersAPI.LogBook.get_Queue() : DuskersAPI.LogEntry[] [Static]
+DuskersAPI.LogBook.get_Queued() : DuskersAPI.GameEvent`1<DuskersAPI.LogEntry> [Static]
+DuskersAPI.LogBook.get_Read() : DuskersAPI.GameEvent`1<DuskersAPI.LogEntry> [Static]
+DuskersAPI.LogBook.get_Revealed() : DuskersAPI.GameEvent`1<DuskersAPI.LogEntry> [Static]
+DuskersAPI.LogEntry.Has(Int32 fragment) : Boolean
+DuskersAPI.LogEntry.get_Corrupted() : Boolean
+DuskersAPI.LogEntry.get_Found() : Int32
+DuskersAPI.LogEntry.get_Fragments() : Int32
+DuskersAPI.LogEntry.get_Id() : String
+DuskersAPI.LogEntry.get_Kind() : DuskersAPI.MessageKind
+DuskersAPI.LogEntry.get_LastRead() : Int32
+DuskersAPI.LogEntry.get_Order() : Int32
+DuskersAPI.LogEntry.get_Pending() : Boolean
+DuskersAPI.LogEntry.get_ReadCount() : Int32
+DuskersAPI.LogEntry.get_Text() : String
+DuskersAPI.LogEntry.get_Title() : String
+DuskersAPI.LogHeader.get_Cargo() : String
+DuskersAPI.LogHeader.get_Directive() : String
+DuskersAPI.LogHeader.get_Name() : String
+DuskersAPI.LogHeader.get_Ship() : DungeonInfo
+DuskersAPI.LogHeader.set_Cargo(String value) : Void
+DuskersAPI.LogHeader.set_Directive(String value) : Void
+DuskersAPI.LogHeader.set_Name(String value) : Void
+DuskersAPI.LogTemplate..ctor(String title, DuskersAPI.MessageKind kind, String[] variants) : Void
+DuskersAPI.LogTemplate.Generate(Int32 seed, System.Collections.Generic.IDictionary`2<String, String> fields [Optional] = null) : String
+DuskersAPI.LogTemplate.get_Kind() : DuskersAPI.MessageKind
+DuskersAPI.LogTemplate.get_Title() : String
+DuskersAPI.Loot.Place(DuskersAPI.RoomHandle room, UnityEngine.Vector2 position, DuskersAPI.LootHandle& placed [Out], Boolean hidden [Optional] = false, String table [Optional] = null, Int32 seed [Optional] = Int32 0x00000000) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Loot.get_All() : DuskersAPI.LootHandle[] [Static]
+DuskersAPI.Loot.get_Delivered() : DuskersAPI.GameEvent`1<DuskersAPI.Ingredient> [Static]
+DuskersAPI.Loot.get_Dropped() : DuskersAPI.GameEvent`1<DuskersAPI.LootHandle> [Static]
+DuskersAPI.Loot.get_Tables() : DuskersAPI.ContentRegistry`1<DuskersAPI.LootTable> [Static]
+DuskersAPI.LootEntry..ctor(DuskersAPI.Ingredient contents, Int32 weight [Optional] = Int32 0x01000000) : Void
+DuskersAPI.LootEntry.get_Contents() : DuskersAPI.Ingredient
+DuskersAPI.LootEntry.get_Weight() : Int32
+DuskersAPI.LootHandle.SetBonus(DuskersAPI.Ingredient contents) : DuskersAPI.ActionResult
+DuskersAPI.LootHandle.SetHidden(Boolean hidden) : DuskersAPI.ActionResult
+DuskersAPI.LootHandle.get_Bonus() : DuskersAPI.Ingredient
+DuskersAPI.LootHandle.get_CanGather() : Boolean
+DuskersAPI.LootHandle.get_Hidden() : Boolean
+DuskersAPI.LootHandle.get_Position() : UnityEngine.Vector3
+DuskersAPI.LootHandle.get_Room() : DuskersAPI.RoomHandle
+DuskersAPI.LootHandle.get_Visible() : Boolean
+DuskersAPI.LootTable..ctor(DuskersAPI.LootEntry[] entries) : Void
+DuskersAPI.LootTable.Roll(Int32 seed) : DuskersAPI.Ingredient
+DuskersAPI.MapCanvas.Pin(Object location, String label, UnityEngine.Color tint, UnityEngine.Texture icon [Optional] = null) : Boolean
+DuskersAPI.MapCanvas.Project(Object location, UnityEngine.Vector2& screen [Out]) : Boolean
+DuskersAPI.MapCanvas.get_View() : GalaxyMapState
+DuskersAPI.Maps.Constellation(UniverseNode galaxy) : UniverseNode[] [Static]
+DuskersAPI.Maps.GateDestination(StarSystemInfo system) : UniverseNode [Static]
+DuskersAPI.Maps.Links(UniverseNode galaxy) : UniverseNode+ConnectionEdge[] [Static]
+DuskersAPI.Maps.Mark(DuskersAPI.ModContext mod, Object location, String label, UnityEngine.Texture icon [Optional] = null) : DuskersAPI.ScreenMarker [Static]
+DuskersAPI.Maps.Preview(StarSystemInfo system) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Maps.Select(DungeonInfo ship) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Maps.Select(StarSystemInfo system) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Maps.SetNote(String text) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Maps.SwitchTo(GalaxyMapState view) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Maps.SystemSeed(StarSystemInfo system) : System.Nullable`1<Int32> [Static]
+DuskersAPI.Maps.get_Building() : DuskersAPI.GameEvent`1<DuskersAPI.GalaxyLayout> [Static]
+DuskersAPI.Maps.get_CurrentSystem() : StarSystemInfo [Static]
+DuskersAPI.Maps.get_Drawing() : DuskersAPI.GameEvent`1<DuskersAPI.MapCanvas> [Static]
+DuskersAPI.Maps.get_Galaxies() : UniverseNode[] [Static]
+DuskersAPI.Maps.get_Galaxy() : UniverseNode [Static]
+DuskersAPI.Maps.get_Locations() : DungeonInfo[] [Static]
+DuskersAPI.Maps.get_Note() : String [Static]
+DuskersAPI.Maps.get_SelectedShip() : DungeonInfo [Static]
+DuskersAPI.Maps.get_SelectedSystem() : StarSystemInfo [Static]
+DuskersAPI.Maps.get_Systems() : StarSystemInfo[] [Static]
+DuskersAPI.Maps.get_Universe() : UniverseMapManager [Static]
+DuskersAPI.Maps.get_View() : GalaxyMapState [Static]
+DuskersAPI.Maps.get_ViewChanged() : DuskersAPI.GameEvent`1<DuskersAPI.Change`1<GalaxyMapState>> [Static]
+DuskersAPI.Maps.get_VisitHistory() : Int32[] [Static]
+DuskersAPI.MenuKind.Main : DuskersAPI.MenuKind [Static, Literal] = Int32 0x01000000
+DuskersAPI.MenuKind.None : DuskersAPI.MenuKind [Static, Literal] = Int32 0x00000000
+DuskersAPI.MenuKind.Options : DuskersAPI.MenuKind [Static, Literal] = Int32 0x03000000
+DuskersAPI.MenuKind.Other : DuskersAPI.MenuKind [Static, Literal] = Int32 0x04000000
+DuskersAPI.MenuKind.Pause : DuskersAPI.MenuKind [Static, Literal] = Int32 0x02000000
+DuskersAPI.MenuKind.value__ : Int32
+DuskersAPI.MenuOpening.Add(DuskersAPI.ModContext owner, String text, UnityEngine.KeyCode key, System.Action action, String detail [Optional] = "") : DuskersMenuItem
+DuskersAPI.MenuOpening.Uses(UnityEngine.KeyCode key) : Boolean
+DuskersAPI.MenuOpening.get_Kind() : DuskersAPI.MenuKind
+DuskersAPI.MenuOpening.get_Screen() : MenuScreenClass
+DuskersAPI.MessageKind.ShipLog : DuskersAPI.MessageKind [Static, Literal] = Int32 0x00000000
+DuskersAPI.MessageKind.Transmission : DuskersAPI.MessageKind [Static, Literal] = Int32 0x01000000
+DuskersAPI.MessageKind.value__ : Int32
+DuskersAPI.Mission.add_DroneRoomChanged(System.Action`1<DuskersAPI.DroneRoomChange> value) : Void [Static]
+DuskersAPI.Mission.add_Loaded(System.Action`1<DuskersAPI.MissionSnapshot> value) : Void [Static]
+DuskersAPI.Mission.add_Started(System.Action`1<DuskersAPI.MissionSnapshot> value) : Void [Static]
+DuskersAPI.Mission.add_Unloaded(System.Action`1<DuskersAPI.MissionSnapshot> value) : Void [Static]
+DuskersAPI.Mission.get_Current() : DuskersAPI.MissionSnapshot [Static]
+DuskersAPI.Mission.get_Id() : String [Static]
+DuskersAPI.Mission.remove_DroneRoomChanged(System.Action`1<DuskersAPI.DroneRoomChange> value) : Void [Static]
+DuskersAPI.Mission.remove_Loaded(System.Action`1<DuskersAPI.MissionSnapshot> value) : Void [Static]
+DuskersAPI.Mission.remove_Started(System.Action`1<DuskersAPI.MissionSnapshot> value) : Void [Static]
+DuskersAPI.Mission.remove_Unloaded(System.Action`1<DuskersAPI.MissionSnapshot> value) : Void [Static]
+DuskersAPI.MissionControl.Abort(String reason [Optional] = null) : DuskersAPI.ActionResult [Static]
+DuskersAPI.MissionControl.Extract() : DuskersAPI.ActionResult [Static]
+DuskersAPI.MissionControl.Pause() : DuskersAPI.ActionResult [Static]
+DuskersAPI.MissionControl.Preview() : DuskersAPI.MissionSummary [Static]
+DuskersAPI.MissionControl.Restart() : DuskersAPI.ActionResult [Static]
+DuskersAPI.MissionControl.Resume() : DuskersAPI.ActionResult [Static]
+DuskersAPI.MissionControl.SetSpeed(Single multiplier) : DuskersAPI.ActionResult [Static]
+DuskersAPI.MissionControl.SetTimer(Single seconds) : DuskersAPI.ActionResult [Static]
+DuskersAPI.MissionControl.Start(Boolean viaTransporter [Optional] = false) : DuskersAPI.ActionResult [Static]
+DuskersAPI.MissionControl.get_Completed() : DuskersAPI.GameEvent`1<DuskersAPI.MissionSummary> [Static]
+DuskersAPI.MissionControl.get_ExitRequested() : DuskersAPI.GameEvent`1<DuskersAPI.ExitRequest> [Static]
+DuskersAPI.MissionControl.get_Exiting() : DuskersAPI.GameEvent`1<DuskersAPI.MissionSummary> [Static]
+DuskersAPI.MissionControl.get_IsPaused() : Boolean [Static]
+DuskersAPI.MissionControl.get_Last() : DuskersAPI.MissionSummary [Static]
+DuskersAPI.MissionControl.get_Scene() : String [Static]
+DuskersAPI.MissionControl.get_Seconds() : Single [Static]
+DuskersAPI.MissionControl.get_Speed() : Single [Static]
+DuskersAPI.MissionObject`1.get_InstanceId() : Int32
+DuskersAPI.MissionObject`1.get_IsCurrent() : Boolean
+DuskersAPI.MissionObject`1.get_MissionId() : String
+DuskersAPI.MissionObject`1.get_Native() : !0
+DuskersAPI.MissionOutcome.Aborted : DuskersAPI.MissionOutcome [Static, Literal] = Int32 0x04000000
+DuskersAPI.MissionOutcome.Active : DuskersAPI.MissionOutcome [Static, Literal] = Int32 0x00000000
+DuskersAPI.MissionOutcome.Commandeered : DuskersAPI.MissionOutcome [Static, Literal] = Int32 0x02000000
+DuskersAPI.MissionOutcome.Defeated : DuskersAPI.MissionOutcome [Static, Literal] = Int32 0x03000000
+DuskersAPI.MissionOutcome.Extracted : DuskersAPI.MissionOutcome [Static, Literal] = Int32 0x01000000
+DuskersAPI.MissionOutcome.Interrupted : DuskersAPI.MissionOutcome [Static, Literal] = Int32 0x06000000
+DuskersAPI.MissionOutcome.Restarted : DuskersAPI.MissionOutcome [Static, Literal] = Int32 0x05000000
+DuskersAPI.MissionOutcome.value__ : Int32
+DuskersAPI.MissionSnapshot.GetDrone(Int32 number) : DuskersAPI.DroneInfo
+DuskersAPI.MissionSnapshot.GetDroneById(Int32 persistentId) : DuskersAPI.DroneInfo
+DuskersAPI.MissionSnapshot.GetRoom(String label) : DuskersAPI.RoomInfo
+DuskersAPI.MissionSnapshot.get_CampaignId() : String
+DuskersAPI.MissionSnapshot.get_Drones() : System.Collections.ObjectModel.ReadOnlyCollection`1<DuskersAPI.DroneInfo>
+DuskersAPI.MissionSnapshot.get_ElapsedSeconds() : Single
+DuskersAPI.MissionSnapshot.get_HasStarted() : Boolean
+DuskersAPI.MissionSnapshot.get_Id() : String
+DuskersAPI.MissionSnapshot.get_IsExiting() : Boolean
+DuskersAPI.MissionSnapshot.get_Rooms() : System.Collections.ObjectModel.ReadOnlyCollection`1<DuskersAPI.RoomInfo>
+DuskersAPI.MissionSnapshot.get_SelectedDrone() : DuskersAPI.DroneInfo
+DuskersAPI.MissionSummary.Change(DuskersAPI.Supply resource) : Int32
+DuskersAPI.MissionSummary.get_AbandonedEquipment() : String[]
+DuskersAPI.MissionSummary.get_CampaignId() : String
+DuskersAPI.MissionSummary.get_CargoChange() : Int32
+DuskersAPI.MissionSummary.get_Changes() : String[]
+DuskersAPI.MissionSummary.get_JumpCollected() : Int32
+DuskersAPI.MissionSummary.get_MissionId() : String
+DuskersAPI.MissionSummary.get_Outcome() : DuskersAPI.MissionOutcome
+DuskersAPI.MissionSummary.get_PropulsionCollected() : Int32
+DuskersAPI.MissionSummary.get_Reason() : String
+DuskersAPI.MissionSummary.get_Scene() : String
+DuskersAPI.MissionSummary.get_ScrapCollected() : Int32
+DuskersAPI.MissionSummary.get_Seconds() : Single
+DuskersAPI.MissionSummary.get_ShipId() : Int32
+DuskersAPI.MissionSummary.get_ShipName() : String
+DuskersAPI.MissionSummary.get_StrandedDroneIds() : Int32[]
+DuskersAPI.ModContext implements System.IDisposable
+DuskersAPI.ModContext.Command(String name, String description, String example, System.Action`1<DuskersAPI.CommandContext> handler, System.Func`2<DuskersAPI.MissionSnapshot, Boolean> availableWhen [Optional] = null) : System.IDisposable
+DuskersAPI.ModContext.ContentIdFor(String name) : String
+DuskersAPI.ModContext.Dispose() : Void [Final, Virtual]
+DuskersAPI.ModContext.OnDispose(System.Action release) : System.IDisposable
+DuskersAPI.ModContext.Own`1(!!0 resource) : !!0 where 0 System.IDisposable
+DuskersAPI.ModContext.Patch(System.Type patchClass) : System.IDisposable
+DuskersAPI.ModContext.Post(System.Action action) : System.IDisposable
+DuskersAPI.ModContext.Seed(String stream, Int32 worldSeed) : Int32
+DuskersAPI.ModContext.Storage(DuskersAPI.SaveScope scope) : DuskersAPI.ModStorage
+DuskersAPI.ModContext.get_Author() : String
+DuskersAPI.ModContext.get_Calls() : Int64
+DuskersAPI.ModContext.get_Description() : String
+DuskersAPI.ModContext.get_Errors() : Int32
+DuskersAPI.ModContext.get_HandlerMilliseconds() : Double
+DuskersAPI.ModContext.get_Id() : String
+DuskersAPI.ModContext.get_IsDisposed() : Boolean
+DuskersAPI.ModContext.get_IsStarted() : Boolean
+DuskersAPI.ModContext.get_LastError() : String
+DuskersAPI.ModContext.get_RegisteredContent() : String[]
+DuskersAPI.ModContext.get_RegistrationCount() : Int32
+DuskersAPI.ModContext.get_Subscriptions() : String[]
+DuskersAPI.ModDiagnostics.PatchOwners(System.Reflection.MethodBase method) : String[] [Static]
+DuskersAPI.ModDiagnostics.Plugins() : DuskersAPI.ModInfo[] [Static]
+DuskersAPI.ModDiagnostics.Report() : String [Static]
+DuskersAPI.ModDiagnostics.SharedTargets() : String[] [Static]
+DuskersAPI.ModDiagnostics.get_LoaderErrors() : String[] [Static]
+DuskersAPI.ModInfo.get_Author() : String
+DuskersAPI.ModInfo.get_Dependencies() : String[]
+DuskersAPI.ModInfo.get_Description() : String
+DuskersAPI.ModInfo.get_Id() : String
+DuskersAPI.ModInfo.get_Issues() : String[]
+DuskersAPI.ModInfo.get_LoadOrder() : Int32
+DuskersAPI.ModInfo.get_Name() : String
+DuskersAPI.ModInfo.get_UsesApi() : Boolean
+DuskersAPI.ModInfo.get_Version() : System.Version
+DuskersAPI.ModItem.Stacks(String id) : Int32
+DuskersAPI.ModItem.get_Capacity() : Int32
+DuskersAPI.ModItem.get_Charges() : Int32
+DuskersAPI.ModItem.get_Cooldown() : Single
+DuskersAPI.ModItem.get_Count() : Int32
+DuskersAPI.ModItem.get_Data() : String
+DuskersAPI.ModItem.get_Definition() : DuskersAPI.ItemSpec
+DuskersAPI.ModItem.get_HostId() : Int32
+DuskersAPI.ModItem.get_Id() : String
+DuskersAPI.ModItem.get_IsActive() : Boolean
+DuskersAPI.ModItem.get_IsArmed() : Boolean
+DuskersAPI.ModItem.get_IsBroken() : Boolean
+DuskersAPI.ModItem.get_IsInstalled() : Boolean
+DuskersAPI.ModItem.get_IsMissing() : Boolean
+DuskersAPI.ModItem.get_IsPowered() : Boolean
+DuskersAPI.ModItem.get_Key() : String
+DuskersAPI.ModItem.get_Kind() : DuskersAPI.ItemKind
+DuskersAPI.ModItem.get_LastMission() : String
+DuskersAPI.ModItem.get_MissingModifications() : String[]
+DuskersAPI.ModItem.get_Modifications() : String[]
+DuskersAPI.ModItem.get_Name() : String
+DuskersAPI.ModItem.get_Remaining() : Single
+DuskersAPI.ModItem.get_Slot() : Int32
+DuskersAPI.ModItem.get_TravelDays() : Int32
+DuskersAPI.ModItem.get_UsageHistory() : String[]
+DuskersAPI.ModItem.get_Uses() : Int32
+DuskersAPI.ModItem.get_Wear() : Single
+DuskersAPI.ModProfiles.Capture(String name) : Void [Static]
+DuskersAPI.ModProfiles.Delete(String name) : Void [Static]
+DuskersAPI.ModProfiles.Get(String name) : String[] [Static]
+DuskersAPI.ModProfiles.Resolve(String name) : String[] [Static]
+DuskersAPI.ModProfiles.Save(String name, System.Collections.Generic.IEnumerable`1<String> pluginIds) : Void [Static]
+DuskersAPI.ModProfiles.Select(String name) : Void [Static]
+DuskersAPI.ModProfiles.get_Available() : Boolean [Static]
+DuskersAPI.ModProfiles.get_Current() : String [Static]
+DuskersAPI.ModProfiles.get_Installed() : String[] [Static]
+DuskersAPI.ModProfiles.get_Names() : String[] [Static]
+DuskersAPI.ModProfiles.get_Selected() : String [Static]
+DuskersAPI.ModProfiles.get_Warning() : String [Static]
+DuskersAPI.ModSettings.Changed(String pluginId) : Boolean [Static]
+DuskersAPI.ModSettings.Entries(String pluginId) : BepInEx.Configuration.ConfigEntryBase[] [Static]
+DuskersAPI.ModSettings.Set(String pluginId, BepInEx.Configuration.ConfigEntryBase entry, String value) : DuskersAPI.ActionResult [Static]
+DuskersAPI.ModStorage.Open(String pluginId, DuskersAPI.SaveScope scope) : DuskersAPI.ModStorage [Static]
+DuskersAPI.ModStorage.Read(String key, Int32 schema [Optional] = Int32 0x01000000, System.Func`3<Int32, String, String> migrate [Optional] = null) : String
+DuskersAPI.ModStorage.Remove(String key) : Void
+DuskersAPI.ModStorage.Write(String key, String value, Int32 schema [Optional] = Int32 0x01000000) : Void
+DuskersAPI.ModStorage.get_IsCurrent() : Boolean
+DuskersAPI.ModStorage.get_OwnerId() : String
+DuskersAPI.ModStorage.get_Scope() : DuskersAPI.SaveScope
+DuskersAPI.ModStorage.get_ScopeId() : String
+DuskersAPI.ModdedRun.Backup() : String [Static]
+DuskersAPI.ModdedRun.Enable() : Void [Static]
+DuskersAPI.ModdedRun.ScheduleRestore(String backupName) : Void [Static]
+DuskersAPI.ModdedRun.get_BackupDirectory() : String [Static]
+DuskersAPI.ModdedRun.get_Backups() : String[] [Static]
+DuskersAPI.ModdedRun.get_CompatibilityWarning() : String [Static]
+DuskersAPI.ModdedRun.get_IsActive() : Boolean [Static]
+DuskersAPI.ModdedRun.get_PendingRestore() : String [Static]
+DuskersAPI.ModdedRun.get_ProfileDirectory() : String [Static]
+DuskersAPI.ModdedRun.get_RestoredFrom() : String [Static]
+DuskersAPI.ModificationSpec..ctor(String name, System.Func`2<DuskersAPI.ModItem, Boolean> eligible, Int32 maxStacks [Optional] = Int32 0x01000000, Int32 price [Optional] = Int32 0x00000000, Int32 extraCharges [Optional] = Int32 0x00000000, Single cooldownFactor [Optional] = Single 0x0000803F, Single wearFactor [Optional] = Single 0x0000803F, DuskersAPI.Ingredient[] ingredients [Optional] = null) : Void
+DuskersAPI.ModificationSpec.get_CooldownFactor() : Single
+DuskersAPI.ModificationSpec.get_Eligible() : System.Func`2<DuskersAPI.ModItem, Boolean>
+DuskersAPI.ModificationSpec.get_ExtraCharges() : Int32
+DuskersAPI.ModificationSpec.get_Ingredients() : DuskersAPI.Ingredient[]
+DuskersAPI.ModificationSpec.get_MaxStacks() : Int32
+DuskersAPI.ModificationSpec.get_Name() : String
+DuskersAPI.ModificationSpec.get_Price() : Int32
+DuskersAPI.ModificationSpec.get_WearFactor() : Single
+DuskersAPI.Mods.Find(String id) : DuskersAPI.ModContext [Static]
+DuskersAPI.Mods.Register(BepInEx.BaseUnityPlugin plugin, String author [Optional] = null, String description [Optional] = null, System.Action`1<DuskersAPI.ModContext> start [Optional] = null, System.Action`1<DuskersAPI.ModContext> stop [Optional] = null) : DuskersAPI.ModContext [Static]
+DuskersAPI.Mods.get_Registered() : DuskersAPI.ModContext[] [Static]
+DuskersAPI.MotionReading.Clear : DuskersAPI.MotionReading [Static, Literal] = Int32 0x02000000
+DuskersAPI.MotionReading.Detected : DuskersAPI.MotionReading [Static, Literal] = Int32 0x03000000
+DuskersAPI.MotionReading.Inactive : DuskersAPI.MotionReading [Static, Literal] = Int32 0x00000000
+DuskersAPI.MotionReading.Inconclusive : DuskersAPI.MotionReading [Static, Literal] = Int32 0x01000000
+DuskersAPI.MotionReading.value__ : Int32
+DuskersAPI.NativeSignal.get_Arguments() : System.EventArgs
+DuskersAPI.NativeSignal.get_Data() : Object
+DuskersAPI.NativeSignal.get_Sender() : Object
+DuskersAPI.NativeSignal.get_Type() : GeneralEventType
+DuskersAPI.Navigation.Path(DuskersAPI.RoomHandle from, DuskersAPI.RoomHandle to, Boolean allowClosedDoors [Optional] = false) : Waypoint[] [Static]
+DuskersAPI.Navigation.Path(Waypoint start, Waypoint end, Boolean allowClosedDoors [Optional] = false) : Waypoint[] [Static]
+DuskersAPI.Navigation.get_Blocked() : DuskersAPI.GameEvent`1<DuskersAPI.DroneHandle> [Static]
+DuskersAPI.Navigation.get_Collision() : DuskersAPI.GameEvent`1<DuskersAPI.DroneCollision> [Static]
+DuskersAPI.Navigation.get_DoorWait() : DuskersAPI.GameEvent`1<DuskersAPI.DroneHandle> [Static]
+DuskersAPI.Navigation.get_EdgeCost() : DuskersAPI.GameEvent`1<DuskersAPI.RouteCost> [Static]
+DuskersAPI.Navigation.get_Waypoints() : Waypoint[] [Static]
+DuskersAPI.PanelStyle..ctor(UnityEngine.Color background, UnityEngine.Color foreground, Int32 size [Optional] = Int32 0x0F000000, Single scale [Optional] = Single 0x0000803F, UnityEngine.Font font [Optional] = null) : Void
+DuskersAPI.PanelStyle.get_Background() : UnityEngine.Color
+DuskersAPI.PanelStyle.get_Default() : DuskersAPI.PanelStyle [Static]
+DuskersAPI.PanelStyle.get_Font() : UnityEngine.Font
+DuskersAPI.PanelStyle.get_Foreground() : UnityEngine.Color
+DuskersAPI.PanelStyle.get_HighContrast() : DuskersAPI.PanelStyle [Static]
+DuskersAPI.PanelStyle.get_Scale() : Single
+DuskersAPI.PanelStyle.get_Size() : Int32
+DuskersAPI.Plugin..ctor() : Void
+DuskersAPI.Plugin.PluginId : String [Static, Literal] = "ayayrom.duskers.api"
+DuskersAPI.PowerInletHandle.Route(DuskersAPI.RoomHandle room, Boolean connected) : DuskersAPI.ActionResult
+DuskersAPI.PowerInletHandle.SetPower(Boolean powered) : DuskersAPI.ActionResult
+DuskersAPI.PowerInletHandle.get_Connections() : DuskersAPI.RoomHandle[]
+DuskersAPI.PowerInletHandle.get_IsPowered() : Boolean
+DuskersAPI.PowerInletHandle.get_Room() : DuskersAPI.RoomHandle
+DuskersAPI.Prediction.Suggest(String word) : Boolean
+DuskersAPI.Prediction.get_ForHelp() : Boolean
+DuskersAPI.Prediction.get_Prefix() : String
+DuskersAPI.RadiationRequest.get_Factor() : Single
+DuskersAPI.RadiationRequest.get_Room() : DuskersAPI.RoomHandle
+DuskersAPI.RadiationRequest.get_Source() : String
+DuskersAPI.RadiationRequest.set_Factor(Single value) : Void
+DuskersAPI.Recipe..ctor(DuskersAPI.Ingredient[] inputs, DuskersAPI.Ingredient[] outputs, Int32 price [Optional] = Int32 0x00000000, System.Func`1<Boolean> available [Optional] = null) : Void
+DuskersAPI.Recipe.get_Available() : System.Func`1<Boolean>
+DuskersAPI.Recipe.get_Inputs() : DuskersAPI.Ingredient[]
+DuskersAPI.Recipe.get_Outputs() : DuskersAPI.Ingredient[]
+DuskersAPI.Recipe.get_Price() : Int32
+DuskersAPI.RecoveryRoll..ctor() : Void
+DuskersAPI.RecoveryRoll.get_Chance() : System.Nullable`1<Single>
+DuskersAPI.RecoveryRoll.set_Chance(System.Nullable`1<Single> value) : Void
+DuskersAPI.ResetRequest.get_Backup() : String
+DuskersAPI.ResetRequest.get_Scope() : DuskersAPI.CampaignReset
+DuskersAPI.ResetRequest.get_Seed() : System.Nullable`1<Int32>
+DuskersAPI.RoomChange.get_After() : Boolean
+DuskersAPI.RoomChange.get_Before() : Boolean
+DuskersAPI.RoomChange.get_Field() : DuskersAPI.RoomField
+DuskersAPI.RoomChange.get_Room() : DuskersAPI.RoomHandle
+DuskersAPI.RoomField.Decontaminating : DuskersAPI.RoomField [Static, Literal] = Int32 0x0B000000
+DuskersAPI.RoomField.Depressurized : DuskersAPI.RoomField [Static, Literal] = Int32 0x06000000
+DuskersAPI.RoomField.Discovered : DuskersAPI.RoomField [Static, Literal] = Int32 0x00000000
+DuskersAPI.RoomField.Explored : DuskersAPI.RoomField [Static, Literal] = Int32 0x01000000
+DuskersAPI.RoomField.Irradiated : DuskersAPI.RoomField [Static, Literal] = Int32 0x08000000
+DuskersAPI.RoomField.OnSchematic : DuskersAPI.RoomField [Static, Literal] = Int32 0x05000000
+DuskersAPI.RoomField.Powered : DuskersAPI.RoomField [Static, Literal] = Int32 0x02000000
+DuskersAPI.RoomField.Punctured : DuskersAPI.RoomField [Static, Literal] = Int32 0x07000000
+DuskersAPI.RoomField.RadiationSpreading : DuskersAPI.RoomField [Static, Literal] = Int32 0x09000000
+DuskersAPI.RoomField.RadiationVenting : DuskersAPI.RoomField [Static, Literal] = Int32 0x0A000000
+DuskersAPI.RoomField.Scanned : DuskersAPI.RoomField [Static, Literal] = Int32 0x03000000
+DuskersAPI.RoomField.Visible : DuskersAPI.RoomField [Static, Literal] = Int32 0x04000000
+DuskersAPI.RoomField.value__ : Int32
+DuskersAPI.RoomHandle.Contain() : DuskersAPI.ActionResult
+DuskersAPI.RoomHandle.Decontaminate() : DuskersAPI.ActionResult
+DuskersAPI.RoomHandle.Discover() : DuskersAPI.ActionResult
+DuskersAPI.RoomHandle.Impact(String reason, Int32 breakChance [Optional] = Int32 0x32000000, Int32 openChance [Optional] = Int32 0x19000000, Int32 radiationOnlyChance [Optional] = Int32 0x00000000) : DuskersAPI.ActionResult
+DuskersAPI.RoomHandle.ItemsOfType`1() : !!0[] where 0 RoomItem
+DuskersAPI.RoomHandle.Radiate(String reason, Single factor [Optional] = Single 0x0000803F) : DuskersAPI.ActionResult
+DuskersAPI.RoomHandle.Relabel(Int32 number) : DuskersAPI.ActionResult
+DuskersAPI.RoomHandle.Scan(Boolean useLocalScanner [Optional] = true) : DuskersAPI.ActionResult
+DuskersAPI.RoomHandle.SealBreach(Boolean immediately [Optional] = false) : DuskersAPI.ActionResult
+DuskersAPI.RoomHandle.SetExplored(Boolean explored) : DuskersAPI.ActionResult
+DuskersAPI.RoomHandle.SetPower(Boolean powered) : DuskersAPI.ActionResult
+DuskersAPI.RoomHandle.SetSensorOutage(Boolean scannerBroken, Boolean motionBroken) : DuskersAPI.ActionResult
+DuskersAPI.RoomHandle.SetVisible(Boolean visible) : DuskersAPI.ActionResult
+DuskersAPI.RoomHandle.Snapshot() : DuskersAPI.RoomInfo
+DuskersAPI.RoomHandle.Vent(DuskersAPI.DoorHandle airlock) : DuskersAPI.ActionResult
+DuskersAPI.RoomHandle.get_Adjacent() : DuskersAPI.RoomHandle[]
+DuskersAPI.RoomHandle.get_Bounds() : UnityEngine.Bounds
+DuskersAPI.RoomHandle.get_Center() : UnityEngine.Vector3
+DuskersAPI.RoomHandle.get_Corridors() : Corridor[]
+DuskersAPI.RoomHandle.get_Devices() : DuskersAPI.DeviceHandle[]
+DuskersAPI.RoomHandle.get_Doors() : DuskersAPI.DoorHandle[]
+DuskersAPI.RoomHandle.get_Enemies() : BaseEnemy[]
+DuskersAPI.RoomHandle.get_EnemyHandles() : DuskersAPI.EnemyHandle[]
+DuskersAPI.RoomHandle.get_HazardsNow() : DuskersAPI.RoomHazard
+DuskersAPI.RoomHandle.get_Inlet() : DuskersAPI.PowerInletHandle
+DuskersAPI.RoomHandle.get_IsBoardingVessel() : Boolean
+DuskersAPI.RoomHandle.get_IsContaminated() : Boolean
+DuskersAPI.RoomHandle.get_IsDiscovered() : Boolean
+DuskersAPI.RoomHandle.get_IsExplored() : Boolean
+DuskersAPI.RoomHandle.get_IsOnSchematic() : Boolean
+DuskersAPI.RoomHandle.get_IsPowered() : Boolean
+DuskersAPI.RoomHandle.get_IsPunctured() : Boolean
+DuskersAPI.RoomHandle.get_IsScanned() : Boolean
+DuskersAPI.RoomHandle.get_IsVacuum() : Boolean
+DuskersAPI.RoomHandle.get_IsVisible() : Boolean
+DuskersAPI.RoomHandle.get_Items() : RoomItem[]
+DuskersAPI.RoomHandle.get_Label() : String
+DuskersAPI.RoomHandle.get_Motion() : DuskersAPI.MotionReading
+DuskersAPI.RoomHandle.get_Occupants() : DuskersAPI.DroneHandle[]
+DuskersAPI.RoomHandle.get_PossibleSources() : DuskersAPI.PowerInletHandle[]
+DuskersAPI.RoomHandle.get_RadiationContained() : Boolean
+DuskersAPI.RoomHandle.get_RadiationFactor() : Single
+DuskersAPI.RoomHandle.get_Sources() : DuskersAPI.PowerInletHandle[]
+DuskersAPI.RoomHandle.get_Vents() : DuskersAPI.VentHandle[]
+DuskersAPI.RoomHandle.get_Waypoints() : Waypoint[]
+DuskersAPI.RoomHazard.Decontaminating : DuskersAPI.RoomHazard [Static, Literal] = Int32 0x00010000
+DuskersAPI.RoomHazard.Flooding : DuskersAPI.RoomHazard [Static, Literal] = Int32 0x20000000
+DuskersAPI.RoomHazard.Irradiated : DuskersAPI.RoomHazard [Static, Literal] = Int32 0x40000000
+DuskersAPI.RoomHazard.LosingPressure : DuskersAPI.RoomHazard [Static, Literal] = Int32 0x01000000
+DuskersAPI.RoomHazard.None : DuskersAPI.RoomHazard [Static, Literal] = Int32 0x00000000
+DuskersAPI.RoomHazard.Punctured : DuskersAPI.RoomHazard [Static, Literal] = Int32 0x08000000
+DuskersAPI.RoomHazard.RadiationWarning : DuskersAPI.RoomHazard [Static, Literal] = Int32 0x10000000
+DuskersAPI.RoomHazard.RegainingPressure : DuskersAPI.RoomHazard [Static, Literal] = Int32 0x04000000
+DuskersAPI.RoomHazard.Vacuum : DuskersAPI.RoomHazard [Static, Literal] = Int32 0x02000000
+DuskersAPI.RoomHazard.Venting : DuskersAPI.RoomHazard [Static, Literal] = Int32 0x80000000
+DuskersAPI.RoomHazard.value__ : Int32
+DuskersAPI.RoomInfo.get_IsBoardingVessel() : Boolean
+DuskersAPI.RoomInfo.get_IsDiscovered() : Boolean
+DuskersAPI.RoomInfo.get_IsExplored() : Boolean
+DuskersAPI.RoomInfo.get_IsPowered() : Boolean
+DuskersAPI.RoomInfo.get_Label() : String
+DuskersAPI.RoomInfo.get_MissionId() : String
+DuskersAPI.RoomScan.get_Reading() : String
+DuskersAPI.RoomScan.get_Room() : DuskersAPI.RoomHandle
+DuskersAPI.RoomScan.get_Scanned() : Boolean
+DuskersAPI.RouteCost.get_From() : Waypoint
+DuskersAPI.RouteCost.get_To() : Waypoint
+DuskersAPI.RouteCost.get_Weight() : Single
+DuskersAPI.RouteCost.set_Weight(Single value) : Void
+DuskersAPI.RouteStop..ctor(DuskersAPI.RoomHandle room, System.Nullable`1<UnityEngine.Vector2> point [Optional] = null, Single doorTimeout [Optional] = Single 0x00000000) : Void
+DuskersAPI.RouteStop.get_DoorTimeout() : Single
+DuskersAPI.RouteStop.get_Point() : System.Nullable`1<UnityEngine.Vector2>
+DuskersAPI.RouteStop.get_Room() : DuskersAPI.RoomHandle
+DuskersAPI.SaveEvent.get_Kind() : String
+DuskersAPI.SaveEvent.get_Path() : String
+DuskersAPI.SaveScope.Campaign : DuskersAPI.SaveScope [Static, Literal] = Int32 0x01000000
+DuskersAPI.SaveScope.Mission : DuskersAPI.SaveScope [Static, Literal] = Int32 0x02000000
+DuskersAPI.SaveScope.Profile : DuskersAPI.SaveScope [Static, Literal] = Int32 0x00000000
+DuskersAPI.SaveScope.value__ : Int32
+DuskersAPI.ScenarioOutcome.Error : DuskersAPI.ScenarioOutcome [Static, Literal] = Int32 0x04000000
+DuskersAPI.ScenarioOutcome.Failed : DuskersAPI.ScenarioOutcome [Static, Literal] = Int32 0x02000000
+DuskersAPI.ScenarioOutcome.Interrupted : DuskersAPI.ScenarioOutcome [Static, Literal] = Int32 0x03000000
+DuskersAPI.ScenarioOutcome.Running : DuskersAPI.ScenarioOutcome [Static, Literal] = Int32 0x00000000
+DuskersAPI.ScenarioOutcome.Succeeded : DuskersAPI.ScenarioOutcome [Static, Literal] = Int32 0x01000000
+DuskersAPI.ScenarioOutcome.value__ : Int32
+DuskersAPI.ScenarioRun.get_Id() : String
+DuskersAPI.ScenarioRun.get_LayoutSeed() : Int32
+DuskersAPI.ScenarioRun.get_Objective() : String
+DuskersAPI.ScenarioRun.get_Outcome() : DuskersAPI.ScenarioOutcome
+DuskersAPI.ScenarioRun.get_Salvage() : System.Random
+DuskersAPI.ScenarioRun.get_SalvageSeed() : Int32
+DuskersAPI.ScenarioRun.get_Ship() : DungeonInfo
+DuskersAPI.ScenarioRun.get_State() : DuskersAPI.ContentState
+DuskersAPI.ScenarioRun.set_Objective(String value) : Void
+DuskersAPI.Schematic.Mark(DuskersAPI.ModContext owner, DuskersAPI.DroneHandle drone, String label, UnityEngine.Texture icon [Optional] = null) : DuskersAPI.ScreenMarker [Static]
+DuskersAPI.Schematic.Mark(DuskersAPI.ModContext owner, UnityEngine.Vector3 location, String label, UnityEngine.Texture icon [Optional] = null) : DuskersAPI.ScreenMarker [Static]
+DuskersAPI.Schematic.Outline(DuskersAPI.ModContext owner, DuskersAPI.RoomHandle room, UnityEngine.Color color, DuskersAPI.RoomHazard when [Optional] = Int32 0x00000000, Single width [Optional] = Single 0x00000040) : DuskersAPI.SchematicLine [Static]
+DuskersAPI.Schematic.Route(DuskersAPI.ModContext owner, UnityEngine.Vector3[] points, UnityEngine.Color color, Single width [Optional] = Single 0x00000040) : DuskersAPI.SchematicLine [Static]
+DuskersAPI.Schematic.get_Visible() : Boolean [Static]
+DuskersAPI.SchematicLine implements System.IDisposable
+DuskersAPI.SchematicLine.Dispose() : Void [Final, Virtual]
+DuskersAPI.SchematicLine.MovePoint(Int32 index, UnityEngine.Vector3 world) : Void
+DuskersAPI.SchematicLine.Point(Int32 index) : UnityEngine.Vector3
+DuskersAPI.SchematicLine.get_Color() : UnityEngine.Color
+DuskersAPI.SchematicLine.get_Count() : Int32
+DuskersAPI.SchematicLine.get_IsCurrent() : Boolean
+DuskersAPI.SchematicLine.get_Visible() : Boolean
+DuskersAPI.SchematicLine.get_When() : DuskersAPI.RoomHazard
+DuskersAPI.SchematicLine.set_Color(UnityEngine.Color value) : Void
+DuskersAPI.SchematicLine.set_When(DuskersAPI.RoomHazard value) : Void
+DuskersAPI.ScreenMarker implements System.IDisposable
+DuskersAPI.ScreenMarker.Dispose() : Void [Final, Virtual]
+DuskersAPI.ScreenMarker.get_Icon() : UnityEngine.UI.RawImage
+DuskersAPI.ScreenMarker.get_IsCurrent() : Boolean
+DuskersAPI.ScreenMarker.get_Label() : UnityEngine.UI.Text
+DuskersAPI.ScreenMarker.get_Offset() : UnityEngine.Vector2
+DuskersAPI.ScreenMarker.get_Position() : UnityEngine.Vector2
+DuskersAPI.ScreenMarker.get_Visible() : Boolean
+DuskersAPI.ScreenMarker.set_Offset(UnityEngine.Vector2 value) : Void
+DuskersAPI.ScreenPanel implements System.IDisposable
+DuskersAPI.ScreenPanel.Dispose() : Void [Final, Virtual]
+DuskersAPI.ScreenPanel.Translate(String id, String missing [Optional] = null) : Void
+DuskersAPI.ScreenPanel.get_Background() : UnityEngine.UI.Image
+DuskersAPI.ScreenPanel.get_Bounds() : UnityEngine.Rect
+DuskersAPI.ScreenPanel.get_Enabled() : Boolean
+DuskersAPI.ScreenPanel.get_IsCurrent() : Boolean
+DuskersAPI.ScreenPanel.get_Label() : UnityEngine.UI.Text
+DuskersAPI.ScreenPanel.get_Style() : DuskersAPI.PanelStyle
+DuskersAPI.ScreenPanel.get_Text() : String
+DuskersAPI.ScreenPanel.get_View() : System.Nullable`1<CameraMode>
+DuskersAPI.ScreenPanel.get_Visible() : Boolean
+DuskersAPI.ScreenPanel.set_Bounds(UnityEngine.Rect value) : Void
+DuskersAPI.ScreenPanel.set_Enabled(Boolean value) : Void
+DuskersAPI.ScreenPanel.set_Style(DuskersAPI.PanelStyle value) : Void
+DuskersAPI.ScreenPanel.set_Text(String value) : Void
+DuskersAPI.ScreenPanel.set_View(System.Nullable`1<CameraMode> value) : Void
+DuskersAPI.Screens.Inventory(Boolean open) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Screens.Notify(DuskersAPI.ModContext owner, String text, Single seconds [Optional] = Single 0x00008040, DuskersAPI.PanelStyle style [Optional] = null) : DuskersAPI.ScreenPanel [Static]
+DuskersAPI.Screens.Panel(DuskersAPI.ModContext owner, DuskersAPI.InputLayer layers, UnityEngine.Rect bounds, String text, DuskersAPI.PanelStyle style [Optional] = null) : DuskersAPI.ScreenPanel [Static]
+DuskersAPI.Screens.SkipBoot() : DuskersAPI.ActionResult [Static]
+DuskersAPI.Screens.Status(String text, ConsoleMessageType type [Optional] = Int32 0x01000000) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Screens.Tooltip(DuskersAPI.ModContext owner, DuskersAPI.InputLayer layers, UnityEngine.Rect trigger, UnityEngine.Rect bounds, String text, DuskersAPI.PanelStyle style [Optional] = null) : DuskersAPI.ScreenPanel [Static]
+DuskersAPI.Screens.Window(DuskersAPI.ModContext owner, String title, DuskersAPI.WindowAction[] actions) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Screens.get_BoardingPanel() : BoardingConfigUi [Static]
+DuskersAPI.Screens.get_Boot() : BootScreen [Static]
+DuskersAPI.Screens.get_BootFinished() : DuskersAPI.GameEvent`1<BootScreen> [Static]
+DuskersAPI.Screens.get_Booting() : DuskersAPI.GameEvent`1<BootScreen> [Static]
+DuskersAPI.Screens.get_FractionLoaded() : Single [Static]
+DuskersAPI.Screens.get_InventoryPanel() : ModificationUI [Static]
+DuskersAPI.Screens.get_Loading() : DuskersAPI.GameEvent`1<DuskersAPI.LoadingProgress> [Static]
+DuskersAPI.Screens.get_SwapPanel() : DroneSwapUi2 [Static]
+DuskersAPI.Screens.get_TradingPanel() : TradeUI [Static]
+DuskersAPI.Services.Find`1(String id) : !!0 [Static] where 0 ReferenceTypeConstraint
+DuskersAPI.Services.Provide`1(DuskersAPI.ModContext owner, String name, !!0 service) : System.IDisposable [Static] where 0 ReferenceTypeConstraint
+DuskersAPI.Services.get_Count() : Int32 [Static]
+DuskersAPI.ShipBoard..ctor() : Void
+DuskersAPI.ShipBoard.Columns : Int32 [Static, Literal] = Int32 0x24000000
+DuskersAPI.ShipBoard.Erase(String id) : Boolean
+DuskersAPI.ShipBoard.Find(String id) : DuskersAPI.BoardPart
+DuskersAPI.ShipBoard.FromXml(String text) : DuskersAPI.ShipBoard [Static]
+DuskersAPI.ShipBoard.Passage(String id, String room, DuskersAPI.BoardSide wall, Int32 offset, String other [Optional] = null, Boolean start [Optional] = false) : DuskersAPI.BoardPart
+DuskersAPI.ShipBoard.Place(String id, DuskersAPI.BoardKind kind, String room, Int32 x, Int32 y, Boolean vertical [Optional] = false) : DuskersAPI.BoardPart
+DuskersAPI.ShipBoard.Room(String id, Int32 x, Int32 y, Int32 width, Int32 height, Int32 grid [Optional] = Int32 0x00000000) : DuskersAPI.BoardPart
+DuskersAPI.ShipBoard.Rows : Int32 [Static, Literal] = Int32 0x1C000000
+DuskersAPI.ShipBoard.Tile(Int32 x, Int32 y) : DuskersAPI.BoardTile
+DuskersAPI.ShipBoard.ToXml() : String
+DuskersAPI.ShipBoard.Validate(Int32 maxDefenses [Optional] = Int32 0xFFFFFF7F, Int32 maxDistance [Optional] = Int32 0xFFFFFF7F) : String[]
+DuskersAPI.ShipBoard.get_Metadata() : System.Collections.Generic.Dictionary`2<String, String>
+DuskersAPI.ShipBoard.get_Parts() : DuskersAPI.BoardPart[]
+DuskersAPI.ShipGeneration.Definitions(DungeonTypeEnum type) : DungeonConfigurationManager+DungeonHelper+DungeonDefinition[] [Static]
+DuskersAPI.ShipGeneration.Generate(DungeonInfo ship) : DuskersAPI.ActionResult [Static]
+DuskersAPI.ShipGeneration.Infest(DungeonInfo ship, Int32 seed, Single swarm, Single brute, Single slime, Single patrol) : DuskersAPI.ActionResult [Static]
+DuskersAPI.ShipGeneration.UseClass(DungeonInfo ship, String definition, String className) : DuskersAPI.ActionResult [Static]
+DuskersAPI.ShipGeneration.get_Configuring() : DuskersAPI.GameEvent`1<DuskersAPI.ShipRules> [Static]
+DuskersAPI.ShipGeneration.get_Populating() : DuskersAPI.GameEvent`1<DuskersAPI.ShipRules> [Static]
+DuskersAPI.ShipLayout..ctor() : Void
+DuskersAPI.ShipLayout.Generate(Int32 seed) : DuskersAPI.ShipBoard
+DuskersAPI.ShipLayout.get_Columns() : Int32
+DuskersAPI.ShipLayout.get_LoopChance() : Single
+DuskersAPI.ShipLayout.get_RoomHeight() : Int32
+DuskersAPI.ShipLayout.get_RoomWidth() : Int32
+DuskersAPI.ShipLayout.get_Rows() : Int32
+DuskersAPI.ShipLayout.get_SecondAirlock() : Boolean
+DuskersAPI.ShipLayout.set_Columns(Int32 value) : Void
+DuskersAPI.ShipLayout.set_LoopChance(Single value) : Void
+DuskersAPI.ShipLayout.set_RoomHeight(Int32 value) : Void
+DuskersAPI.ShipLayout.set_RoomWidth(Int32 value) : Void
+DuskersAPI.ShipLayout.set_Rows(Int32 value) : Void
+DuskersAPI.ShipLayout.set_SecondAirlock(Boolean value) : Void
+DuskersAPI.ShipManifest.Stock(DuskersAPI.Supply resource) : Int32
+DuskersAPI.ShipManifest.get_CargoKeys() : String[]
+DuskersAPI.ShipManifest.get_DroneIds() : Int32[]
+DuskersAPI.ShipManifest.get_InstalledKeys() : String[]
+DuskersAPI.ShipManifest.get_Name() : String
+DuskersAPI.ShipManifest.get_ShipId() : Int32
+DuskersAPI.ShipReport.get_Age() : Int32
+DuskersAPI.ShipReport.get_AllowedShips() : String
+DuskersAPI.ShipReport.get_Class() : String
+DuskersAPI.ShipReport.get_Condition() : String
+DuskersAPI.ShipReport.get_Design() : String
+DuskersAPI.ShipReport.get_HasEquipment() : Boolean
+DuskersAPI.ShipReport.get_Hull() : HullIntegrity
+DuskersAPI.ShipReport.get_InfestationTypes() : Int32
+DuskersAPI.ShipReport.get_MaximumDrones() : System.Nullable`1<Int32>
+DuskersAPI.ShipReport.get_MaximumScrap() : System.Nullable`1<Int32>
+DuskersAPI.ShipReport.get_MaximumScrapPerRoom() : System.Nullable`1<Single>
+DuskersAPI.ShipReport.get_MinimumDrones() : System.Nullable`1<Int32>
+DuskersAPI.ShipReport.get_MinimumScrap() : System.Nullable`1<Int32>
+DuskersAPI.ShipReport.get_MinimumScrapPerRoom() : System.Nullable`1<Single>
+DuskersAPI.ShipReport.get_Name() : String
+DuskersAPI.ShipReport.get_NeedsTransporter() : Boolean
+DuskersAPI.ShipReport.get_Quarantined() : Boolean
+DuskersAPI.ShipReport.get_Ship() : DungeonInfo
+DuskersAPI.ShipReport.get_Visited() : Boolean
+DuskersAPI.ShipRules.Devices(System.Nullable`1<Int32> extraAirlocks [Optional] = null, System.Nullable`1<Int32> powerGrids [Optional] = null, System.Nullable`1<Int32> fuelAccesses [Optional] = null, System.Nullable`1<Int32> roomsPerVent [Optional] = null, System.Nullable`1<Single> terminalRatio [Optional] = null, System.Nullable`1<Single> defenseChance [Optional] = null) : Void
+DuskersAPI.ShipRules.Obstacles(Single large, Single debris) : Void
+DuskersAPI.ShipRules.Salvage(System.Nullable`1<Int32> drones [Optional] = null, System.Nullable`1<Single> disabledChance [Optional] = null, System.Nullable`1<Int32> visible [Optional] = null, System.Nullable`1<Int32> hidden [Optional] = null) : Void
+DuskersAPI.ShipRules.Size(Int32 width, Int32 height) : Void
+DuskersAPI.ShipRules.get_DebrisDensity() : Single
+DuskersAPI.ShipRules.get_DefenseChance() : System.Nullable`1<Single>
+DuskersAPI.ShipRules.get_DisabledChance() : System.Nullable`1<Single>
+DuskersAPI.ShipRules.get_ExtraAirlocks() : System.Nullable`1<Int32>
+DuskersAPI.ShipRules.get_FuelAccesses() : System.Nullable`1<Int32>
+DuskersAPI.ShipRules.get_Height() : Int32
+DuskersAPI.ShipRules.get_HiddenScrap() : System.Nullable`1<Int32>
+DuskersAPI.ShipRules.get_LayoutSeed() : System.Nullable`1<Int32>
+DuskersAPI.ShipRules.get_ObstacleDensity() : Single
+DuskersAPI.ShipRules.get_PowerGrids() : System.Nullable`1<Int32>
+DuskersAPI.ShipRules.get_RoomsPerVent() : System.Nullable`1<Int32>
+DuskersAPI.ShipRules.get_SalvageDrones() : System.Nullable`1<Int32>
+DuskersAPI.ShipRules.get_SalvageSeed() : System.Nullable`1<Int32>
+DuskersAPI.ShipRules.get_Ship() : DungeonInfo
+DuskersAPI.ShipRules.get_TerminalRatio() : System.Nullable`1<Single>
+DuskersAPI.ShipRules.get_VisibleScrap() : System.Nullable`1<Int32>
+DuskersAPI.ShipRules.get_Width() : Int32
+DuskersAPI.ShipRules.set_LayoutSeed(System.Nullable`1<Int32> value) : Void
+DuskersAPI.ShipRules.set_SalvageSeed(System.Nullable`1<Int32> value) : Void
+DuskersAPI.ShipScenario..ctor(String objective, System.Func`2<DuskersAPI.EncounterChoice, DuskersAPI.ShipBoard> layout) : Void
+DuskersAPI.ShipScenario.get_Failure() : System.Func`2<DuskersAPI.ScenarioRun, Boolean>
+DuskersAPI.ShipScenario.get_Layout() : System.Func`2<DuskersAPI.EncounterChoice, DuskersAPI.ShipBoard>
+DuskersAPI.ShipScenario.get_MaxDefenses() : Int32
+DuskersAPI.ShipScenario.get_MaxDistance() : Int32
+DuskersAPI.ShipScenario.get_Objective() : String
+DuskersAPI.ShipScenario.get_Populate() : System.Action`1<DuskersAPI.ScenarioRun>
+DuskersAPI.ShipScenario.get_Success() : System.Func`2<DuskersAPI.ScenarioRun, Boolean>
+DuskersAPI.ShipScenario.set_Failure(System.Func`2<DuskersAPI.ScenarioRun, Boolean> value) : Void
+DuskersAPI.ShipScenario.set_MaxDefenses(Int32 value) : Void
+DuskersAPI.ShipScenario.set_MaxDistance(Int32 value) : Void
+DuskersAPI.ShipScenario.set_Objective(String value) : Void
+DuskersAPI.ShipScenario.set_Populate(System.Action`1<DuskersAPI.ScenarioRun> value) : Void
+DuskersAPI.ShipScenario.set_Success(System.Func`2<DuskersAPI.ScenarioRun, Boolean> value) : Void
+DuskersAPI.ShipSystems.CanBypass(DungeonInfo ship) : Boolean [Static]
+DuskersAPI.ShipSystems.Cannon(DuskersAPI.RoomHandle target) : DuskersAPI.ActionResult [Static]
+DuskersAPI.ShipSystems.Get(ShipUpgradeType type) : BaseShipUpgrade [Static]
+DuskersAPI.ShipSystems.Grant(ShipUpgradeType type, Boolean install [Optional] = false) : DuskersAPI.ActionResult [Static]
+DuskersAPI.ShipSystems.Install(BaseShipUpgrade upgrade) : DuskersAPI.ActionResult [Static]
+DuskersAPI.ShipSystems.Overload(DuskersAPI.RoomHandle target) : DuskersAPI.ActionResult [Static]
+DuskersAPI.ShipSystems.RemotePower(DuskersAPI.RoomHandle target, Boolean on) : DuskersAPI.ActionResult [Static]
+DuskersAPI.ShipSystems.Restock(ShipUpgradeType type, Int32 count) : DuskersAPI.ActionResult [Static]
+DuskersAPI.ShipSystems.Scan(Boolean longRange) : DuskersAPI.ActionResult [Static]
+DuskersAPI.ShipSystems.ScannerRange(Single near, Single far) : DuskersAPI.ActionResult [Static]
+DuskersAPI.ShipSystems.SetSlot(SlotInfo slot, Single failureChance, Int32 missions, Boolean broken) : DuskersAPI.ActionResult [Static]
+DuskersAPI.ShipSystems.Soder(DuskersAPI.DoorHandle door) : DuskersAPI.ActionResult [Static]
+DuskersAPI.ShipSystems.Store(BaseShipUpgrade upgrade) : DuskersAPI.ActionResult [Static]
+DuskersAPI.ShipSystems.Survey(Boolean detectRadiation [Optional] = false) : DuskersAPI.ActionResult [Static]
+DuskersAPI.ShipSystems.Transport(DuskersAPI.DroneHandle drone, DuskersAPI.RoomHandle destination) : DuskersAPI.ActionResult [Static]
+DuskersAPI.ShipSystems.Working(ShipUpgradeType type) : Boolean [Static]
+DuskersAPI.ShipSystems.get_Collected() : DuskersAPI.GameEvent`1<Object> [Static]
+DuskersAPI.ShipSystems.get_CollectorStatus() : String [Static]
+DuskersAPI.ShipSystems.get_Destinations() : DuskersAPI.RoomHandle[] [Static]
+DuskersAPI.ShipSystems.get_Installed() : BaseShipUpgrade[] [Static]
+DuskersAPI.ShipSystems.get_Radiation() : DuskersAPI.RoomHandle[] [Static]
+DuskersAPI.ShipSystems.get_Recovering() : DuskersAPI.GameEvent`1<DuskersAPI.RecoveryRoll> [Static]
+DuskersAPI.ShipSystems.get_Ship() : DungeonInfo [Static]
+DuskersAPI.ShipSystems.get_Slots() : SlotInfo[] [Static]
+DuskersAPI.ShipSystems.get_TransportReady() : Boolean [Static]
+DuskersAPI.ShipTransfer.Change(DuskersAPI.Supply resource) : Int32
+DuskersAPI.ShipTransfer.get_After() : DuskersAPI.ShipManifest
+DuskersAPI.ShipTransfer.get_Before() : DuskersAPI.ShipManifest
+DuskersAPI.ShipTransfer.get_ModEquipment() : DuskersAPI.ActionResult
+DuskersAPI.Shortcut implements System.IDisposable
+DuskersAPI.Shortcut.Dispose() : Void [Final, Virtual]
+DuskersAPI.Shortcut.Rebind(UnityEngine.KeyCode key, DuskersAPI.KeyModifiers modifiers [Optional] = Int32 0x00000000) : Void
+DuskersAPI.Shortcut.get_Conflicts() : DuskersAPI.Shortcut[]
+DuskersAPI.Shortcut.get_Enabled() : Boolean
+DuskersAPI.Shortcut.get_Id() : String
+DuskersAPI.Shortcut.get_Key() : UnityEngine.KeyCode
+DuskersAPI.Shortcut.get_Layers() : DuskersAPI.InputLayer
+DuskersAPI.Shortcut.get_Modifiers() : DuskersAPI.KeyModifiers
+DuskersAPI.Shortcut.get_Priority() : Int32
+DuskersAPI.Shortcut.get_Registered() : Boolean
+DuskersAPI.Shortcut.set_Enabled(Boolean value) : Void
+DuskersAPI.Shot.get_Collision() : ICombatTarget
+DuskersAPI.Shot.get_DamageResult() : DuskersAPI.ActionResult
+DuskersAPI.Shot.get_Distance() : Single
+DuskersAPI.Shot.get_Guided() : Boolean
+DuskersAPI.Shot.get_Native() : Projectile
+DuskersAPI.Shot.get_Position() : UnityEngine.Vector2
+DuskersAPI.Shot.get_Result() : DuskersAPI.ShotResult
+DuskersAPI.Shot.get_Source() : ICombatTarget
+DuskersAPI.Shot.get_Target() : ICombatTarget
+DuskersAPI.Shot.get_Velocity() : UnityEngine.Vector2
+DuskersAPI.Shot.get_Weapon() : DuskersAPI.WeaponSpec
+DuskersAPI.Shot.get_WeaponId() : String
+DuskersAPI.Shot.set_Guided(Boolean value) : Void
+DuskersAPI.Shot.set_Velocity(UnityEngine.Vector2 value) : Void
+DuskersAPI.ShotResult.Cancelled : DuskersAPI.ShotResult [Static, Literal] = Int32 0x04000000
+DuskersAPI.ShotResult.Flying : DuskersAPI.ShotResult [Static, Literal] = Int32 0x00000000
+DuskersAPI.ShotResult.Hit : DuskersAPI.ShotResult [Static, Literal] = Int32 0x01000000
+DuskersAPI.ShotResult.Missed : DuskersAPI.ShotResult [Static, Literal] = Int32 0x02000000
+DuskersAPI.ShotResult.OutOfRange : DuskersAPI.ShotResult [Static, Literal] = Int32 0x03000000
+DuskersAPI.ShotResult.TargetLost : DuskersAPI.ShotResult [Static, Literal] = Int32 0x05000000
+DuskersAPI.ShotResult.value__ : Int32
+DuskersAPI.SignalState.Lost : DuskersAPI.SignalState [Static, Literal] = Int32 0x02000000
+DuskersAPI.SignalState.Online : DuskersAPI.SignalState [Static, Literal] = Int32 0x00000000
+DuskersAPI.SignalState.Warning : DuskersAPI.SignalState [Static, Literal] = Int32 0x01000000
+DuskersAPI.SignalState.value__ : Int32
+DuskersAPI.SoundChannel.Alert : DuskersAPI.SoundChannel [Static, Literal] = Int32 0x03000000
+DuskersAPI.SoundChannel.Ambience : DuskersAPI.SoundChannel [Static, Literal] = Int32 0x02000000
+DuskersAPI.SoundChannel.CallSign : DuskersAPI.SoundChannel [Static, Literal] = Int32 0x07000000
+DuskersAPI.SoundChannel.Drone : DuskersAPI.SoundChannel [Static, Literal] = Int32 0x06000000
+DuskersAPI.SoundChannel.Effects : DuskersAPI.SoundChannel [Static, Literal] = Int32 0x00000000
+DuskersAPI.SoundChannel.Interface : DuskersAPI.SoundChannel [Static, Literal] = Int32 0x04000000
+DuskersAPI.SoundChannel.Music : DuskersAPI.SoundChannel [Static, Literal] = Int32 0x01000000
+DuskersAPI.SoundChannel.Schematic : DuskersAPI.SoundChannel [Static, Literal] = Int32 0x05000000
+DuskersAPI.SoundChannel.value__ : Int32
+DuskersAPI.SoundTrack implements System.IDisposable
+DuskersAPI.SoundTrack.Dispose() : Void [Final, Virtual]
+DuskersAPI.SoundTrack.Pause() : Void
+DuskersAPI.SoundTrack.Resume() : Void
+DuskersAPI.SoundTrack.Stop() : Void
+DuskersAPI.SoundTrack.get_Channel() : DuskersAPI.SoundChannel
+DuskersAPI.SoundTrack.get_IsDisposed() : Boolean
+DuskersAPI.SoundTrack.get_Paused() : Boolean
+DuskersAPI.SoundTrack.get_Playing() : Boolean
+DuskersAPI.SoundTrack.get_Source() : UnityEngine.AudioSource
+DuskersAPI.SoundTrack.get_Volume() : Single
+DuskersAPI.SoundTrack.set_Volume(Single value) : Void
+DuskersAPI.Sounds.Alert(Boolean error [Optional] = false, Single volume [Optional] = Single 0x0000803F) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Sounds.Play(GameAudio+SoundEnum sound, DuskersAPI.SoundChannel channel [Optional] = Int32 0x00000000, Single volume [Optional] = Single 0x0000803F, System.Nullable`1<UnityEngine.Vector3> position [Optional] = null, Boolean single [Optional] = true) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Sounds.Select(Boolean high [Optional] = true, Single volume [Optional] = Single 0x0000803F) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Sounds.Volume(DuskersAPI.SoundChannel channel) : Single [Static]
+DuskersAPI.Sounds.get_Available() : Boolean [Static]
+DuskersAPI.Sounds.get_Interference() : DuskersAPI.GameEvent`1<DuskersAPI.InterferenceRequest> [Static]
+DuskersAPI.Statistics.Add(String id, Int32 delta [Optional] = Int32 0x01000000, DuskersAPI.SaveScope scope [Optional] = Int32 0x00000000) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Statistics.Get(String id, DuskersAPI.SaveScope scope [Optional] = Int32 0x00000000) : Int32 [Static]
+DuskersAPI.Statistics.get_Campaign() : DuskersAPI.SurvivalStats [Static]
+DuskersAPI.Statistics.get_Changed() : DuskersAPI.GameEvent`1<DuskersAPI.CounterChange> [Static]
+DuskersAPI.Statistics.get_Lifetime() : DuskersAPI.SurvivalStats [Static]
+DuskersAPI.Statistics.get_Mission() : DuskersAPI.MissionSummary [Static]
+DuskersAPI.Stories.Advance(String id, Int32 amount [Optional] = Int32 0x01000000) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Stories.Choose(String id, String key) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Stories.Count`1(DuskersAPI.ModContext owner, DuskersAPI.GameEvent`1<!!0> source, String id, String key, System.Predicate`1<!!0> filter [Optional] = null) : System.IDisposable [Static]
+DuskersAPI.Stories.Get(String id) : DuskersAPI.StoryProgress [Static]
+DuskersAPI.Stories.Start(String id) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Stories.get_All() : DuskersAPI.StoryProgress[] [Static]
+DuskersAPI.Stories.get_Arcs() : DuskersAPI.ContentRegistry`1<DuskersAPI.StoryArc> [Static]
+DuskersAPI.Stories.get_Changed() : DuskersAPI.GameEvent`1<DuskersAPI.StoryProgress> [Static]
+DuskersAPI.Stories.get_Changing() : DuskersAPI.GameEvent`1<DuskersAPI.StoryRequest> [Static]
+DuskersAPI.Stories.get_Completed() : DuskersAPI.GameEvent`1<DuskersAPI.StoryProgress> [Static]
+DuskersAPI.Stories.get_ObjectiveCompleted() : DuskersAPI.GameEvent`1<DuskersAPI.StoryProgress> [Static]
+DuskersAPI.StoryArc..ctor(String title, DuskersAPI.StoryObjective[] steps) : Void
+DuskersAPI.StoryArc.Find(String key) : DuskersAPI.StoryObjective
+DuskersAPI.StoryArc.get_First() : DuskersAPI.StoryObjective
+DuskersAPI.StoryArc.get_Title() : String
+DuskersAPI.StoryObjective..ctor(String key, String title, String text, Int32 goal [Optional] = Int32 0x01000000, String[] next) : Void
+DuskersAPI.StoryObjective.get_Goal() : Int32
+DuskersAPI.StoryObjective.get_Key() : String
+DuskersAPI.StoryObjective.get_Next() : String[]
+DuskersAPI.StoryObjective.get_Text() : String
+DuskersAPI.StoryObjective.get_Title() : String
+DuskersAPI.StoryProgress.Finished(String key) : Boolean
+DuskersAPI.StoryProgress.get_Arc() : DuskersAPI.StoryArc
+DuskersAPI.StoryProgress.get_AwaitingChoice() : Boolean
+DuskersAPI.StoryProgress.get_Choices() : String[]
+DuskersAPI.StoryProgress.get_Count() : Int32
+DuskersAPI.StoryProgress.get_Current() : DuskersAPI.StoryObjective
+DuskersAPI.StoryProgress.get_History() : String[]
+DuskersAPI.StoryProgress.get_Id() : String
+DuskersAPI.StoryProgress.get_IsComplete() : Boolean
+DuskersAPI.StoryProgress.get_Key() : String
+DuskersAPI.StoryRequest.get_Entering() : Boolean
+DuskersAPI.StoryRequest.get_Previous() : DuskersAPI.StoryProgress
+DuskersAPI.StoryRequest.get_Proposed() : DuskersAPI.StoryProgress
+DuskersAPI.Supply.Jump : DuskersAPI.Supply [Static, Literal] = Int32 0x03000000
+DuskersAPI.Supply.Propulsion : DuskersAPI.Supply [Static, Literal] = Int32 0x01000000
+DuskersAPI.Supply.Rations : DuskersAPI.Supply [Static, Literal] = Int32 0x04000000
+DuskersAPI.Supply.Reserve : DuskersAPI.Supply [Static, Literal] = Int32 0x02000000
+DuskersAPI.Supply.Scrap : DuskersAPI.Supply [Static, Literal] = Int32 0x00000000
+DuskersAPI.Supply.value__ : Int32
+DuskersAPI.SurvivalStats.get_Days() : Int32
+DuskersAPI.SurvivalStats.get_Galaxies() : Int32
+DuskersAPI.SurvivalStats.get_JumpFuel() : Int32
+DuskersAPI.SurvivalStats.get_LostDrones() : Int32
+DuskersAPI.SurvivalStats.get_Propulsion() : Int32
+DuskersAPI.SurvivalStats.get_Scrap() : Int32
+DuskersAPI.SurvivalStats.get_Systems() : Int32
+DuskersAPI.Takeover.Cancel() : DuskersAPI.ActionResult [Static]
+DuskersAPI.Takeover.Confirm() : DuskersAPI.ActionResult [Static]
+DuskersAPI.Takeover.Inspect() : DuskersAPI.TakeoverCheck [Static]
+DuskersAPI.Takeover.Review() : DuskersAPI.ActionResult [Static]
+DuskersAPI.Takeover.get_Cancelled() : DuskersAPI.GameEvent`1<DungeonInfo> [Static]
+DuskersAPI.Takeover.get_Confirming() : DuskersAPI.GameEvent`1<DuskersAPI.TakeoverRequest> [Static]
+DuskersAPI.Takeover.get_Last() : DuskersAPI.ShipTransfer [Static]
+DuskersAPI.Takeover.get_Opened() : DuskersAPI.GameEvent`1<DuskersAPI.TakeoverCheck> [Static]
+DuskersAPI.Takeover.get_Reviewing() : Boolean [Static]
+DuskersAPI.Takeover.get_Transferred() : DuskersAPI.GameEvent`1<DuskersAPI.ShipTransfer> [Static]
+DuskersAPI.TakeoverCheck.get_AirlocksClosed() : Boolean
+DuskersAPI.TakeoverCheck.get_Eligible() : Boolean
+DuskersAPI.TakeoverCheck.get_EnemiesCleared() : Boolean
+DuskersAPI.TakeoverCheck.get_ExcessScrap() : Int32
+DuskersAPI.TakeoverCheck.get_Explored() : Boolean
+DuskersAPI.TakeoverCheck.get_RadiationContained() : Boolean
+DuskersAPI.TakeoverCheck.get_RadiationLimited() : Boolean
+DuskersAPI.TakeoverCheck.get_Reason() : String
+DuskersAPI.TakeoverCheck.get_Ship() : DungeonInfo
+DuskersAPI.TakeoverCheck.get_SlotChange() : Int32
+DuskersAPI.TakeoverRequest.get_Check() : DuskersAPI.TakeoverCheck
+DuskersAPI.TakeoverRequest.get_Current() : DuskersAPI.ShipManifest
+DuskersAPI.TargetChoice.get_Enemy() : DuskersAPI.EnemyHandle
+DuskersAPI.TargetChoice.get_Target() : ICombatTarget
+DuskersAPI.TargetChoice.set_Target(ICombatTarget value) : Void
+DuskersAPI.Terminal.CancelConfirmation() : DuskersAPI.ActionResult [Static]
+DuskersAPI.Terminal.Confirm() : DuskersAPI.ActionResult [Static]
+DuskersAPI.Terminal.Execute(String line) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Terminal.Layout(Boolean enlarged, Int32 fontSize, System.Nullable`1<UnityEngine.Vector2> position [Optional] = null) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Terminal.Predict(String prefix, Boolean forHelp [Optional] = false) : String[] [Static]
+DuskersAPI.Terminal.Register(String ownerId, String name, String description, String example, System.Action`1<DuskersAPI.CommandContext> handler, System.Func`2<DuskersAPI.MissionSnapshot, Boolean> availableWhen [Optional] = null) : System.IDisposable [Static]
+DuskersAPI.Terminal.Scroll(UnityEngine.Vector2 normalized) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Terminal.Sequence(String[] commands) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Terminal.Uses(String name) : Int32 [Static]
+DuskersAPI.Terminal.get_Available() : Boolean [Static]
+DuskersAPI.Terminal.get_Bounds() : UnityEngine.Rect [Static]
+DuskersAPI.Terminal.get_Enlarged() : Boolean [Static]
+DuskersAPI.Terminal.get_Executed() : DuskersAPI.GameEvent`1<DuskersAPI.CommandExecution> [Static]
+DuskersAPI.Terminal.get_Executing() : DuskersAPI.GameEvent`1<DuskersAPI.CommandExecution> [Static]
+DuskersAPI.Terminal.get_FontSize() : Int32 [Static]
+DuskersAPI.Terminal.get_History() : String[] [Static]
+DuskersAPI.Terminal.get_InputText() : String [Static]
+DuskersAPI.Terminal.get_PendingConfirmation() : String [Static]
+DuskersAPI.Terminal.get_Predicting() : DuskersAPI.GameEvent`1<DuskersAPI.Prediction> [Static]
+DuskersAPI.Terminal.get_PredictionText() : String [Static]
+DuskersAPI.Terminal.get_ScrollPosition() : UnityEngine.Vector2 [Static]
+DuskersAPI.Terminal.get_Sending() : DuskersAPI.GameEvent`1<DuskersAPI.CommandLine> [Static]
+DuskersAPI.TerminalFeatures.Defense : DuskersAPI.TerminalFeatures [Static, Literal] = Int32 0x04000000
+DuskersAPI.TerminalFeatures.None : DuskersAPI.TerminalFeatures [Static, Literal] = Int32 0x00000000
+DuskersAPI.TerminalFeatures.ShipScan : DuskersAPI.TerminalFeatures [Static, Literal] = Int32 0x02000000
+DuskersAPI.TerminalFeatures.Survey : DuskersAPI.TerminalFeatures [Static, Literal] = Int32 0x01000000
+DuskersAPI.TerminalFeatures.value__ : Int32
+DuskersAPI.TradeGoods..ctor(DuskersAPI.Supply resource, Int32 amount) : Void
+DuskersAPI.TradeGoods..ctor(IInventoryItem item) : Void
+DuskersAPI.TradeGoods.get_Amount() : Int32
+DuskersAPI.TradeGoods.get_Item() : IInventoryItem
+DuskersAPI.TradeGoods.get_Resource() : System.Nullable`1<DuskersAPI.Supply>
+DuskersAPI.TradeOffer..ctor(DuskersAPI.TradeGoods give, DuskersAPI.TradeGoods receive) : Void
+DuskersAPI.TradeOffer.get_Give() : DuskersAPI.TradeGoods
+DuskersAPI.TradeOffer.get_Receive() : DuskersAPI.TradeGoods
+DuskersAPI.TradePrice.get_Buying() : Boolean
+DuskersAPI.TradePrice.get_Goods() : DuskersAPI.TradeGoods
+DuskersAPI.TradePrice.get_UnitPrice() : Int32
+DuskersAPI.TradePrice.set_UnitPrice(Int32 value) : Void
+DuskersAPI.TradeRequest.get_FromPanel() : Boolean
+DuskersAPI.TradeRequest.get_Merchant() : TradingPostInfo
+DuskersAPI.TradeRequest.get_Offer() : DuskersAPI.TradeOffer
+DuskersAPI.TradeRequest.get_OfferId() : String
+DuskersAPI.Trading.Accept(String id) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Trading.Barter(DuskersAPI.TradeOffer offer) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Trading.Buy(DuskersAPI.TradeGoods goods) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Trading.Quote(DuskersAPI.TradeGoods goods, Boolean buying) : DuskersAPI.TradeOffer [Static]
+DuskersAPI.Trading.Sell(DuskersAPI.TradeGoods goods) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Trading.SetStock(DuskersAPI.Supply resource, Int32 amount) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Trading.StockUpgrade(DroneUpgradeType type) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Trading.StockUpgrade(ShipUpgradeType type) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Trading.Withdraw(IInventoryItem item) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Trading.get_Completed() : DuskersAPI.GameEvent`1<DuskersAPI.TradeRequest> [Static]
+DuskersAPI.Trading.get_Current() : TradingPostInfo [Static]
+DuskersAPI.Trading.get_Offers() : DuskersAPI.ContentRegistry`1<DuskersAPI.TradeOffer> [Static]
+DuskersAPI.Trading.get_Pricing() : DuskersAPI.GameEvent`1<DuskersAPI.TradePrice> [Static]
+DuskersAPI.Trading.get_Requested() : DuskersAPI.GameEvent`1<DuskersAPI.TradeRequest> [Static]
+DuskersAPI.Trading.get_Stock() : IInventoryItem[] [Static]
+DuskersAPI.Trading.get_Stocked() : DuskersAPI.GameEvent`1<TradingPostInfo> [Static]
+DuskersAPI.Training.Launch() : DuskersAPI.ActionResult [Static]
+DuskersAPI.Training.get_Active() : Boolean [Static]
+DuskersAPI.Training.get_Current() : TutorialStep [Static]
+DuskersAPI.Training.get_Ended() : DuskersAPI.GameEvent`1<TutorialStep> [Static]
+DuskersAPI.Training.get_Preparing() : DuskersAPI.GameEvent`1<DuskersAPI.TrainingPlan> [Static]
+DuskersAPI.Training.get_Started() : DuskersAPI.GameEvent`1<TutorialStep> [Static]
+DuskersAPI.TrainingPlan.Insert(DuskersAPI.ModContext owner, Int32 index, String text, System.Func`1<Boolean> completed, Boolean allowJumpAhead [Optional] = false) : Void
+DuskersAPI.TrainingPlan.RemoveAt(Int32 index) : Void
+DuskersAPI.TrainingPlan.get_Count() : Int32
+DuskersAPI.TrainingPlan.get_Item(Int32 index) : TutorialStep
+DuskersAPI.Travel.Jump(StarSystemInfo system) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Travel.Recharge() : DuskersAPI.ActionResult [Static]
+DuskersAPI.Travel.Repair(Int32 days) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Travel.RequestGate() : DuskersAPI.ActionResult [Static]
+DuskersAPI.Travel.Routes(Boolean systems, Boolean reachableOnly [Optional] = false) : DuskersAPI.TravelPlan[] [Static]
+DuskersAPI.Travel.Visit(DungeonInfo ship) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Travel.get_Arrived() : DuskersAPI.GameEvent`1<DuskersAPI.TravelPlan> [Static]
+DuskersAPI.Travel.get_Departed() : DuskersAPI.GameEvent`1<DuskersAPI.TravelPlan> [Static]
+DuskersAPI.Travel.get_Departing() : DuskersAPI.GameEvent`1<DuskersAPI.TravelPlan> [Static]
+DuskersAPI.Travel.get_InTransit() : DuskersAPI.TravelPlan [Static]
+DuskersAPI.Travel.get_Interrupted() : DuskersAPI.GameEvent`1<DuskersAPI.TravelPlan> [Static]
+DuskersAPI.Travel.get_IsMoving() : Boolean [Static]
+DuskersAPI.Travel.get_Repairing() : DuskersAPI.GameEvent`1<DuskersAPI.FleetRepair> [Static]
+DuskersAPI.TravelPlan.get_Days() : Int32
+DuskersAPI.TravelPlan.get_DaysSpent() : Int32
+DuskersAPI.TravelPlan.get_Destination() : DungeonInfo
+DuskersAPI.TravelPlan.get_Distance() : Int32
+DuskersAPI.TravelPlan.get_ElapsedDays() : Int32
+DuskersAPI.TravelPlan.get_FromShip() : DungeonInfo
+DuskersAPI.TravelPlan.get_FromSystem() : StarSystemInfo
+DuskersAPI.TravelPlan.get_Fuel() : Int32
+DuskersAPI.TravelPlan.get_FuelSpent() : Int32
+DuskersAPI.TravelPlan.get_IsGateLink() : Boolean
+DuskersAPI.TravelPlan.get_IsSystemJump() : Boolean
+DuskersAPI.TravelPlan.get_Reachable() : Boolean
+DuskersAPI.TravelPlan.get_System() : StarSystemInfo
+DuskersAPI.TravelPlan.set_Days(Int32 value) : Void
+DuskersAPI.TurretAim.AimAt(ICombatTarget target) : Boolean
+DuskersAPI.TurretAim.get_Candidates() : ICombatTarget[]
+DuskersAPI.TurretAim.get_Original() : ICombatTarget
+DuskersAPI.TurretAim.get_Shooter() : DuskersAPI.DroneHandle
+DuskersAPI.TurretAim.get_Target() : ICombatTarget
+DuskersAPI.Turrets.get_Aiming() : DuskersAPI.GameEvent`1<DuskersAPI.TurretAim> [Static]
+DuskersAPI.UpgradeSpec..ctor(Int32 capacity [Optional] = Int32 0x00000000, Boolean requiresArming [Optional] = false, Single duration [Optional] = Single 0x00000000, Single cooldown [Optional] = Single 0x00000000, Single wearPerUse [Optional] = Single 0x00000000, Single wearPerDay [Optional] = Single 0x00000000, Single failureChance [Optional] = Single 0x00000000, Int32 repairPrice [Optional] = Int32 0x00000000, Int32 chargePrice [Optional] = Int32 0x00000000) : Void
+DuskersAPI.UpgradeSpec.get_Capacity() : Int32
+DuskersAPI.UpgradeSpec.get_ChargePrice() : Int32
+DuskersAPI.UpgradeSpec.get_Cooldown() : Single
+DuskersAPI.UpgradeSpec.get_Duration() : Single
+DuskersAPI.UpgradeSpec.get_FailureChance() : Single
+DuskersAPI.UpgradeSpec.get_RepairPrice() : Int32
+DuskersAPI.UpgradeSpec.get_RequiresArming() : Boolean
+DuskersAPI.UpgradeSpec.get_WearPerDay() : Single
+DuskersAPI.UpgradeSpec.get_WearPerUse() : Single
+DuskersAPI.VentHandle.Release(Int32 count) : DuskersAPI.ActionResult
+DuskersAPI.VentHandle.SetActive(Boolean active, Single seconds [Optional] = Single 0x00000000, Boolean resetLimit [Optional] = false) : DuskersAPI.ActionResult
+DuskersAPI.VentHandle.get_Active() : Boolean
+DuskersAPI.VentHandle.get_Released() : Int32
+DuskersAPI.VentHandle.get_Remaining() : Single
+DuskersAPI.VentHandle.get_Room() : DuskersAPI.RoomHandle
+DuskersAPI.VideoFeed.Restore() : DuskersAPI.ActionResult
+DuskersAPI.VideoFeed.Schedule(Single after, Single seconds, Single warning [Optional] = Single 0x00000000) : DuskersAPI.ActionResult
+DuskersAPI.VideoFeed.get_Changed() : DuskersAPI.GameEvent`1<DuskersAPI.VideoFeed> [Static]
+DuskersAPI.VideoFeed.get_Drone() : DuskersAPI.DroneHandle
+DuskersAPI.VideoFeed.get_IsCurrent() : Boolean
+DuskersAPI.VideoFeed.get_Scheduled() : Boolean
+DuskersAPI.VideoFeed.get_SecondsLeft() : Single
+DuskersAPI.VideoFeed.get_Ship() : DuskersAPI.VideoFeed [Static]
+DuskersAPI.VideoFeed.get_State() : DuskersAPI.SignalState
+DuskersAPI.Views.Effects(Single distortion, Single noise) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Views.Filters`1() : !!0[] [Static] where 0 UnityEngine.Behaviour
+DuskersAPI.Views.Pan(UnityEngine.Vector2 center, System.Nullable`1<Single> zoom [Optional] = null) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Views.Project(UnityEngine.Vector3 world, UnityEngine.Vector2& pixels [Out]) : Boolean [Static]
+DuskersAPI.Views.SetQuality(DroneManager+QualityEnum quality) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Views.Switch(CameraMode mode, DuskersAPI.DroneHandle drone [Optional] = null) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Views.Track(DuskersAPI.DroneHandle drone, System.Nullable`1<UnityEngine.Vector2> displacement [Optional] = null) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Views.get_Active() : UnityEngine.Camera [Static]
+DuskersAPI.Views.get_Changed() : DuskersAPI.GameEvent`1<DuskersAPI.Change`1<CameraMode>> [Static]
+DuskersAPI.Views.get_DroneCamera() : UnityEngine.Camera [Static]
+DuskersAPI.Views.get_DronePanels() : SchematicViewDronePanel[] [Static]
+DuskersAPI.Views.get_Hud() : UnityEngine.Camera [Static]
+DuskersAPI.Views.get_Mode() : System.Nullable`1<CameraMode> [Static]
+DuskersAPI.Views.get_Schematic() : UnityEngine.Camera [Static]
+DuskersAPI.Views.get_ShipPanel() : SchematicViewShipPanel [Static]
+DuskersAPI.Views.get_Tracking() : DuskersAPI.DroneHandle [Static]
+DuskersAPI.WeaponSpec..ctor(Single damage, Single range, Single speed, Single cooldown [Optional] = Single 0x00000000, Int32 accuracy [Optional] = Int32 0x64000000, Single blastRadius [Optional] = Single 0x00000000, DamageType type [Optional] = Int32 0x01000000, String damageId [Optional] = null, ProjectileTypeEnum model [Optional] = Int32 0x01000000, Boolean guided [Optional] = true) : Void
+DuskersAPI.WeaponSpec.get_Accuracy() : Int32
+DuskersAPI.WeaponSpec.get_BlastRadius() : Single
+DuskersAPI.WeaponSpec.get_Cooldown() : Single
+DuskersAPI.WeaponSpec.get_Damage() : Single
+DuskersAPI.WeaponSpec.get_DamageId() : String
+DuskersAPI.WeaponSpec.get_Guided() : Boolean
+DuskersAPI.WeaponSpec.get_Model() : ProjectileTypeEnum
+DuskersAPI.WeaponSpec.get_Range() : Single
+DuskersAPI.WeaponSpec.get_Speed() : Single
+DuskersAPI.WeaponSpec.get_Type() : DamageType
+DuskersAPI.WindowAction..ctor(String label, System.Action selected) : Void
+DuskersAPI.WindowAction.get_Label() : String
+DuskersAPI.World.FindDoor(String label) : DuskersAPI.DoorHandle [Static]
+DuskersAPI.World.FindDrone(Int32 number) : DuskersAPI.DroneHandle [Static]
+DuskersAPI.World.FindDroneById(Int32 persistentId) : DuskersAPI.DroneHandle [Static]
+DuskersAPI.World.FindRoom(String label) : DuskersAPI.RoomHandle [Static]
+DuskersAPI.World.Resolve(DuskersAPI.DroneInfo snapshot) : DuskersAPI.DroneHandle [Static]
+DuskersAPI.World.Resolve(DuskersAPI.RoomInfo snapshot) : DuskersAPI.RoomHandle [Static]
+DuskersAPI.World.RoomAt(UnityEngine.Vector2 position) : DuskersAPI.RoomHandle [Static]
+DuskersAPI.World.SpawnSalvage(DuskersAPI.RoomHandle room, Boolean repairable, DuskersAPI.DroneHandle& created [Out]) : DuskersAPI.ActionResult [Static]
+DuskersAPI.World.get_BoardingRoom() : DuskersAPI.RoomHandle [Static]
+DuskersAPI.World.get_Docked() : DuskersAPI.GameEvent`1<DuskersAPI.DoorHandle> [Static]
+DuskersAPI.World.get_DockedAirlock() : DuskersAPI.DoorHandle [Static]
+DuskersAPI.World.get_DoorChanged() : DuskersAPI.GameEvent`1<DuskersAPI.DoorChange> [Static]
+DuskersAPI.World.get_Doors() : DuskersAPI.DoorHandle[] [Static]
+DuskersAPI.World.get_DroneArrived() : DuskersAPI.GameEvent`1<DuskersAPI.DroneHandle> [Static]
+DuskersAPI.World.get_DroneDown() : DuskersAPI.GameEvent`1<DuskersAPI.DroneHandle> [Static]
+DuskersAPI.World.get_DroneMoved() : DuskersAPI.GameEvent`1<DuskersAPI.DroneTransition> [Static]
+DuskersAPI.World.get_DroneRecovered() : DuskersAPI.GameEvent`1<DuskersAPI.DroneHandle> [Static]
+DuskersAPI.World.get_DroneRepaired() : DuskersAPI.GameEvent`1<DuskersAPI.DroneHandle> [Static]
+DuskersAPI.World.get_DroneRevived() : DuskersAPI.GameEvent`1<DuskersAPI.DroneHandle> [Static]
+DuskersAPI.World.get_Drones() : DuskersAPI.DroneHandle[] [Static]
+DuskersAPI.World.get_IsLoaded() : Boolean [Static]
+DuskersAPI.World.get_RoomChanged() : DuskersAPI.GameEvent`1<DuskersAPI.RoomChange> [Static]
+DuskersAPI.World.get_Rooms() : DuskersAPI.RoomHandle[] [Static]
+DuskersAPI.World.get_SalvageDrones() : DuskersAPI.DroneHandle[] [Static]
+DuskersAPI.World.get_SelectedDrone() : DuskersAPI.DroneHandle [Static]
+DuskersAPI.World.get_SelectionChanged() : DuskersAPI.GameEvent`1<DuskersAPI.Change`1<DuskersAPI.DroneHandle>> [Static]
+DuskersAPI.World.get_Signal() : DuskersAPI.GameEvent`1<DuskersAPI.NativeSignal> [Static]
+DuskersAPI.World.get_Undocking() : DuskersAPI.GameEvent`1<DuskersAPI.DoorHandle> [Static]
+DuskersAPI.World.get_VacuumWarning() : DuskersAPI.GameEvent`1<DuskersAPI.DoorHandle> [Static]
+type DuskersAPI.AchievementSpec : System.Object [Sealed]
+type DuskersAPI.AchievementUnlock : System.Object [Sealed]
+type DuskersAPI.Achievements : System.Object [Abstract, Sealed]
+type DuskersAPI.ActionRequest : DuskersAPI.Cancellable [Sealed]
+type DuskersAPI.ActionResult : System.Object [Sealed]
+type DuskersAPI.ActionStatus : System.Enum [Sealed]
+type DuskersAPI.ActivationRequest : DuskersAPI.Cancellable [Sealed]
+type DuskersAPI.Aliases : System.Object [Abstract, Sealed]
+type DuskersAPI.Api : System.Object [Abstract, Sealed]
+type DuskersAPI.AssetScope : System.Object [Sealed]
+type DuskersAPI.BoardBrush : System.MulticastDelegate [Sealed]
+type DuskersAPI.BoardKind : System.Enum [Sealed]
+type DuskersAPI.BoardPart : System.Object [Sealed]
+type DuskersAPI.BoardSide : System.Enum [Sealed]
+type DuskersAPI.BoardTile : System.Enum [Sealed]
+type DuskersAPI.Boarding : System.Object [Abstract, Sealed]
+type DuskersAPI.BoardingCheck : DuskersAPI.Cancellable [Sealed]
+type DuskersAPI.Boards : System.Object [Abstract, Sealed]
+type DuskersAPI.Campaign : System.Object [Abstract, Sealed]
+type DuskersAPI.CampaignDecision : System.Object [Sealed]
+type DuskersAPI.CampaignOutcome : System.Enum [Sealed]
+type DuskersAPI.CampaignReset : System.Enum [Sealed]
+type DuskersAPI.Cancellable : System.Object
+type DuskersAPI.Cargo : System.Object [Abstract, Sealed]
+type DuskersAPI.CargoChange : System.Object [Sealed]
+type DuskersAPI.ChallengeLevel : System.Enum [Sealed]
+type DuskersAPI.ChallengeOutcome : System.Enum [Sealed]
+type DuskersAPI.ChallengePeriod : System.Enum [Sealed]
+type DuskersAPI.ChallengeRules : System.Object [Sealed]
+type DuskersAPI.ChallengeRun : System.Object [Sealed]
+type DuskersAPI.ChallengeScoring : System.Object [Sealed]
+type DuskersAPI.ChallengeWindow : System.Object [Sealed]
+type DuskersAPI.Challenges : System.Object [Abstract, Sealed]
+type DuskersAPI.Change`1 : System.Object [Sealed]
+type DuskersAPI.Combat : System.Object [Abstract, Sealed]
+type DuskersAPI.CommandAlias : System.Object [Sealed]
+type DuskersAPI.CommandContext : System.Object [Sealed]
+type DuskersAPI.CommandExecution : DuskersAPI.Cancellable [Sealed]
+type DuskersAPI.CommandLine : DuskersAPI.Cancellable [Sealed]
+type DuskersAPI.ContentId : System.Object [Abstract, Sealed]
+type DuskersAPI.ContentRef`1 : System.Object [Sealed] where 0 ReferenceTypeConstraint
+type DuskersAPI.ContentRegistry`1 : System.Object [Sealed] where 0 ReferenceTypeConstraint
+type DuskersAPI.ContentRow : System.Object [Sealed]
+type DuskersAPI.ContentSchema : System.Object [Sealed]
+type DuskersAPI.ContentState : System.Object [Sealed]
+type DuskersAPI.Controls : System.Object [Abstract, Sealed]
+type DuskersAPI.CounterChange : System.Object [Sealed]
+type DuskersAPI.DamageHit : DuskersAPI.Cancellable [Sealed]
+type DuskersAPI.DamageSpec : System.Object [Sealed]
+type DuskersAPI.DeployableHandle : DuskersAPI.MissionObject`1<DropableItem> [Sealed]
+type DuskersAPI.Deployables : System.Object [Abstract, Sealed]
+type DuskersAPI.Deployment : System.Object [Sealed]
+type DuskersAPI.Derelicts : System.Object [Abstract, Sealed]
+type DuskersAPI.DeviceHandle : DuskersAPI.MissionObject`1<RoomItem> [Sealed]
+type DuskersAPI.Devices : System.Object [Abstract, Sealed]
+type DuskersAPI.DialogAnswer : System.Object [Sealed]
+type DuskersAPI.DialogRequest : System.Object [Sealed]
+type DuskersAPI.Dialogs : System.Object [Abstract, Sealed]
+type DuskersAPI.DifficultyPreset : System.Object [Sealed]
+type DuskersAPI.DoorChange : System.Object [Sealed]
+type DuskersAPI.DoorHandle : DuskersAPI.MissionObject`1<Door> [Sealed]
+type DuskersAPI.DoorStatus : System.Object [Sealed]
+type DuskersAPI.DroneAbilities : System.Object [Abstract, Sealed]
+type DuskersAPI.DroneCollision : System.Object [Sealed]
+type DuskersAPI.DroneHandle : DuskersAPI.MissionObject`1<Drone> [Sealed]
+type DuskersAPI.DroneInfo : System.Object [Sealed]
+type DuskersAPI.DroneNoteChange : System.Object [Sealed]
+type DuskersAPI.DroneRoomChange : System.Object [Sealed]
+type DuskersAPI.DroneTransition : System.Object [Sealed]
+type DuskersAPI.EncounterChoice : System.Object [Sealed]
+type DuskersAPI.Enemies : System.Object [Abstract, Sealed]
+type DuskersAPI.EnemyHandle : DuskersAPI.MissionObject`1<BaseEnemy> [Sealed]
+type DuskersAPI.EnemyKind : System.Enum [Sealed]
+type DuskersAPI.EnemyMovement : System.Object [Sealed]
+type DuskersAPI.EnemySpec : System.Object [Sealed]
+type DuskersAPI.EnemyThinking : System.Object [Sealed]
+type DuskersAPI.Equipment : System.Object [Abstract, Sealed]
+type DuskersAPI.ExitRequest : DuskersAPI.Cancellable [Sealed]
+type DuskersAPI.Fleet : System.Object [Abstract, Sealed]
+type DuskersAPI.FleetRepair : DuskersAPI.Cancellable [Sealed]
+type DuskersAPI.FlightKind : System.Enum [Sealed]
+type DuskersAPI.FlightRecord : System.Object [Sealed]
+type DuskersAPI.GalaxyLayout : System.Object [Sealed]
+type DuskersAPI.GameActions : System.Object [Abstract, Sealed]
+type DuskersAPI.GameEvent`1 : System.Object [Sealed]
+type DuskersAPI.GameMenus : System.Object [Abstract, Sealed]
+type DuskersAPI.GameThread : System.Object [Abstract, Sealed]
+type DuskersAPI.HazardChange : System.Object [Sealed]
+type DuskersAPI.HazardTimer : System.Object [Sealed]
+type DuskersAPI.Hazards : System.Object [Abstract, Sealed]
+type DuskersAPI.HelpTopics : System.Object [Abstract, Sealed]
+type DuskersAPI.Hints : System.Object [Abstract, Sealed]
+type DuskersAPI.Ingredient : System.Object [Sealed]
+type DuskersAPI.InputLayer : System.Enum [Sealed]
+type DuskersAPI.InterferenceRequest : DuskersAPI.Cancellable [Sealed]
+type DuskersAPI.ItemChange : System.Object [Sealed]
+type DuskersAPI.ItemKind : System.Enum [Sealed]
+type DuskersAPI.ItemOperation : System.Enum [Sealed]
+type DuskersAPI.ItemSpec : System.Object [Sealed]
+type DuskersAPI.KeyModifiers : System.Enum [Sealed]
+type DuskersAPI.LoadingProgress : System.Object [Sealed]
+type DuskersAPI.Loadout : System.Object [Sealed]
+type DuskersAPI.Localization : System.Object [Abstract, Sealed]
+type DuskersAPI.LogBook : System.Object [Abstract, Sealed]
+type DuskersAPI.LogEntry : System.Object [Sealed]
+type DuskersAPI.LogHeader : System.Object [Sealed]
+type DuskersAPI.LogTemplate : System.Object [Sealed]
+type DuskersAPI.Loot : System.Object [Abstract, Sealed]
+type DuskersAPI.LootEntry : System.Object [Sealed]
+type DuskersAPI.LootHandle : DuskersAPI.MissionObject`1<LootItem> [Sealed]
+type DuskersAPI.LootTable : System.Object [Sealed]
+type DuskersAPI.MapCanvas : System.Object [Sealed]
+type DuskersAPI.Maps : System.Object [Abstract, Sealed]
+type DuskersAPI.MenuKind : System.Enum [Sealed]
+type DuskersAPI.MenuOpening : System.Object [Sealed]
+type DuskersAPI.MessageKind : System.Enum [Sealed]
+type DuskersAPI.Mission : System.Object [Abstract, Sealed]
+type DuskersAPI.MissionControl : System.Object [Abstract, Sealed]
+type DuskersAPI.MissionObject`1 : System.Object [Abstract] where 0 UnityEngine.Object
+type DuskersAPI.MissionOutcome : System.Enum [Sealed]
+type DuskersAPI.MissionSnapshot : System.Object [Sealed]
+type DuskersAPI.MissionSummary : System.Object [Sealed]
+type DuskersAPI.ModContext : System.Object [Sealed]
+type DuskersAPI.ModDiagnostics : System.Object [Abstract, Sealed]
+type DuskersAPI.ModInfo : System.Object [Sealed]
+type DuskersAPI.ModItem : System.Object [Sealed]
+type DuskersAPI.ModProfiles : System.Object [Abstract, Sealed]
+type DuskersAPI.ModSettings : System.Object [Abstract, Sealed]
+type DuskersAPI.ModStorage : System.Object [Sealed]
+type DuskersAPI.ModdedRun : System.Object [Abstract, Sealed]
+type DuskersAPI.ModificationSpec : System.Object [Sealed]
+type DuskersAPI.Mods : System.Object [Abstract, Sealed]
+type DuskersAPI.MotionReading : System.Enum [Sealed]
+type DuskersAPI.NativeSignal : System.Object [Sealed]
+type DuskersAPI.Navigation : System.Object [Abstract, Sealed]
+type DuskersAPI.PanelStyle : System.Object [Sealed]
+type DuskersAPI.Plugin : BepInEx.BaseUnityPlugin [Sealed]
+type DuskersAPI.PowerInletHandle : DuskersAPI.MissionObject`1<DungeonPowerInlet> [Sealed]
+type DuskersAPI.Prediction : System.Object [Sealed]
+type DuskersAPI.RadiationRequest : DuskersAPI.Cancellable [Sealed]
+type DuskersAPI.Recipe : System.Object [Sealed]
+type DuskersAPI.RecoveryRoll : System.Object [Sealed]
+type DuskersAPI.ResetRequest : DuskersAPI.Cancellable [Sealed]
+type DuskersAPI.RoomChange : System.Object [Sealed]
+type DuskersAPI.RoomField : System.Enum [Sealed]
+type DuskersAPI.RoomHandle : DuskersAPI.MissionObject`1<Room> [Sealed]
+type DuskersAPI.RoomHazard : System.Enum [Sealed]
+type DuskersAPI.RoomInfo : System.Object [Sealed]
+type DuskersAPI.RoomScan : System.Object [Sealed]
+type DuskersAPI.RouteCost : System.Object [Sealed]
+type DuskersAPI.RouteStop : System.Object [Sealed]
+type DuskersAPI.SaveEvent : System.Object [Sealed]
+type DuskersAPI.SaveScope : System.Enum [Sealed]
+type DuskersAPI.ScenarioOutcome : System.Enum [Sealed]
+type DuskersAPI.ScenarioRun : System.Object [Sealed]
+type DuskersAPI.Schematic : System.Object [Abstract, Sealed]
+type DuskersAPI.SchematicLine : System.Object [Sealed]
+type DuskersAPI.ScreenMarker : System.Object [Sealed]
+type DuskersAPI.ScreenPanel : System.Object [Sealed]
+type DuskersAPI.Screens : System.Object [Abstract, Sealed]
+type DuskersAPI.Services : System.Object [Abstract, Sealed]
+type DuskersAPI.ShipBoard : System.Object [Sealed]
+type DuskersAPI.ShipGeneration : System.Object [Abstract, Sealed]
+type DuskersAPI.ShipLayout : System.Object [Sealed]
+type DuskersAPI.ShipManifest : System.Object [Sealed]
+type DuskersAPI.ShipReport : System.Object [Sealed]
+type DuskersAPI.ShipRules : System.Object [Sealed]
+type DuskersAPI.ShipScenario : System.Object [Sealed]
+type DuskersAPI.ShipSystems : System.Object [Abstract, Sealed]
+type DuskersAPI.ShipTransfer : System.Object [Sealed]
+type DuskersAPI.Shortcut : System.Object [Sealed]
+type DuskersAPI.Shot : DuskersAPI.Cancellable [Sealed]
+type DuskersAPI.ShotResult : System.Enum [Sealed]
+type DuskersAPI.SignalState : System.Enum [Sealed]
+type DuskersAPI.SoundChannel : System.Enum [Sealed]
+type DuskersAPI.SoundTrack : System.Object [Sealed]
+type DuskersAPI.Sounds : System.Object [Abstract, Sealed]
+type DuskersAPI.Statistics : System.Object [Abstract, Sealed]
+type DuskersAPI.Stories : System.Object [Abstract, Sealed]
+type DuskersAPI.StoryArc : System.Object [Sealed]
+type DuskersAPI.StoryObjective : System.Object [Sealed]
+type DuskersAPI.StoryProgress : System.Object [Sealed]
+type DuskersAPI.StoryRequest : DuskersAPI.Cancellable [Sealed]
+type DuskersAPI.Supply : System.Enum [Sealed]
+type DuskersAPI.SurvivalStats : System.Object [Sealed]
+type DuskersAPI.Takeover : System.Object [Abstract, Sealed]
+type DuskersAPI.TakeoverCheck : System.Object [Sealed]
+type DuskersAPI.TakeoverRequest : DuskersAPI.Cancellable [Sealed]
+type DuskersAPI.TargetChoice : System.Object [Sealed]
+type DuskersAPI.Terminal : System.Object [Abstract, Sealed]
+type DuskersAPI.TerminalFeatures : System.Enum [Sealed]
+type DuskersAPI.TradeGoods : System.Object [Sealed]
+type DuskersAPI.TradeOffer : System.Object [Sealed]
+type DuskersAPI.TradePrice : System.Object [Sealed]
+type DuskersAPI.TradeRequest : DuskersAPI.Cancellable [Sealed]
+type DuskersAPI.Trading : System.Object [Abstract, Sealed]
+type DuskersAPI.Training : System.Object [Abstract, Sealed]
+type DuskersAPI.TrainingPlan : System.Object [Sealed]
+type DuskersAPI.Travel : System.Object [Abstract, Sealed]
+type DuskersAPI.TravelPlan : DuskersAPI.Cancellable [Sealed]
+type DuskersAPI.TurretAim : System.Object [Sealed]
+type DuskersAPI.Turrets : System.Object [Abstract, Sealed]
+type DuskersAPI.UpgradeSpec : System.Object [Sealed]
+type DuskersAPI.VentHandle : DuskersAPI.MissionObject`1<SwamSpawnVent> [Sealed]
+type DuskersAPI.VideoFeed : System.Object [Sealed]
+type DuskersAPI.Views : System.Object [Abstract, Sealed]
+type DuskersAPI.WeaponSpec : System.Object [Sealed]
+type DuskersAPI.WindowAction : System.Object [Sealed]
+type DuskersAPI.World : System.Object [Abstract, Sealed]

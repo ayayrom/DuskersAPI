@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.IO.Compression;
 
 internal static class StarterProjects
 {
@@ -33,10 +32,7 @@ internal static class StarterProjects
 
         Dotnet("pack", Path.Combine(root, "examples", "DuskersAPI.Templates.csproj"), "-c", "Release", "-o", workspace);
         var package = Directory.GetFiles(workspace, "*.nupkg").Single();
-        using (var archive = ZipFile.OpenRead(package))
-            if (archive.Entries.Any(e => e.Name.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) ||
-                e.Name.EndsWith(".pdb", StringComparison.OrdinalIgnoreCase)))
-                throw new Exception("Templates must contain source and project files only.");
+        Distribution.CheckTemplates(package);
         Dotnet("new", "install", package, "--debug:custom-hive", hive);
         foreach (var (template, name) in new[] { ("command", "FleetLocator"), ("hazards", "RadiationWatch"), ("controls", "BrakeKey") })
         {

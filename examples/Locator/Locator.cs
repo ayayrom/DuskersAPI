@@ -2,7 +2,7 @@ using BepInEx;
 using DuskersAPI;
 
 [BepInPlugin("example.locator", "Locator", "1.0.0")]
-[BepInDependency(DuskersAPI.Plugin.PluginId)]
+[BepInDependency(DuskersAPI.Plugin.PluginId, "1.0.0")]
 public sealed class Locator : BaseUnityPlugin
 {
     private ModContext mod;

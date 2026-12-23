@@ -1,6 +1,6 @@
 # DuskersAPI feature checklist
 
-Checked items are available in the **development build**. To try one,
+Checked items are available in **DuskersAPI 1.0.0**. To try one,
 follow the link under its heading. If you're just getting started,
 [build a working mod](starters.md) or [browse the guides by task](README.md).
 
@@ -600,7 +600,7 @@ Build the [starter projects](starters.md) or open their source directly.
 - [x] [Command examples](terminal-commands.md)
 
 The `whereis` example belongs to a mod. DuskersAPI adds no gameplay commands.
-See [local packages](packaging.md) to build and test separate loader, API and example ZIPs.
+See [packaging](packaging.md) to build and test the Windows release ZIPs or local Thunderstore packages.
 
 ### Verification
 

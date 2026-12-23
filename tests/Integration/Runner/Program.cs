@@ -14,6 +14,7 @@ if (args is ["--list"] or ["--help"])
     foreach (var line in Scenario.Suite()) Console.WriteLine("  " + (line == "" ? "(no arguments) tutorial and restore" : line));
     Console.WriteLine("  --tutorial-only");
     Console.WriteLine("  --packages (after building local Windows x86 packages)");
+    Console.WriteLine("  --release-packages (after building the manual Windows release)");
     Console.WriteLine("Optional flags are --keep, --graphics and --proton.");
     return 0;
 }
@@ -82,7 +83,7 @@ void Test(Scenario plan)
             using var exe = new System.Reflection.PortableExecutable.PEReader(File.OpenRead(Path.Combine(copy, "Duskers.exe")));
             if (exe.PEHeaders.CoffHeader.Machine != System.Reflection.PortableExecutable.Machine.I386)
                 throw new PlatformNotSupportedException("The packaged loader needs the 32-bit game.");
-            PackageSet.InstallFixture(Metadata("Root"), copy);
+            PackageSet.InstallFixture(Metadata("Root"), copy, plan.ReleasePackages);
         }
         else
         {

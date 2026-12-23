@@ -1,14 +1,13 @@
-# Build and test local Thunderstore ZIPs
+# Build and test Windows packages
 
 These packages target **32-bit Windows Duskers** with BepInEx 5.4.23.6.
 The build creates files on your computer. It doesn't publish them.
 Installation through a mod manager still needs testing.
 
-If you just want to play or write a mod, use the
-[normal install command](../README.md#building-from-source).
-If you already have the ZIPs, [install them in order](#install-the-zips).
+Already have the versioned ZIPs? Follow the [player install guide](../INSTALL.md).
+For a local Thunderstore build, [use a team name](#build-local-thunderstore-packages).
 
-## Build
+## Build the Windows release
 
 1. Set up the [API build](../README.md#building-from-source). Keep the
    original [BepInEx Windows x86 ZIP](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6).
@@ -17,20 +16,46 @@ If you already have the ZIPs, [install them in order](#install-the-zips).
 3. Run the command below, replacing the download path with your ZIP's path.
 
 ```powershell
-dotnet run --project tools/Thunderstore -c Release -- --team Local --loader "C:\Downloads\BepInEx_win_x86_5.4.23.6.zip"
+dotnet run --project tools/Thunderstore -c Release -- --release --loader "C:\Downloads\BepInEx_win_x86_5.4.23.6.zip"
 ```
-
-Look in `bin/Release/Thunderstore` for the five ZIPs below. Keep `Local`
-as the dependency namespace for testing. Teams preparing their own builds
-can substitute their team name.
 
 The tool checks the loader archive before building. On the first run it
 downloads [licenses and Doorstop source](../tools/Thunderstore/sources.txt)
-into `obj/package-sources`. Later builds verify the cached files.
+into `obj/package-sources`. Later builds verify the cached files. The release
+build checks the [API contract](compatibility.md#verify-an-api-change) and
+builds the examples against the DLL it packages.
+
+Look in `bin/Release/Distribution/1.0.0/`.
+
+| Files | Who needs them |
+| --- | --- |
+| `DuskersLoader-5.4.23.6-win-x86.zip` | Players with a clean Windows installation |
+| `DuskersAPI-1.0.0.zip` | Everyone using API mods. Includes the profile patcher. |
+| `Locator-1.0.0.zip`, `HazardWatch-1.0.0.zip`, `HoldPosition-1.0.0.zip` | Players who want to [try an example](../INSTALL.md#3-try-a-mod) |
+| `DuskersAPI.Templates.1.0.0.nupkg` | Authors who want to [start a plugin](starters.md#generate-a-project) |
+| `INSTALL.md`, `CHANGELOG.md`, `SHA256SUMS.txt` | Installation steps, changes and checksums for the eight other files |
+
+To check a download, compare the hash from the following command with
+the line for the same filename in `SHA256SUMS.txt`. Run it in the folder
+containing the ZIP.
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\DuskersAPI-1.0.0.zip
+```
+
+## Build local Thunderstore packages
+
+Use the same setup and loader archive as above. This command writes five
+ZIPs with manifests and icons to `bin/Release/Thunderstore`. Keep `Local`
+as the dependency namespace for testing or substitute your team name.
+
+```powershell
+dotnet run --project tools/Thunderstore -c Release -- --team Local --loader "C:\Downloads\BepInEx_win_x86_5.4.23.6.zip"
+```
 
 ## Install the ZIPs
 
-Close Duskers. For a clean game folder, copy the listed runtime files next
+For the local Thunderstore ZIPs, close Duskers and copy the runtime files next
 to `Duskers.exe` in the order shown. Merge the `BepInEx` folders. If you're
 updating an installation, back up existing configuration first and keep one
 copy of each plugin. Use the API and patcher from the [same build](compatibility.md).
@@ -49,15 +74,24 @@ named load profile.
 
 ## Check the installation
 
-To test the packages without installing them into your own game, run this
-from the repository root after building the ZIPs.
+From the repository root, run the check for the files you built. Each
+check uses a clean copy of the game and leaves your installation alone.
+
+**Windows release ZIPs** built with `--release`
+
+```sh
+dotnet run --project tests/Integration/Runner -c Release -- --release-packages
+```
+
+**Local Thunderstore ZIPs** built with `--team Local`
 
 ```sh
 dotnet run --project tests/Integration/Runner -c Release -- --packages
 ```
 
-The runner compares the archives with the build outputs, then installs the
-runtime files into a [disposable game copy](verification.md#installed-game).
+The release check verifies the eight SHA-256 checksums and checks all three
+templates for required files. Both checks compare the ZIPs with the build
+outputs, then install the runtime files in a [disposable game copy](verification.md#installed-game).
 It checks profile protection, the patcher and all three mods through
 extraction. On Windows look for `1/1 Windows scenarios passed.`
 If a DLL differs, rebuild all five ZIPs before retrying.

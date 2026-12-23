@@ -4,7 +4,7 @@ using DuskersAPI;
 using UnityEngine;
 
 [BepInPlugin("example.hazardwatch", "HazardWatch", "1.0.0")]
-[BepInDependency(DuskersAPI.Plugin.PluginId)]
+[BepInDependency(DuskersAPI.Plugin.PluginId, "1.0.0")]
 public sealed class HazardWatch : BaseUnityPlugin
 {
     private const RoomHazard Danger = RoomHazard.Irradiated | RoomHazard.Flooding;

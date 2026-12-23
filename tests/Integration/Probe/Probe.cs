@@ -100,7 +100,7 @@ public sealed partial class Probe : BaseUnityPlugin
                 if (MainMenu.Instance == null || MenuPanelUI.Instance == null || frames < 80) return;
                 Check(ModdedRun.IsActive && ModdedRun.ProfileDirectory.EndsWith("Duskers-Modded"), "profile");
                 Check(ready && started && scenes > 0 && Api.IsReady && GameThread.IsCurrent, "startup");
-                Check(Api.IsCompatible(new Version(0, 2), "1.205") && Api.Supports("save-events"), "versions");
+                Check(Api.IsCompatible(new Version(1, 0, 0), "1.205") && Api.Supports("save-events"), "versions");
                 if (scenario.StartsWith("profile-"))
                 {
                     CheckProfiles();
@@ -108,7 +108,8 @@ public sealed partial class Probe : BaseUnityPlugin
                     return;
                 }
                 var plugins = ModDiagnostics.Plugins();
-                Check(plugins.Length == 2 && plugins[1].Id == Id && plugins[1].UsesApi &&
+                Check(plugins.Length == 2 && plugins[0].Id == Plugin.PluginId &&
+                    plugins[0].Version.ToString() == Api.Version.ToString(3) && plugins[1].Id == Id && plugins[1].UsesApi &&
                     plugins[1].Issues.Length == 0 && plugins[1].Dependencies.Length == 1 &&
                     ModDiagnostics.Report().Contains(Id), "loader metadata");
                 var method = typeof(GameFileHelper).GetMethod(nameof(GameFileHelper.AliasFullPath));

@@ -7,11 +7,11 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 internal static class ReferenceGuide
 {
     private sealed record Topic(string Name, string Title, string[] Guides, string[] Types);
-    private sealed record Entry(int Order, string Key, string Text, string? Note);
+    private sealed record Entry(int Order, string Key, string Text, string? Note, string[]? Accessors = null);
 
     // The syntax trees retain game-specific enum default expressions without requiring
     // copies of game DLLs. The semantic model resolves constants declared in the API.
-    internal static void Check(bool write, IEnumerable<string>? binaryTypes)
+    internal static SortedSet<string> Check(bool write, IEnumerable<string>? binaryTypes)
     {
         var topics = File.ReadLines("tools/ApiChecks/topics.txt").Select(line => line.Split('|'))
             .Select(row => new Topic(row[0], row[1], row[2].Split(' '), row[3].Split(' '))).ToArray();
@@ -46,6 +46,7 @@ internal static class ReferenceGuide
         index.AppendLine("[Add a terminal command](terminal-commands.md) shows how to use them to find a drone.").AppendLine();
         index.AppendLine("| System | Working examples |").AppendLine("| --- | --- |");
         var destinations = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        var declarations = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var topic in topics)
         {
             var path = "reference/" + topic.Name + ".md";
@@ -61,7 +62,7 @@ internal static class ReferenceGuide
             foreach (string name in topic.Types)
             {
                 destinations.Add(name, $"{path}#{name.ToLowerInvariant()}");
-                Describe(page, name, types[name], source);
+                Describe(page, name, types[name], source, declarations);
             }
             Output("docs/" + path, page, write);
         }
@@ -77,6 +78,7 @@ internal static class ReferenceGuide
         }
         Output("docs/api-reference.md", index, write);
         Console.WriteLine($"Verified the reference for {types.Count} public types in {topics.Length} topics.");
+        return declarations;
     }
 
     private static void Compare(IEnumerable<string> source, IEnumerable<string> other, string label)
@@ -106,8 +108,14 @@ internal static class ReferenceGuide
         return summary.Success ? Regex.Replace(summary.Groups[1].Value.Replace("///", ""), @"\s+", " ").Trim() : null;
     }
 
-    private static void Describe(StringBuilder page, string name, MemberDeclarationSyntax[] parts, CSharpCompilation source)
+    internal static void Describe(StringBuilder page, string name, MemberDeclarationSyntax[] parts, CSharpCompilation source,
+        SortedSet<string> declarations)
     {
+        // Keep the contract independent of links, prose, ordering and Markdown line wrapping.
+        var type = source.GetSemanticModel(parts[0].SyntaxTree).GetDeclaredSymbol(parts[0])
+            ?? throw new InvalidDataException("Unresolved type " + name);
+        string qualified = type.ToDisplayString();
+        void Record(string text) => declarations.Add(qualified + " " + Regex.Replace(text, @"\r?\n\s*", " "));
         page.AppendLine().AppendLine("## " + name).AppendLine();
         var summary = parts.Select(Summary).FirstOrDefault(s => s != null);
         if (summary != null) page.AppendLine(summary).AppendLine();
@@ -115,23 +123,38 @@ internal static class ReferenceGuide
         if (parts[0] is EnumDeclarationSyntax choices)
         {
             var model = source.GetSemanticModel(choices.SyntaxTree);
-            if (choices.AttributeLists.Any()) page.AppendLine(string.Join(" ", choices.AttributeLists.Select(Signature)));
-            page.AppendLine("public enum " + name + choices.BaseList).AppendLine("{");
+            if (choices.AttributeLists.Any())
+            {
+                var attributes = choices.AttributeLists.Select(Signature).ToArray();
+                foreach (string attribute in attributes) Record(attribute);
+                page.AppendLine(string.Join(" ", attributes));
+            }
+            string header = "public enum " + name + choices.BaseList;
+            Record(header);
+            page.AppendLine(header).AppendLine("{");
             foreach (var entry in choices.Members)
             {
                 var field = model.GetDeclaredSymbol(entry);
                 if (field?.ConstantValue == null) throw new InvalidDataException("Unresolved enum " + name);
-                page.AppendLine($"    {entry.Identifier} = {field.ConstantValue},");
+                string value = $"{entry.Identifier} = {field.ConstantValue}";
+                Record(value);
+                page.AppendLine($"    {value},");
             }
             page.AppendLine("}");
         }
-        else if (parts[0] is DelegateDeclarationSyntax function) page.AppendLine(Signature(function) + ";");
+        else if (parts[0] is DelegateDeclarationSyntax function)
+        {
+            Record(Signature(function));
+            page.AppendLine(Signature(function) + ";");
+        }
         else
         {
             var classes = parts.Cast<ClassDeclarationSyntax>().ToArray();
             var main = classes.FirstOrDefault(c => c.BaseList != null) ?? classes[0];
             var header = Signature(main.WithMembers(default).WithAttributeLists(default));
-            page.AppendLine(header[..header.IndexOf('{')].TrimEnd().Replace("partial ", "")).AppendLine("{");
+            header = header[..header.IndexOf('{')].TrimEnd().Replace("partial ", "");
+            Record(header);
+            page.AppendLine(header).AppendLine("{");
             var members = classes.SelectMany(c => c.Members).ToArray();
             var visible = members
                 .Where(m => m.Modifiers.Any(SyntaxKind.PublicKeyword) || m.Modifiers.Any(SyntaxKind.ProtectedKeyword))
@@ -144,6 +167,9 @@ internal static class ReferenceGuide
             int group = -1;
             foreach (var entry in entries)
             {
+                // Adding a public setter preserves existing callers of the getter.
+                if (entry.Accessors == null) Record(entry.Text);
+                else foreach (string accessor in entry.Accessors) Record(entry.Text + " { " + accessor + " }");
                 if (group != -1 && group != entry.Order) page.AppendLine();
                 group = entry.Order;
                 if (entry.Note != null)
@@ -160,7 +186,9 @@ internal static class ReferenceGuide
                     }
                     page.AppendLine(note);
                 }
-                page.AppendLine("    " + entry.Text);
+                page.Append("    ").Append(entry.Text);
+                if (entry.Accessors != null) page.Append(" { ").AppendJoin(" ", entry.Accessors).Append(" }");
+                page.AppendLine();
             }
             page.AppendLine("}");
         }
@@ -169,12 +197,9 @@ internal static class ReferenceGuide
         page.AppendLine(string.Join(" · ", paths.Select(path => $"[{Path.GetFileName(path)}](../../{path})")));
     }
 
-    private static string Accessors(AccessorListSyntax? list)
-    {
-        var available = list == null ? new[] { "get;" } : list.Accessors
+    private static string[] Accessors(AccessorListSyntax? list) =>
+        list == null ? new[] { "get;" } : list.Accessors
             .Where(a => a.Modifiers.Count == 0).Select(a => a.Keyword.Text + ";").ToArray();
-        return " { " + string.Join(" ", available) + " }";
-    }
 
     private static string Method(BaseMethodDeclarationSyntax method)
     {
@@ -217,9 +242,9 @@ internal static class ReferenceGuide
                 return new Entry(1, f.Declaration.Variables[0].Identifier.Text,
                     f.Modifiers + " " + f.Declaration.Type + " " + string.Join(", ", fields) + ";", note);
             case PropertyDeclarationSyntax p:
-                return new Entry(2, p.Identifier.Text, p.Modifiers + " " + p.Type + " " + p.Identifier + Accessors(p.AccessorList), note);
+                return new Entry(2, p.Identifier.Text, p.Modifiers + " " + p.Type + " " + p.Identifier, note, Accessors(p.AccessorList));
             case IndexerDeclarationSyntax i:
-                return new Entry(2, "this", i.Modifiers + " " + i.Type + " this" + i.ParameterList + Accessors(i.AccessorList), note);
+                return new Entry(2, "this", i.Modifiers + " " + i.Type + " this" + i.ParameterList, note, Accessors(i.AccessorList));
             case EventDeclarationSyntax e:
                 return new Entry(3, e.Identifier.Text, e.Modifiers + " event " + e.Type + " " + e.Identifier + ";", note);
             case EventFieldDeclarationSyntax e:

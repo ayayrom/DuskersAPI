@@ -27,11 +27,11 @@ jobs:
       # The test project runs assertions in Main and exits nonzero on failure.
       - name: Build and run mission checks
         run: dotnet run --project tests/MissionTests.csproj --configuration Release
-      - name: Check historical plugin signatures and API reference
+      - name: Check public 1.x declarations, historical plugin signatures and API reference
         run: dotnet run --project tools/ApiChecks --configuration Release -- --portable tests/bin/Release/net10.0/MissionTests.dll
       - name: Play a portable campaign through mod removal, restore and upgrade
         run: dotnet run --project tests/MissionTests.csproj --configuration Release --no-build -- --gameplay
       - name: Build the starter template package
         run: dotnet pack examples/DuskersAPI.Templates.csproj --configuration Release --output obj/templates
-      - name: Verify mod packaging and installation layout
+      - name: Check Windows release and Thunderstore package layouts
         run: dotnet run --project tools/Thunderstore --configuration Release -- --self-test

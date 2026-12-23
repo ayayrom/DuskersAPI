@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace DuskersAPI
 {
-    [BepInPlugin(PluginId, "DuskersAPI", "0.2.1")]
+    [BepInPlugin(PluginId, "DuskersAPI", BuildVersion.Number)]
     public sealed partial class Plugin : BaseUnityPlugin
     {
         public const string PluginId = LoadProfileStore.ApiId;

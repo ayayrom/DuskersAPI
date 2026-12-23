@@ -20,7 +20,7 @@
   </ItemGroup>
   <Target Name="CheckApiPath" BeforeTargets="PrepareForBuild">
     <Error Condition="'$(DuskersApiPath)' != '' and !Exists('$(DuskersApiPath)')"
-           Text="Install the development DuskersAPI.dll or set DUSKERS_API_PATH to its full path." />
+           Text="Install DuskersAPI 1.0.0 or later, or set DUSKERS_API_PATH to the full path of DuskersAPI.dll." />
   </Target>
   <Target Name="InstallExample" AfterTargets="Build" Condition="'$(InstallMod)' == 'true'">
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginsDir)/$(AssemblyName)" />

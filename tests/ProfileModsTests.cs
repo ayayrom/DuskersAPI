@@ -20,12 +20,12 @@ static class ProfileModsTests
             var plugins = new Dictionary<string, Version>
             {
                 ["example"] = new Version(2, 0),
-                [Plugin.PluginId] = new Version(0, 2, 1)
+                [Plugin.PluginId] = new Version(BuildVersion.Number)
             };
             Check(ProfileMods.Check(root, plugins, out var warning) == null && warning == null,
                 "Empty profile created a backup");
             string first = File.ReadAllText(manifest);
-            Check(first.Contains("example=2.0") && first.Contains(Plugin.PluginId + "=0.2.1"),
+            Check(first.Contains("example=2.0") && first.Contains(Plugin.PluginId + "=" + BuildVersion.Number),
                 "First launch missed a plugin");
             string nested = Path.Combine("data", "udata", "campaign", "progress.txt");
             Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(root, nested)));
@@ -35,7 +35,7 @@ static class ProfileModsTests
 
             plugins = new Dictionary<string, Version>
             {
-                [Plugin.PluginId] = new Version(0, 2, 1),
+                [Plugin.PluginId] = new Version(BuildVersion.Number),
                 ["example"] = new Version(2, 0)
             };
             Check(ProfileMods.Check(root, plugins, out warning) == null && warning == null &&

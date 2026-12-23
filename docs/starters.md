@@ -4,15 +4,18 @@ Want to see a mod work first? [Try Locator](#try-a-working-mod).
 Ready to write code? [Create ShipNotes](#generate-a-project), a plugin that
 counts deployed drones in the mission terminal.
 
-Both paths use the [development build](../README.md#building-from-source),
-BepInEx 5 and the .NET 10 SDK. Install the API first. Close the game before
-installing or replacing a plugin. Loading the API starts a
+First [install DuskersAPI 1.0.0](../INSTALL.md) and BepInEx 5. Close the
+game before installing or replacing a plugin. Loading the API starts a
 [separate modded profile](modded-runs.md).
 
 ## Try a working mod
 
-Open a terminal in the folder containing `DuskersAPI.csproj`. Run **one**
-of these commands. Each installs a separate plugin in `BepInEx/plugins`.
+Copy the `BepInEx` folder from `Locator-1.0.0.zip` into the game folder.
+Start a mission and type `whereis 1 2` to find the two drones.
+
+To build an example yourself, install the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
+Open a terminal in the folder containing `DuskersAPI.csproj` and run one of
+these commands. Each installs a separate plugin in `BepInEx/plugins`.
 
 | Build and install | What to try after restarting |
 | --- | --- |
@@ -30,7 +33,14 @@ Already installed the templates? Skip to step 2. If you're reading this in
 the package, [open this guide on GitHub](https://github.com/ayayrom/DuskersAPI/blob/main/docs/starters.md)
 for links to the source and other guides.
 
-**1. Install the project templates.** Run these commands once from the
+**1. Install the project templates.** With the .NET 10 SDK installed,
+open a terminal in the folder containing the downloaded template package.
+
+```sh
+dotnet new install ./DuskersAPI.Templates.1.0.0.nupkg
+```
+
+If you have the source instead, run these two commands from the
 DuskersAPI repository root.
 
 ```sh
@@ -61,7 +71,7 @@ using DuskersAPI;
 using UnityEngine;
 
 [BepInPlugin("org.example.shipnotes", "ShipNotes", "1.0.0")]
-[BepInDependency(DuskersAPI.Plugin.PluginId)]
+[BepInDependency(DuskersAPI.Plugin.PluginId, "1.0.0")]
 public sealed class ShipNotes : BaseUnityPlugin
 {
     private ModContext mod;
@@ -137,9 +147,9 @@ means the game backed up your modded profile.
 
 | Symptom | Fix |
 | --- | --- |
-| `duskers-command` is missing | Run `dotnet new list duskers`. If the three templates are absent, repeat step 1 from the API repository. |
+| `duskers-command` is missing | Run `dotnet new list duskers`. If the three templates are absent, repeat [step 1](#generate-a-project) with the template package or the source. |
 | Game assemblies or BepInEx missing | Set `DUSKERS_GAME_DIR` to the folder containing `Duskers_Data` and `BepInEx` in the terminal where you build. |
-| `DuskersAPI.dll` missing | Install the development API in `BepInEx/plugins/DuskersAPI`. For a separate build, set `DUSKERS_API_PATH` to the full DLL path. |
+| `DuskersAPI.dll` missing | Install DuskersAPI 1.0.0 in `BepInEx/plugins/DuskersAPI`. For a separate build, set `DUSKERS_API_PATH` to the full DLL path. |
 | The build succeeds but the command is missing | [Check the loaded plugin, mission and command name](terminal-commands.md#my-command-is-missing). |
 
 For a one-time override, add `-p:GameDir="D:\Games\Duskers"` or

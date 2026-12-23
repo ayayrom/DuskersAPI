@@ -3,12 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 
 internal sealed record Scenario(string Name, bool Restore = false, bool Graphics = false,
-    bool Patcher = true, bool Keep = false, bool Proton = false)
+    bool Patcher = true, bool Keep = false, bool Proton = false, bool ReleasePackages = false)
 {
     internal bool ApiOnly => Name is "api-only" or "blocked";
     internal bool Campaign => Name.StartsWith("campaign", StringComparison.Ordinal);
     internal bool Reload => Name is "campaign-progress" or "campaign-maps" or "campaign-story" or "campaign-records";
-    internal string Label => Name + (Restore ? " + restore" : "") + (Patcher ? "" : " (without patcher)");
+    internal string Label => Name + (ReleasePackages ? " (release ZIPs)" : "") +
+        (Restore ? " + restore" : "") + (Patcher ? "" : " (without patcher)");
 
     private static readonly string[] Features =
     {
@@ -43,6 +44,7 @@ internal sealed record Scenario(string Name, bool Restore = false, bool Graphics
         Scenario ParseOne(HashSet<string> flags)
         {
             bool patcher = !flags.Remove("--no-patcher");
+            bool release = false;
             bool restore = flags.Remove("--restore-campaign");
             string name;
             if (flags.Remove("--api-only")) name = "api-only";
@@ -51,6 +53,11 @@ internal sealed record Scenario(string Name, bool Restore = false, bool Graphics
             else if (flags.Remove("--tutorial-only")) name = "tutorial-only";
             else if (flags.Remove("--examples")) name = "campaign-examples";
             else if (patcher && flags.Remove("--packages")) name = "campaign-packages";
+            else if (patcher && flags.Remove("--release-packages"))
+            {
+                release = true;
+                name = "campaign-packages";
+            }
             else if (flags.Remove("--campaign-only"))
             {
                 if (flags.Remove("--systems"))
@@ -74,7 +81,7 @@ internal sealed record Scenario(string Name, bool Restore = false, bool Graphics
             if (flags.Count != 0 || (restore && name is not ("campaign" or "campaign-generated" or "campaign-board")))
                 throw new ArgumentException("Unknown or incompatible options. Use --list for valid scenarios.");
             return new Scenario(name, restore, graphics || name is "campaign-assets" or "campaign-views",
-                patcher, keep, proton);
+                patcher, keep, proton, release);
         }
 
         if (!options.Remove("--suite")) return new[] { ParseOne(options) };

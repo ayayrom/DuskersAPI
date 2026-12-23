@@ -22,10 +22,14 @@ static class RunnerTests
             "Incomplete integration coverage");
         var custom = Scenario.Parse(new[] { "--keep", "--graphics", "--campaign-only", "--generated", "--restore-campaign" }).Single();
         Check(custom.Restore && custom.Graphics && custom.Keep && custom.Name == "campaign-generated", "Campaign options");
-        Check(Scenario.Parse(new[] { "--packages" }).Single().Name == "campaign-packages", "Package installation fixture");
+        Check(Scenario.Parse(new[] { "--packages" }).Single() is { Name: "campaign-packages", ReleasePackages: false },
+            "Package installation fixture");
+        Check(Scenario.Parse(new[] { "--release-packages" }).Single() is { Name: "campaign-packages", ReleasePackages: true },
+            "Release ZIP installation fixture");
         foreach (string command in new[] { "--campaign", "--api-only --blocked", "--profiles --no-patcher", "--suite --board",
             "--campaign-only --board --trade", "--systems", "--allocations", "--campaign-only --trade --restore-campaign",
-            "--packages --no-patcher", "--packages --examples" })
+            "--packages --no-patcher", "--packages --examples", "--release-packages --no-patcher",
+            "--packages --release-packages", "--release-packages --examples" })
         {
             try { Scenario.Parse(command.Split(' ')); }
             catch (ArgumentException) { continue; }

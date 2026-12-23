@@ -1,3 +1,4 @@
+#nullable enable
 using System.IO.Compression;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -5,7 +6,8 @@ using System.Text;
 
 internal static class PackageSet
 {
-    internal const string LoaderArchive = "BepInEx_win_x86_5.4.23.6.zip";
+    internal const string LoaderVersion = "5.4.23.6";
+    internal const string LoaderArchive = "BepInEx_win_x86_" + LoaderVersion + ".zip";
     internal const string LoaderHash = "A4024DAFACA5D3784097E34B3C2921415030C0B461E52F30053ED8914BE9622D";
     internal static string Cache(string root) => Path.Combine(root, "obj", "package-sources");
     internal static string Output(string root) => Path.Combine(root, "bin", "Release", "Thunderstore");
@@ -29,17 +31,26 @@ internal static class PackageSet
         }
     }
 
-    internal static Package[] Create(string root, string team, bool test = false)
+    private static Version VersionOf(string path, string name)
     {
-        byte[] Icon(string name) => File.ReadAllBytes(Path.Combine(Assets(root), "icons", name + ".png"));
-        string VersionOf(string name)
-        {
-            if (test) return "1.2.3";
-            var identity = AssemblyName.GetAssemblyName(PluginPath(root, name));
-            if (identity.Name != name || identity.Version == null) throw new InvalidDataException("Wrong assembly " + name);
-            return identity.Version.ToString(3);
-        }
+        var identity = AssemblyName.GetAssemblyName(path);
+        if (identity.Name != name || identity.Version == null) throw new InvalidDataException("Wrong assembly " + name);
+        return identity.Version;
+    }
+
+    internal static void CheckVersions(Version plugin, Version patcher)
+    {
+        if (plugin != patcher) throw new InvalidDataException($"DuskersAPI {plugin} and its patcher {patcher} must match.");
+    }
+
+    internal static Package[] Create(string root, string? team, bool test = false)
+    {
+        byte[] Icon(string name) => team == null ? Array.Empty<byte>() : File.ReadAllBytes(Path.Combine(Assets(root), "icons", name + ".png"));
+        Version PluginVersion(string name) => test ? new Version(1, 2, 3, 0) : VersionOf(PluginPath(root, name), name);
         byte[] Plugin(string name) => test ? Encoding.UTF8.GetBytes(name) : File.ReadAllBytes(PluginPath(root, name));
+        var apiVersion = PluginVersion("DuskersAPI");
+        string patcher = Path.Combine(root, "bin", "Release", "net35", "patchers", "DuskersAPI.Profiles.dll");
+        if (!test) CheckVersions(apiVersion, VersionOf(patcher, "DuskersAPI.Profiles"));
 
         var loader = new Package(team, "DuskersLoader", "5.4.2306",
             "BepInEx 5.4.23.6 with the MonoBehaviour startup setting for the 32-bit Windows build of Duskers.",
@@ -68,20 +79,22 @@ internal static class PackageSet
             "[Preloader.Entrypoint]\nAssembly = UnityEngine.dll\nType = MonoBehaviour\nMethod = .cctor\n"));
 
         const string install = "Close Duskers and merge the BepInEx folder into the game directory. ";
-        var api = new Package(team, "DuskersAPI", VersionOf("DuskersAPI"),
-            "Development build of the shared Duskers mod API with automatic save isolation and F3 plugin management.",
-            install + "Keep one copy of each DLL. On startup press F3 to verify the modded profile. " +
-            "This build writes to Duskers-Modded and disables Steam leaderboard and achievement writes. " +
-            "It still reports the version of the earlier release. Use the development DLLs from this package together.",
+        var api = new Package(team, "DuskersAPI", apiVersion.ToString(3),
+            "Shared Duskers mod API with automatic save isolation and F3 plugin management.",
+            $"Requires BepInEx {LoaderVersion} x86 with the MonoBehaviour entry point. " +
+            install + "Keep the plugin and patcher from this ZIP together. On startup press F3 to check for " +
+            $"DuskersAPI {apiVersion.ToString(3)} and the modded profile.\n\n" +
+            "Loading the API writes to Duskers-Modded and disables Steam leaderboard, statistics and achievement writes. " +
+            "Install Locator separately to try `whereis 1 2` in a mission.",
             Icon("DuskersAPI"), loader);
         api.Add("BepInEx/plugins/DuskersAPI/DuskersAPI.dll", Plugin("DuskersAPI"));
         api.Add("BepInEx/patchers/DuskersAPI/DuskersAPI.Profiles.dll", test ? "patcher"u8.ToArray() :
-            File.ReadAllBytes(Path.Combine(root, "bin", "Release", "net35", "patchers", "DuskersAPI.Profiles.dll")));
+            File.ReadAllBytes(patcher));
 
         Package Mod(string name, string description, string usage)
         {
-            var package = new Package(team, name, VersionOf(name), description, install +
-                "Requires the matching DuskersAPI development package.\n\n" + usage, Icon(name), api);
+            var package = new Package(team, name, PluginVersion(name).ToString(3), description, install +
+                $"Requires DuskersAPI {apiVersion.ToString(3)}.\n\n" + usage, Icon(name), api);
             package.Add($"BepInEx/plugins/{name}/{name}.dll", Plugin(name));
             return package;
         }
@@ -95,11 +108,18 @@ internal static class PackageSet
         };
     }
 
-    internal static void InstallFixture(string root, string game)
+    internal static void InstallFixture(string root, string game, bool release)
     {
         string output = Output(root);
-        var team = File.ReadAllText(Path.Combine(output, "team.txt")).Trim();
-        foreach (var package in Create(root, team))
-            package.ReadBack(Path.Combine(output, package.Name + ".zip"), game);
+        var team = release ? null : File.ReadAllText(Path.Combine(output, "team.txt")).Trim();
+        var packages = Create(root, team);
+        if (release)
+        {
+            var distribution = new Distribution(root, packages);
+            distribution.Verify();
+            output = distribution.Output;
+        }
+        foreach (var package in packages)
+            package.ReadBack(Path.Combine(output, package.FileName), game);
     }
 }

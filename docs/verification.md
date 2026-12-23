@@ -1,4 +1,4 @@
-# Test a development build
+# Test DuskersAPI
 
 Run these commands from the directory containing `DuskersAPI.csproj`
 with the .NET 10 SDK. Pick the smallest check that covers your change.
@@ -86,7 +86,8 @@ tests enable graphics automatically.
 | No arguments | Tutorial, commands, movement, doors, mission restart, profile reload and restore. Use `--tutorial-only` for just the first launch. |
 | `--api-only` or `--blocked` | Automatic protection and blocked-folder handling. Repeat with `--no-patcher`. |
 | `--profiles` | Load selections, dependency rules and recovery from a damaged selection |
-| `--packages` | Separately verify the [five local ZIPs](packaging.md) on a clean 32-bit Windows game copy |
+| `--release-packages` | Verify the [Windows release ZIPs](packaging.md#build-the-windows-release) in a clean game copy |
+| `--packages` | Verify the [local Thunderstore packages](packaging.md#install-the-zips) in a clean Windows game copy |
 | `--campaign-only --restore-campaign` | Board, extract, remove the supplier DLL, continue, restore and reactivate equipment |
 
 For the following checks, add **one** option after `--campaign-only`.

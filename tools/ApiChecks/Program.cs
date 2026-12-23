@@ -1,8 +1,12 @@
 if (args.Length == 3 && args[0] == "--capture")
 {
-    var items = Contract.Read(args[1]);
-    File.WriteAllText(args[2], string.Join("\n", items) + "\n");
-    Console.WriteLine("Recorded " + items.Length + " public entries.");
+    Capture(args[2], Contract.Read(args[1]));
+    return;
+}
+
+if (args is ["--capture-source", var file])
+{
+    Capture(file, ReferenceGuide.Check(false, null));
     return;
 }
 
@@ -13,17 +17,33 @@ if (args is ["--write"])
 }
 if (args.Length != 2 || args[0] is not ("--assembly" or "--portable"))
     throw new ArgumentException("Run from the repository root with --assembly <DuskersAPI.dll> or --portable <MissionTests.dll>.");
-var actual = Contract.Read(args[1], args[0] == "--portable").ToHashSet(StringComparer.Ordinal);
-foreach (var name in new[] { "0.2.1", "c388eb3" })
+bool portable = args[0] == "--portable";
+var actual = Contract.Read(args[1], portable).ToHashSet(StringComparer.Ordinal);
+Verify("0.2.1", actual);
+Verify("c388eb3", actual);
+// The test assembly only implements part of the game API. Inspect the real DLL for
+// the complete binary contract and check NET35 source on both CI platforms.
+if (!portable) Verify("1.0.0", actual);
+ContractTests.Run();
+var publicTypes = actual.Where(line => line.StartsWith("type DuskersAPI.", StringComparison.Ordinal))
+    .Select(line => line["type DuskersAPI.".Length..].Split(' ', '`')[0]);
+Verify("1.0.0.source", ReferenceGuide.Check(false, portable ? null : publicTypes));
+
+static void Verify(string name, ISet<string> current)
 {
     var expected = File.ReadAllLines(Path.Combine("tests", "contracts", name + ".txt"));
     if (expected.Length == 0) throw new InvalidDataException("Empty contract " + name);
-    var missing = expected.Where(line => !actual.Contains(line)).ToArray();
+    var missing = expected.Where(line => !current.Contains(line)).ToArray();
     if (missing.Length != 0)
         throw new InvalidOperationException($"Public API differences from {name}:\n" + string.Join("\n", missing));
     Console.WriteLine($"{expected.Length} public entries from {name} are compatible.");
 }
-ContractTests.Run();
-var publicTypes = actual.Where(line => line.StartsWith("type DuskersAPI.", StringComparison.Ordinal))
-    .Select(line => line["type DuskersAPI.".Length..].Split(' ', '`')[0]);
-ReferenceGuide.Check(false, args[0] == "--assembly" ? publicTypes : null);
+
+static void Capture(string path, ICollection<string> items)
+{
+    // Updating the reference must never replace a released compatibility baseline.
+    using var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+    using var writer = new StreamWriter(file) { NewLine = "\n" };
+    foreach (var item in items) writer.WriteLine(item);
+    Console.WriteLine($"Recorded {items.Count} public entries in {path}.");
+}

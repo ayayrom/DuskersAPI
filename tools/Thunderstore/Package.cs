@@ -11,22 +11,38 @@ internal sealed class Package
     internal static readonly string[] Names = { "DuskersLoader", "DuskersAPI", "Locator", "HazardWatch", "HoldPosition" };
 
     internal readonly string Name;
+    internal readonly string Version;
     internal readonly string Id;
+    internal readonly string FileName;
     private readonly SortedDictionary<string, byte[]> files = new(StringComparer.Ordinal);
 
-    internal Package(string team, string name, string version, string description, string instructions,
+    // A manual ZIP has a versioned filename and a unique instruction file. It has
+    // no Thunderstore namespace, manifest or icon to overwrite in the game folder.
+    internal Package(string? team, string name, string version, string description, string instructions,
         byte[] icon, Package? dependency = null)
     {
-        if (!Regex.IsMatch(team, @"\A[A-Za-z0-9](?:[A-Za-z0-9_]{0,62}[A-Za-z0-9])?\z") ||
+        if ((team != null && !Regex.IsMatch(team, @"\A[A-Za-z0-9](?:[A-Za-z0-9_]{0,62}[A-Za-z0-9])?\z")) ||
             !Names.Contains(name) || !Regex.IsMatch(version, @"\A[0-9]+\.[0-9]+\.[0-9]+\z") ||
             description.Length is < 1 or > 250 || string.IsNullOrWhiteSpace(instructions))
             throw new ArgumentException("Invalid team, package name, version or package text.");
+        Name = name;
+        Version = version;
+        string installGuide = team == null ? "INSTALL.md" : "docs/packaging.md#install-the-zips";
+        var guide = Encoding.UTF8.GetBytes(
+            $"# {name}\n\n{description}\n\n{instructions}\n\n[Installation guide]({Project}/blob/main/{installGuide})\n");
+        if (team == null)
+        {
+            Id = name == "DuskersLoader" ? $"{name}-{PackageSet.LoaderVersion}-win-x86" : $"{name}-{version}";
+            FileName = Id + ".zip";
+            Add(name + ".md", guide);
+            return;
+        }
         if (icon.Length < 33 || !icon.AsSpan(0, 8).SequenceEqual(new byte[] {137, 80, 78, 71, 13, 10, 26, 10}) ||
             !icon.AsSpan(12, 4).SequenceEqual("IHDR"u8) ||
             BinaryPrimitives.ReadInt32BigEndian(icon.AsSpan(16)) != 256 ||
             BinaryPrimitives.ReadInt32BigEndian(icon.AsSpan(20)) != 256)
             throw new ArgumentException("Expected a 256 by 256 PNG.");
-        Name = name;
+        FileName = name + ".zip";
         Id = $"{team}-{name}-{version}";
         Add("manifest.json", JsonSerializer.SerializeToUtf8Bytes(new
         {
@@ -34,8 +50,7 @@ internal sealed class Package
             dependencies = dependency == null ? Array.Empty<string>() : new[] { dependency.Id }
         }, new JsonSerializerOptions { WriteIndented = true }));
         Add("icon.png", icon);
-        Add("README.md", Encoding.UTF8.GetBytes(
-            $"# {name}\n\n{description}\n\n{instructions}\n\n[Installation and compatibility]({Project}/blob/main/docs/packaging.md)\n"));
+        Add("README.md", guide);
     }
 
     internal void Add(string path, byte[] contents)
@@ -48,7 +63,7 @@ internal sealed class Package
 
     internal void Write(string output)
     {
-        string path = Path.Combine(output, Name + ".zip");
+        string path = Path.Combine(output, FileName);
         string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {

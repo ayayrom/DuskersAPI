@@ -1,0 +1,20 @@
+<Project>
+  <!-- The API, profile patcher and portable plugin build share this version. -->
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <!-- BepInPlugin requires a compile-time string. Keep it in sync with the DLL. -->
+  <Target Name="GenerateDuskersApiVersion" BeforeTargets="CoreCompile"
+          Condition="'$(MSBuildProjectName)' == 'DuskersAPI' or '$(MSBuildProjectName)' == 'MissionTests'">
+    <PropertyGroup>
+      <_ApiVersionFile>$(IntermediateOutputPath)DuskersApiVersion.g.cs</_ApiVersionFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_ApiVersionFile)" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="namespace DuskersAPI { internal static class BuildVersion { internal const string Number = &quot;$(Version)&quot;%3B } }" />
+    <ItemGroup>
+      <Compile Include="$(_ApiVersionFile)" />
+      <FileWrites Include="$(_ApiVersionFile)" />
+    </ItemGroup>
+  </Target>
+</Project>

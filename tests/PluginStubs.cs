@@ -7,7 +7,12 @@ namespace BepInEx
     public sealed class BepInDependency : Attribute
     {
         public string Id { get; }
-        public BepInDependency(string id) => Id = id;
+        public Version MinimumVersion { get; }
+        public BepInDependency(string id, string minimumVersion)
+        {
+            Id = id;
+            MinimumVersion = new Version(minimumVersion);
+        }
     }
 
     public sealed class BepInPlugin : Attribute

@@ -2,6 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net35</TargetFramework>
   </PropertyGroup>
+  <Import Project="../../build/DuskersAPI.Version.props" />
   <Import Project="../../build/Duskers.Game.props" />
   <ItemGroup>
     <Compile Include="../Saves/LoadProfileStore.cs" Link="LoadProfileStore.cs" />

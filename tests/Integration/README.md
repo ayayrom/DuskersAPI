@@ -43,3 +43,18 @@ On failure, inspect `game/probe.log`, `game/BepInEx/LogOutput.log` and
 successful fixture. Never distribute the fixture or its game libraries.
 Windows with Duskers 1.205 is verified locally. Native Linux requires
 a local game copy and its BepInEx startup script.
+
+## Test the Windows 1.0.0 ZIPs
+
+Keep the original BepInEx x86 archive and replace the example path below.
+Run both commands from the same checkout.
+
+```powershell
+dotnet run --project tools/Thunderstore -c Release -- --release --loader "C:\Downloads\BepInEx_win_x86_5.4.23.6.zip"
+dotnet run --project tests/Integration/Runner -c Release -- --release-packages
+```
+
+The runner verifies checksums and DLLs, installs the loader, API, profile patcher and
+all three examples in a disposable copy and plays through extraction. Look
+for `1/1 Windows scenarios passed.` Use `--packages` for the separate
+[local Thunderstore packages](../../docs/packaging.md#install-the-zips).

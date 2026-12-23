@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net35</TargetFramework>
-    <Version>0.2.1</Version>
   </PropertyGroup>
 
+  <Import Project="build/DuskersAPI.Version.props" />
   <Import Project="build/Duskers.Game.props" />
 
   <ItemGroup>

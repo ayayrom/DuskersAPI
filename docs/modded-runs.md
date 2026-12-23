@@ -106,7 +106,7 @@ If the profile itself is missing or unusable, restore it as follows.
 
 ## For mod authors
 
-Declare `[BepInDependency(DuskersAPI.Plugin.PluginId)]`. Wait for
+Declare `[BepInDependency(DuskersAPI.Plugin.PluginId, "1.0.0")]`. Wait for
 [Setup](starters.md#how-to-use-the-examples) before reading
 `ModdedRun.ProfileDirectory`. It can be null in `Awake`. There's no need
 to call `ModdedRun.Enable()`. Existing calls check activation.

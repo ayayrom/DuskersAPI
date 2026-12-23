@@ -1,0 +1,1992 @@
+DuskersAPI.AchievementSpec public AchievementSpec(string title, string counter = null, int goal = 1);
+DuskersAPI.AchievementSpec public int Goal { get; }
+DuskersAPI.AchievementSpec public sealed class AchievementSpec
+DuskersAPI.AchievementSpec public string Counter { get; }
+DuskersAPI.AchievementSpec public string Title { get; }
+DuskersAPI.AchievementUnlock public DateTime UnlockedUtc { get; }
+DuskersAPI.AchievementUnlock public sealed class AchievementUnlock
+DuskersAPI.AchievementUnlock public string Id { get; }
+DuskersAPI.AchievementUnlock public string Title { get; }
+DuskersAPI.Achievements public static AchievementUnlock Get(AchievementId native);
+DuskersAPI.Achievements public static AchievementUnlock Get(string id);
+DuskersAPI.Achievements public static ActionResult Unlock(string id);
+DuskersAPI.Achievements public static ContentRegistry<AchievementSpec> Definitions { get; }
+DuskersAPI.Achievements public static GameEvent<AchievementUnlock> Unlocked { get; }
+DuskersAPI.Achievements public static class Achievements
+DuskersAPI.ActionRequest public ActionResult Result { get; }
+DuskersAPI.ActionRequest public object Target { get; }
+DuskersAPI.ActionRequest public sealed class ActionRequest : Cancellable
+DuskersAPI.ActionRequest public string Name { get; }
+DuskersAPI.ActionResult public ActionStatus Status { get; }
+DuskersAPI.ActionResult public bool Succeeded { get; }
+DuskersAPI.ActionResult public override string ToString();
+DuskersAPI.ActionResult public sealed class ActionResult
+DuskersAPI.ActionResult public static ActionResult Reject(string reason, ActionStatus status = ActionStatus.Invalid);
+DuskersAPI.ActionResult public static readonly ActionResult Success;
+DuskersAPI.ActionResult public string Reason { get; }
+DuskersAPI.ActionStatus Cancelled = 4
+DuskersAPI.ActionStatus Failed = 5
+DuskersAPI.ActionStatus Invalid = 1
+DuskersAPI.ActionStatus Stale = 3
+DuskersAPI.ActionStatus Success = 0
+DuskersAPI.ActionStatus Unavailable = 2
+DuskersAPI.ActionStatus public enum ActionStatus
+DuskersAPI.ActivationRequest public ModItem Item { get; }
+DuskersAPI.ActivationRequest public object Target { get; }
+DuskersAPI.ActivationRequest public sealed class ActivationRequest : Cancellable
+DuskersAPI.Aliases public static ActionResult OpenEditor();
+DuskersAPI.Aliases public static CommandAlias Find(string name);
+DuskersAPI.Aliases public static CommandAlias Register(ModContext owner, string name, string template);
+DuskersAPI.Aliases public static CommandAlias[] Registered { get; }
+DuskersAPI.Aliases public static CommandDefinition[] Player { get; }
+DuskersAPI.Aliases public static class Aliases
+DuskersAPI.Api public static GameEvent<Change<string>> CampaignChanged { get; }
+DuskersAPI.Api public static GameEvent<Change<string>> SceneChanged { get; }
+DuskersAPI.Api public static GameEvent<MissionSnapshot> MissionLoaded { get; }
+DuskersAPI.Api public static GameEvent<MissionSnapshot> MissionStarted { get; }
+DuskersAPI.Api public static GameEvent<MissionSnapshot> MissionUnloaded { get; }
+DuskersAPI.Api public static GameEvent<Version> Ready { get; }
+DuskersAPI.Api public static GameEvent<Version> ShuttingDown { get; }
+DuskersAPI.Api public static Version Version { get; }
+DuskersAPI.Api public static bool IsCompatible(Version minimum, string gameVersion = null);
+DuskersAPI.Api public static bool IsReady { get; }
+DuskersAPI.Api public static bool MeasureHandlers { get; }
+DuskersAPI.Api public static bool MeasureHandlers { set; }
+DuskersAPI.Api public static bool Supports(string feature);
+DuskersAPI.Api public static bool TraceEvents { get; }
+DuskersAPI.Api public static bool TraceEvents { set; }
+DuskersAPI.Api public static class Api
+DuskersAPI.Api public static string GameVersion { get; }
+DuskersAPI.Api public static string[] Errors { get; }
+DuskersAPI.Api public static string[] Features { get; }
+DuskersAPI.Api public static string[] RecentEvents { get; }
+DuskersAPI.AssetScope public AssetBundle LoadBundle(string path);
+DuskersAPI.AssetScope public AssetScope(ModContext owner, bool keepAcrossScenes = false);
+DuskersAPI.AssetScope public AudioClip CreateAudio(string name, float[] samples, int rate, int channels = 1);
+DuskersAPI.AssetScope public AudioClip LoadWave(string name, byte[] data);
+DuskersAPI.AssetScope public GameObject Model(Vector3[] vertices, int[] triangles, Material material, Vector2[] uv = null);
+DuskersAPI.AssetScope public GameObject Spawn(GameObject prefab, Vector3 position, Quaternion rotation);
+DuskersAPI.AssetScope public Material CreateMaterial(Shader shader, Texture texture = null, Color? color = null);
+DuskersAPI.AssetScope public ParticleSystem Burst(Vector3 position, Material material, Color color, int count = 12, float seconds = 1);
+DuskersAPI.AssetScope public SoundTrack Play(AudioClip clip, SoundChannel channel = SoundChannel.Effects, float volume = 1, bool? loop = null, Vector3? position = null, float range = 30);
+DuskersAPI.AssetScope public Sprite CreateSprite(Texture2D texture, float pixelsPerUnit = 100);
+DuskersAPI.AssetScope public Texture2D LoadTexture(byte[] image);
+DuskersAPI.AssetScope public bool IsDisposed { get; }
+DuskersAPI.AssetScope public bool KeepAcrossScenes { get; }
+DuskersAPI.AssetScope public int Theme(GameObject panel, PanelStyle style, Graphic background = null);
+DuskersAPI.AssetScope public sealed class AssetScope : IDisposable
+DuskersAPI.AssetScope public void Dispose();
+DuskersAPI.AssetScope public void Skin(DroneHandle drone, Texture texture, CameraMode? view = null);
+DuskersAPI.BoardBrush public delegate void BoardBrush(ShipBoard board, int column, int row)
+DuskersAPI.BoardKind Corridor = 1
+DuskersAPI.BoardKind Defense = 6
+DuskersAPI.BoardKind FuelAccess = 3
+DuskersAPI.BoardKind PowerInlet = 2
+DuskersAPI.BoardKind Room = 0
+DuskersAPI.BoardKind SubSystem = 7
+DuskersAPI.BoardKind Terminal = 5
+DuskersAPI.BoardKind Vent = 4
+DuskersAPI.BoardKind public enum BoardKind
+DuskersAPI.BoardPart public BoardKind Kind { get; }
+DuskersAPI.BoardPart public Dictionary<string, string> Metadata { get; }
+DuskersAPI.BoardPart public bool Covers(int x, int y);
+DuskersAPI.BoardPart public bool IsAirlock { get; }
+DuskersAPI.BoardPart public bool StartingAirlock { get; }
+DuskersAPI.BoardPart public bool StartingAirlock { set; }
+DuskersAPI.BoardPart public bool Vertical { get; }
+DuskersAPI.BoardPart public int Height { get; }
+DuskersAPI.BoardPart public int PowerGrid { get; }
+DuskersAPI.BoardPart public int PowerGrid { set; }
+DuskersAPI.BoardPart public int Right { get; }
+DuskersAPI.BoardPart public int Top { get; }
+DuskersAPI.BoardPart public int Width { get; }
+DuskersAPI.BoardPart public int X { get; }
+DuskersAPI.BoardPart public int Y { get; }
+DuskersAPI.BoardPart public sealed class BoardPart
+DuskersAPI.BoardPart public string First { get; }
+DuskersAPI.BoardPart public string Id { get; }
+DuskersAPI.BoardPart public string Second { get; }
+DuskersAPI.BoardSide Bottom = 2
+DuskersAPI.BoardSide Left = 0
+DuskersAPI.BoardSide Right = 1
+DuskersAPI.BoardSide Top = 3
+DuskersAPI.BoardSide public enum BoardSide
+DuskersAPI.BoardTile Airlock = 4
+DuskersAPI.BoardTile Device = 5
+DuskersAPI.BoardTile Floor = 2
+DuskersAPI.BoardTile Passage = 3
+DuskersAPI.BoardTile Space = 0
+DuskersAPI.BoardTile Wall = 1
+DuskersAPI.BoardTile public enum BoardTile
+DuskersAPI.Boarding public static ActionResult Assign(IDrone member, int slot);
+DuskersAPI.Boarding public static ActionResult Open();
+DuskersAPI.Boarding public static ActionResult Ready(bool acknowledgeWarnings = false);
+DuskersAPI.Boarding public static DungeonInfo Target { get; }
+DuskersAPI.Boarding public static GameEvent<BoardingCheck> Checking { get; }
+DuskersAPI.Boarding public static GameEvent<Deployment> Deploying { get; }
+DuskersAPI.Boarding public static IDrone[] Roster { get; }
+DuskersAPI.Boarding public static bool Preparing { get; }
+DuskersAPI.Boarding public static class Boarding
+DuskersAPI.BoardingCheck public IDrone[] Roster { get; }
+DuskersAPI.BoardingCheck public ShipReport Target { get; }
+DuskersAPI.BoardingCheck public bool Acknowledged { get; }
+DuskersAPI.BoardingCheck public sealed class BoardingCheck : Cancellable
+DuskersAPI.BoardingCheck public string[] Warnings { get; }
+DuskersAPI.BoardingCheck public void Warn(string message);
+DuskersAPI.Boards public static ActionResult Apply(DungeonInfo ship, ShipBoard board);
+DuskersAPI.Boards public static ActionResult ReplaceDraft(ShipBoard board);
+DuskersAPI.Boards public static ActionResult Select(DungeonInfo ship, string id, int layoutSeed, int salvageSeed);
+DuskersAPI.Boards public static ActionResult SetBrush(int size);
+DuskersAPI.Boards public static ContentRegistry<BoardBrush> Brushes { get; }
+DuskersAPI.Boards public static ContentRegistry<ShipScenario> Scenarios { get; }
+DuskersAPI.Boards public static GameEvent<EncounterChoice> Choosing { get; }
+DuskersAPI.Boards public static GameEvent<ScenarioRun> Ended { get; }
+DuskersAPI.Boards public static GameEvent<ScenarioRun> Started { get; }
+DuskersAPI.Boards public static ScenarioRun Current { get; }
+DuskersAPI.Boards public static ShipBoard Paint(ShipBoard original, string brushId, int column, int row);
+DuskersAPI.Boards public static ShipBoard Read(DungeonInfo ship);
+DuskersAPI.Boards public static ShipBoard ReadEditor();
+DuskersAPI.Boards public static bool EditorOpen { get; }
+DuskersAPI.Boards public static class Boards
+DuskersAPI.Campaign public static ActionResult Discover(DroneUpgradeType type);
+DuskersAPI.Campaign public static ActionResult Evaluate();
+DuskersAPI.Campaign public static ActionResult IncreaseThreat();
+DuskersAPI.Campaign public static ActionResult Reset(CampaignReset scope, int? seed = null);
+DuskersAPI.Campaign public static ActionResult StartSeeded(int seed);
+DuskersAPI.Campaign public static CampaignOutcome Outcome { get; }
+DuskersAPI.Campaign public static DifficultyPreset Difficulty { get; }
+DuskersAPI.Campaign public static DroneUpgradeType[] KnownUpgrades { get; }
+DuskersAPI.Campaign public static GameEvent<CampaignDecision> Ended { get; }
+DuskersAPI.Campaign public static GameEvent<CampaignDecision> Evaluating { get; }
+DuskersAPI.Campaign public static GameEvent<Change<int>> DaysChanged { get; }
+DuskersAPI.Campaign public static GameEvent<Change<int>> ThreatChanged { get; }
+DuskersAPI.Campaign public static GameEvent<DroneUpgradeType> Discovered { get; }
+DuskersAPI.Campaign public static GameEvent<LocalPlayer> MapReady { get; }
+DuskersAPI.Campaign public static GameEvent<LocalPlayer> Started { get; }
+DuskersAPI.Campaign public static GameEvent<ResetRequest> ResetStarted { get; }
+DuskersAPI.Campaign public static GameEvent<ResetRequest> Resetting { get; }
+DuskersAPI.Campaign public static GameModeEnum Mode { get; }
+DuskersAPI.Campaign public static bool Knows(DroneUpgradeType type);
+DuskersAPI.Campaign public static bool Seeded { get; }
+DuskersAPI.Campaign public static class Campaign
+DuskersAPI.Campaign public static event Action<SaveEvent> Loaded;
+DuskersAPI.Campaign public static event Action<SaveEvent> Saved;
+DuskersAPI.Campaign public static int BestDays { get; }
+DuskersAPI.Campaign public static int DaysAlive { get; }
+DuskersAPI.Campaign public static int GalaxySeed { get; }
+DuskersAPI.Campaign public static int ThreatLevel { get; }
+DuskersAPI.Campaign public static int UniverseDays { get; }
+DuskersAPI.Campaign public static int UniverseSeed { get; }
+DuskersAPI.Campaign public static string EndReason { get; }
+DuskersAPI.Campaign public static string Id { get; }
+DuskersAPI.CampaignDecision public CampaignDecision();
+DuskersAPI.CampaignDecision public CampaignOutcome Outcome { get; }
+DuskersAPI.CampaignDecision public bool Conclude(CampaignOutcome outcome, string reason);
+DuskersAPI.CampaignDecision public int Days { get; }
+DuskersAPI.CampaignDecision public sealed class CampaignDecision
+DuskersAPI.CampaignDecision public string Reason { get; }
+DuskersAPI.CampaignOutcome Active = 0
+DuskersAPI.CampaignOutcome Defeat = 2
+DuskersAPI.CampaignOutcome Victory = 1
+DuskersAPI.CampaignOutcome public enum CampaignOutcome
+DuskersAPI.CampaignReset Galaxy = 1
+DuskersAPI.CampaignReset Player = 0
+DuskersAPI.CampaignReset Universe = 2
+DuskersAPI.CampaignReset public enum CampaignReset
+DuskersAPI.Cancellable public Cancellable();
+DuskersAPI.Cancellable public bool IsCancelled { get; }
+DuskersAPI.Cancellable public class Cancellable
+DuskersAPI.Cancellable public string Reason { get; }
+DuskersAPI.Cancellable public void Cancel(string reason);
+DuskersAPI.Cargo public static ActionResult Add(Supply resource, int delta);
+DuskersAPI.Cargo public static ActionResult Discard(IInventoryItem item);
+DuskersAPI.Cargo public static ActionResult Equip(IDrone drone, int slot, BaseDroneUpgrade item);
+DuskersAPI.Cargo public static ActionResult Resize(int slotsPerCategory);
+DuskersAPI.Cargo public static ActionResult Set(Supply resource, int amount);
+DuskersAPI.Cargo public static ActionResult Unequip(IDrone drone, int slot);
+DuskersAPI.Cargo public static GameEvent<CargoChange> Changed { get; }
+DuskersAPI.Cargo public static GameEvent<GathererUpgrade> FuelCollected { get; }
+DuskersAPI.Cargo public static GameEvent<LootItem> Collected { get; }
+DuskersAPI.Cargo public static IInventoryItem[] Items { get; }
+DuskersAPI.Cargo public static Inventory Native { get; }
+DuskersAPI.Cargo public static bool Available { get; }
+DuskersAPI.Cargo public static class Cargo
+DuskersAPI.Cargo public static int Capacity { get; }
+DuskersAPI.Cargo public static int Count(InventoryTypeEnum category);
+DuskersAPI.Cargo public static int Get(Supply resource);
+DuskersAPI.Cargo public static int Limit(Supply resource);
+DuskersAPI.Cargo public static int RationsToNextDerelict { get; }
+DuskersAPI.CargoChange public Inventory Inventory { get; }
+DuskersAPI.CargoChange public Supply? Resource { get; }
+DuskersAPI.CargoChange public int Current { get; }
+DuskersAPI.CargoChange public int Previous { get; }
+DuskersAPI.CargoChange public sealed class CargoChange
+DuskersAPI.ChallengeLevel Easy = 1
+DuskersAPI.ChallengeLevel Hard = 2
+DuskersAPI.ChallengeLevel Normal = 0
+DuskersAPI.ChallengeLevel public enum ChallengeLevel
+DuskersAPI.ChallengeOutcome Abandoned = 4
+DuskersAPI.ChallengeOutcome Active = 0
+DuskersAPI.ChallengeOutcome Expired = 3
+DuskersAPI.ChallengeOutcome Failed = 2
+DuskersAPI.ChallengeOutcome Won = 1
+DuskersAPI.ChallengeOutcome public enum ChallengeOutcome
+DuskersAPI.ChallengePeriod Daily = 1
+DuskersAPI.ChallengePeriod Open = 0
+DuskersAPI.ChallengePeriod Weekly = 2
+DuskersAPI.ChallengePeriod public enum ChallengePeriod
+DuskersAPI.ChallengeRules public ChallengePeriod Period { get; }
+DuskersAPI.ChallengeRules public ChallengeRules(string title, ChallengePeriod period, int goal, int maxMissions = 0, int maxSeconds = 0, bool requireSeed = false, int attempts = 0);
+DuskersAPI.ChallengeRules public bool RequireSeed { get; }
+DuskersAPI.ChallengeRules public int Attempts { get; }
+DuskersAPI.ChallengeRules public int Goal { get; }
+DuskersAPI.ChallengeRules public int MaxMissions { get; }
+DuskersAPI.ChallengeRules public int MaxSeconds { get; }
+DuskersAPI.ChallengeRules public sealed class ChallengeRules
+DuskersAPI.ChallengeRules public string Title { get; }
+DuskersAPI.ChallengeRun public ChallengeOutcome Outcome { get; }
+DuskersAPI.ChallengeRun public DateTime EndsUtc { get; }
+DuskersAPI.ChallengeRun public DateTime StartedUtc { get; }
+DuskersAPI.ChallengeRun public DateTime? FinishedUtc { get; }
+DuskersAPI.ChallengeRun public int Attempt { get; }
+DuskersAPI.ChallengeRun public int Goal { get; }
+DuskersAPI.ChallengeRun public int Missions { get; }
+DuskersAPI.ChallengeRun public int Progress { get; }
+DuskersAPI.ChallengeRun public int Score { get; }
+DuskersAPI.ChallengeRun public int Seconds { get; }
+DuskersAPI.ChallengeRun public int Seed { get; }
+DuskersAPI.ChallengeRun public sealed class ChallengeRun
+DuskersAPI.ChallengeRun public string CampaignId { get; }
+DuskersAPI.ChallengeRun public string Id { get; }
+DuskersAPI.ChallengeRun public string Pilot { get; }
+DuskersAPI.ChallengeRun public string Window { get; }
+DuskersAPI.ChallengeScoring public ChallengeRun Run { get; }
+DuskersAPI.ChallengeScoring public MissionSummary Mission { get; }
+DuskersAPI.ChallengeScoring public bool Failed { get; }
+DuskersAPI.ChallengeScoring public bool Failed { set; }
+DuskersAPI.ChallengeScoring public int Points { get; }
+DuskersAPI.ChallengeScoring public int Points { set; }
+DuskersAPI.ChallengeScoring public int Progress { get; }
+DuskersAPI.ChallengeScoring public int Progress { set; }
+DuskersAPI.ChallengeScoring public sealed class ChallengeScoring
+DuskersAPI.ChallengeWindow public ChallengePeriod Period { get; }
+DuskersAPI.ChallengeWindow public ChallengeWindow(string id, ChallengePeriod period, DateTime nowUtc);
+DuskersAPI.ChallengeWindow public DateTime EndsUtc { get; }
+DuskersAPI.ChallengeWindow public int Seed { get; }
+DuskersAPI.ChallengeWindow public sealed class ChallengeWindow
+DuskersAPI.ChallengeWindow public string Key { get; }
+DuskersAPI.Challenges public static ActionResult Abandon();
+DuskersAPI.Challenges public static ActionResult Credit(int points, int progress = 0);
+DuskersAPI.Challenges public static ActionResult Launch(string id, string pilot);
+DuskersAPI.Challenges public static ActionResult Start(string id, string pilot);
+DuskersAPI.Challenges public static ChallengePeriod NativePeriod { get; }
+DuskersAPI.Challenges public static ChallengeRun Current { get; }
+DuskersAPI.Challenges public static ChallengeRun[] Leaderboard(string id, string window = null);
+DuskersAPI.Challenges public static ChallengeWindow Window(string id);
+DuskersAPI.Challenges public static ContentRegistry<ChallengeRules> Rules { get; }
+DuskersAPI.Challenges public static GameEvent<ChallengeRun> Changed { get; }
+DuskersAPI.Challenges public static GameEvent<ChallengeRun> Completed { get; }
+DuskersAPI.Challenges public static GameEvent<ChallengeRun> Started { get; }
+DuskersAPI.Challenges public static GameEvent<ChallengeScoring> Scoring { get; }
+DuskersAPI.Challenges public static class Challenges
+DuskersAPI.Challenges public static int DailyHiddenScrap { get; }
+DuskersAPI.Challenges public static int DailySentryScrap { get; }
+DuskersAPI.Challenges public static int WeeklySeconds { get; }
+DuskersAPI.Change<T> public T After { get; }
+DuskersAPI.Change<T> public T Before { get; }
+DuskersAPI.Change<T> public sealed class Change<T>
+DuskersAPI.Combat public static ActionResult Area(Vector2 center, float radius, float damage, DamageType type = DamageType.Splash, ICombatTarget source = null, string damageId = null, Predicate<ICombatTarget> include = null, bool falloff = true);
+DuskersAPI.Combat public static ActionResult Fire(string id, ICombatTarget source, ICombatTarget target, out Shot shot);
+DuskersAPI.Combat public static ActionResult Hit(IDamagableObject target, float amount, DamageType type = DamageType.Physical, ICombatTarget source = null, string damageId = null);
+DuskersAPI.Combat public static ActionResult Stun(ICombatTarget target, float seconds);
+DuskersAPI.Combat public static ContentRegistry<DamageSpec> Types { get; }
+DuskersAPI.Combat public static ContentRegistry<WeaponSpec> Weapons { get; }
+DuskersAPI.Combat public static GameEvent<DamageHit> AfterDamage { get; }
+DuskersAPI.Combat public static GameEvent<DamageHit> BeforeDamage { get; }
+DuskersAPI.Combat public static GameEvent<DamageHit> Destroyed { get; }
+DuskersAPI.Combat public static GameEvent<Shot> Ended { get; }
+DuskersAPI.Combat public static GameEvent<Shot> Launched { get; }
+DuskersAPI.Combat public static GameEvent<Shot> Moving { get; }
+DuskersAPI.Combat public static ICombatTarget[] Targets(Vector2 center, float radius);
+DuskersAPI.Combat public static IDisposable Resist(ModContext owner, Predicate<DamageHit> applies, float fraction, int priority = 0);
+DuskersAPI.Combat public static class Combat
+DuskersAPI.Combat public static float Cooldown(string id, ICombatTarget source);
+DuskersAPI.CommandAlias public bool Active { get; }
+DuskersAPI.CommandAlias public sealed class CommandAlias : IDisposable
+DuskersAPI.CommandAlias public string Name { get; }
+DuskersAPI.CommandAlias public string OwnerId { get; }
+DuskersAPI.CommandAlias public string Template { get; }
+DuskersAPI.CommandAlias public void Dispose();
+DuskersAPI.CommandAlias public void Set(string template);
+DuskersAPI.CommandContext public MissionSnapshot Mission { get; }
+DuskersAPI.CommandContext public ReadOnlyCollection<int> DroneNumbers { get; }
+DuskersAPI.CommandContext public ReadOnlyCollection<string> Arguments { get; }
+DuskersAPI.CommandContext public bool CheckArgumentCount(int minimum, int maximum);
+DuskersAPI.CommandContext public bool Confirm(string question);
+DuskersAPI.CommandContext public bool IsConfirmed { get; }
+DuskersAPI.CommandContext public bool IsPartOfSequence { get; }
+DuskersAPI.CommandContext public bool TryGetDrones(out ReadOnlyCollection<DroneInfo> drones);
+DuskersAPI.CommandContext public sealed class CommandContext
+DuskersAPI.CommandContext public string Name { get; }
+DuskersAPI.CommandContext public string RawCommandLine { get; }
+DuskersAPI.CommandContext public void Alert(string message);
+DuskersAPI.CommandContext public void Reply(string message);
+DuskersAPI.CommandExecution public bool ConfirmationRequested { get; }
+DuskersAPI.CommandExecution public bool Confirmed { get; }
+DuskersAPI.CommandExecution public bool Handled { get; }
+DuskersAPI.CommandExecution public bool IsPartOfSequence { get; }
+DuskersAPI.CommandExecution public bool Queued { get; }
+DuskersAPI.CommandExecution public sealed class CommandExecution : Cancellable
+DuskersAPI.CommandExecution public string Name { get; }
+DuskersAPI.CommandExecution public string Text { get; }
+DuskersAPI.CommandLine public bool FromApi { get; }
+DuskersAPI.CommandLine public sealed class CommandLine : Cancellable
+DuskersAPI.CommandLine public string Original { get; }
+DuskersAPI.CommandLine public string Text { get; }
+DuskersAPI.CommandLine public string Text { set; }
+DuskersAPI.ContentId public static bool IsValid(string id);
+DuskersAPI.ContentId public static class ContentId
+DuskersAPI.ContentId public static string Create(string pluginId, string name);
+DuskersAPI.ContentRef<T> public T Value { get; }
+DuskersAPI.ContentRef<T> public bool IsMissing { get; }
+DuskersAPI.ContentRef<T> public sealed class ContentRef<T> where T : class
+DuskersAPI.ContentRef<T> public string Id { get; }
+DuskersAPI.ContentRegistry<T> public ContentRef<T> Reference(string id, T fallback = null);
+DuskersAPI.ContentRegistry<T> public ContentRegistry();
+DuskersAPI.ContentRegistry<T> public IDisposable Load(ModContext owner, string path, ContentSchema schema, Func<ContentRow, T> create);
+DuskersAPI.ContentRegistry<T> public IDisposable Override(ModContext owner, string id, T value, int priority = 0);
+DuskersAPI.ContentRegistry<T> public IDisposable Register(ModContext owner, string name, T value);
+DuskersAPI.ContentRegistry<T> public T Get(string id);
+DuskersAPI.ContentRegistry<T> public sealed class ContentRegistry<T> where T : class
+DuskersAPI.ContentRegistry<T> public string[] Ids { get; }
+DuskersAPI.ContentRegistry<T> public string[] Providers(string id);
+DuskersAPI.ContentRow public bool Flag(string key);
+DuskersAPI.ContentRow public float Number(string key);
+DuskersAPI.ContentRow public int Column { get; }
+DuskersAPI.ContentRow public int Integer(string key);
+DuskersAPI.ContentRow public int Line { get; }
+DuskersAPI.ContentRow public int Priority { get; }
+DuskersAPI.ContentRow public sealed class ContentRow
+DuskersAPI.ContentRow public string Name { get; }
+DuskersAPI.ContentRow public string OverrideId { get; }
+DuskersAPI.ContentRow public string Path { get; }
+DuskersAPI.ContentRow public string this[string key] { get; }
+DuskersAPI.ContentSchema public ContentRow[] Read(string path);
+DuskersAPI.ContentSchema public ContentSchema Flag(string name, bool? fallback = null);
+DuskersAPI.ContentSchema public ContentSchema Integer(string name, int min, int max, int? fallback = null);
+DuskersAPI.ContentSchema public ContentSchema Number(string name, float min, float max, float? fallback = null);
+DuskersAPI.ContentSchema public ContentSchema Reference(string name, string fallback = null);
+DuskersAPI.ContentSchema public ContentSchema Text(string name, string fallback = null);
+DuskersAPI.ContentSchema public ContentSchema(int version = 1);
+DuskersAPI.ContentSchema public sealed class ContentSchema
+DuskersAPI.ContentState public ContentRef<T> Resolve<T>(ContentRegistry<T> registry, T fallback = null) where T : class;
+DuskersAPI.ContentState public ContentState(string id, int schema = 1);
+DuskersAPI.ContentState public float Number(string key, float missing = 0);
+DuskersAPI.ContentState public int Integer(string key, int missing = 0);
+DuskersAPI.ContentState public int Schema { get; }
+DuskersAPI.ContentState public sealed class ContentState
+DuskersAPI.ContentState public static ContentState Parse(string text);
+DuskersAPI.ContentState public string Id { get; }
+DuskersAPI.ContentState public string Serialize();
+DuskersAPI.ContentState public string this[string key] { get; }
+DuskersAPI.ContentState public string this[string key] { set; }
+DuskersAPI.ContentState public string[] Keys { get; }
+DuskersAPI.ContentState public void Set(string key, float value);
+DuskersAPI.ContentState public void Set(string key, int value);
+DuskersAPI.Controls public static GameEvent<Change<InputLayer>> FocusChanged { get; }
+DuskersAPI.Controls public static IDisposable Capture(ModContext owner);
+DuskersAPI.Controls public static InputLayer Focus { get; }
+DuskersAPI.Controls public static Shortcut Bind(ModContext owner, string name, KeyCode key, Action<Shortcut> pressed, InputLayer layers = InputLayer.Gameplay, KeyModifiers modifiers = KeyModifiers.None, int priority = 0);
+DuskersAPI.Controls public static Shortcut[] Bindings { get; }
+DuskersAPI.Controls public static bool Press(KeyCode key, KeyModifiers modifiers = KeyModifiers.None);
+DuskersAPI.Controls public static class Controls
+DuskersAPI.Controls public static string CapturedBy { get; }
+DuskersAPI.CounterChange public SaveScope Scope { get; }
+DuskersAPI.CounterChange public int After { get; }
+DuskersAPI.CounterChange public int Before { get; }
+DuskersAPI.CounterChange public sealed class CounterChange
+DuskersAPI.CounterChange public string Id { get; }
+DuskersAPI.DamageHit public DamageType Type { get; }
+DuskersAPI.DamageHit public ICombatTarget Attacker { get; }
+DuskersAPI.DamageHit public IDamagableObject Target { get; }
+DuskersAPI.DamageHit public float Amount { get; }
+DuskersAPI.DamageHit public float Amount { set; }
+DuskersAPI.DamageHit public float HealthAfter { get; }
+DuskersAPI.DamageHit public float HealthBefore { get; }
+DuskersAPI.DamageHit public float Requested { get; }
+DuskersAPI.DamageHit public sealed class DamageHit : Cancellable
+DuskersAPI.DamageHit public string DamageId { get; }
+DuskersAPI.DamageSpec public DamageSpec(DamageType type, float stunSeconds = 0, float impulse = 0);
+DuskersAPI.DamageSpec public DamageType Type { get; }
+DuskersAPI.DamageSpec public float Impulse { get; }
+DuskersAPI.DamageSpec public float StunSeconds { get; }
+DuskersAPI.DamageSpec public sealed class DamageSpec
+DuskersAPI.DeployableHandle public ActionResult Deactivate();
+DuskersAPI.DeployableHandle public ActionResult Detonate();
+DuskersAPI.DeployableHandle public ActionResult SetConnection(bool connected);
+DuskersAPI.DeployableHandle public DropItemType Kind { get; }
+DuskersAPI.DeployableHandle public MotionReading Motion { get; }
+DuskersAPI.DeployableHandle public RoomHandle Room { get; }
+DuskersAPI.DeployableHandle public Vector3 Position { get; }
+DuskersAPI.DeployableHandle public bool Active { get; }
+DuskersAPI.DeployableHandle public bool Connected { get; }
+DuskersAPI.DeployableHandle public bool InSpace { get; }
+DuskersAPI.DeployableHandle public float? Health { get; }
+DuskersAPI.DeployableHandle public sealed class DeployableHandle : MissionObject<DropableItem>
+DuskersAPI.Deployables public static DeployableHandle[] All { get; }
+DuskersAPI.Deployables public static GameEvent<DeployableHandle> ConnectionChanged { get; }
+DuskersAPI.Deployables public static GameEvent<DeployableHandle> Placed { get; }
+DuskersAPI.Deployables public static class Deployables
+DuskersAPI.Deployment public ActionResult Place(DroneHandle drone, RoomHandle room, float? heading = null);
+DuskersAPI.Deployment public DungeonInfo Ship { get; }
+DuskersAPI.Deployment public sealed class Deployment
+DuskersAPI.Derelicts public static ActionResult Configure(DungeonInfo ship, string name = null, int? age = null, HullIntegrity? hull = null, bool? quarantined = null);
+DuskersAPI.Derelicts public static GameEvent<ShipReport> Changed { get; }
+DuskersAPI.Derelicts public static ShipReport Inspect(DungeonInfo ship);
+DuskersAPI.Derelicts public static class Derelicts
+DuskersAPI.DeviceHandle public ActionResult Configure(TerminalFeatures features);
+DuskersAPI.DeviceHandle public ActionResult Connect(bool connected = true);
+DuskersAPI.DeviceHandle public ActionResult ControlDefense(DeviceHandle defense, bool armed);
+DuskersAPI.DeviceHandle public ActionResult Damage(float amount, DamageType type = DamageType.Physical);
+DuskersAPI.DeviceHandle public ActionResult Repair();
+DuskersAPI.DeviceHandle public ActionResult Scan(out RoomScan[] results, RoomHandle target = null);
+DuskersAPI.DeviceHandle public ActionResult SetArmed(bool armed);
+DuskersAPI.DeviceHandle public ActionResult SetReceiver(bool online);
+DuskersAPI.DeviceHandle public ActionResult Survey();
+DuskersAPI.DeviceHandle public RoomHandle Room { get; }
+DuskersAPI.DeviceHandle public TerminalFeatures Features { get; }
+DuskersAPI.DeviceHandle public bool Armed { get; }
+DuskersAPI.DeviceHandle public bool CanRepair { get; }
+DuskersAPI.DeviceHandle public bool Connected { get; }
+DuskersAPI.DeviceHandle public bool Destroyed { get; }
+DuskersAPI.DeviceHandle public bool Powered { get; }
+DuskersAPI.DeviceHandle public bool Responding { get; }
+DuskersAPI.DeviceHandle public float? Health { get; }
+DuskersAPI.DeviceHandle public sealed class DeviceHandle : MissionObject<RoomItem>
+DuskersAPI.Devices public static DeviceHandle[] Defenses { get; }
+DuskersAPI.Devices public static DeviceHandle[] Receivers { get; }
+DuskersAPI.Devices public static DeviceHandle[] Terminals { get; }
+DuskersAPI.Devices public static GameEvent<DeviceHandle> Changed { get; }
+DuskersAPI.Devices public static class Devices
+DuskersAPI.DialogAnswer public ModalWindowResult Button { get; }
+DuskersAPI.DialogAnswer public sealed class DialogAnswer
+DuskersAPI.DialogAnswer public string Input { get; }
+DuskersAPI.DialogRequest public ModalWindowType Kind { get; }
+DuskersAPI.DialogRequest public bool CanSuppress { get; }
+DuskersAPI.DialogRequest public bool Suppress();
+DuskersAPI.DialogRequest public bool Suppressed { get; }
+DuskersAPI.DialogRequest public sealed class DialogRequest
+DuskersAPI.DialogRequest public string Text { get; }
+DuskersAPI.DialogRequest public string Title { get; }
+DuskersAPI.Dialogs public static ActionResult Ask(ModContext owner, string title, string message, Action<DialogAnswer> callback, ModalWindowType kind = ModalWindowType.YesNo, string initial = "");
+DuskersAPI.Dialogs public static ActionResult Warn(string title, string message);
+DuskersAPI.Dialogs public static GameEvent<DialogRequest> Opening { get; }
+DuskersAPI.Dialogs public static GameEvent<ModalWindowResult> Answered { get; }
+DuskersAPI.Dialogs public static bool Visible { get; }
+DuskersAPI.Dialogs public static class Dialogs
+DuskersAPI.DifficultyPreset public ActionResult Apply();
+DuskersAPI.DifficultyPreset public ChallengeLevel Scrap { get; }
+DuskersAPI.DifficultyPreset public ChallengeLevel Scrap { set; }
+DuskersAPI.DifficultyPreset public ChallengeLevel UpgradeWear { get; }
+DuskersAPI.DifficultyPreset public ChallengeLevel UpgradeWear { set; }
+DuskersAPI.DifficultyPreset public DifficultyPreset();
+DuskersAPI.DifficultyPreset public SlimeDifficulty Slime { get; }
+DuskersAPI.DifficultyPreset public SlimeDifficulty Slime { set; }
+DuskersAPI.DifficultyPreset public bool AbnormalRevisits { get; }
+DuskersAPI.DifficultyPreset public bool AbnormalRevisits { set; }
+DuskersAPI.DifficultyPreset public bool AirlockWarnings { get; }
+DuskersAPI.DifficultyPreset public bool AirlockWarnings { set; }
+DuskersAPI.DifficultyPreset public bool BlockingDrones { get; }
+DuskersAPI.DifficultyPreset public bool BlockingDrones { set; }
+DuskersAPI.DifficultyPreset public bool EasyFirstGalaxy { get; }
+DuskersAPI.DifficultyPreset public bool EasyFirstGalaxy { set; }
+DuskersAPI.DifficultyPreset public bool EnemyReticles { get; }
+DuskersAPI.DifficultyPreset public bool EnemyReticles { set; }
+DuskersAPI.DifficultyPreset public bool ObstaclesInOtherRooms { get; }
+DuskersAPI.DifficultyPreset public bool ObstaclesInOtherRooms { set; }
+DuskersAPI.DifficultyPreset public bool ObstaclesInStartRoom { get; }
+DuskersAPI.DifficultyPreset public bool ObstaclesInStartRoom { set; }
+DuskersAPI.DifficultyPreset public bool Radiation { get; }
+DuskersAPI.DifficultyPreset public bool Radiation { set; }
+DuskersAPI.DifficultyPreset public bool ResetEnemies { get; }
+DuskersAPI.DifficultyPreset public bool ResetEnemies { set; }
+DuskersAPI.DifficultyPreset public bool Vents { get; }
+DuskersAPI.DifficultyPreset public bool Vents { set; }
+DuskersAPI.DifficultyPreset public sealed class DifficultyPreset
+DuskersAPI.DifficultyPreset public static ContentRegistry<DifficultyPreset> Presets { get; }
+DuskersAPI.DifficultyPreset public static DifficultyPreset Current { get; }
+DuskersAPI.DifficultyPreset public static GameEvent<DifficultyPreset> Applied { get; }
+DuskersAPI.DoorChange public DoorHandle Door { get; }
+DuskersAPI.DoorChange public DoorStatus After { get; }
+DuskersAPI.DoorChange public DoorStatus Before { get; }
+DuskersAPI.DoorChange public sealed class DoorChange
+DuskersAPI.DoorHandle public ActionResult CancelSealFailure();
+DuskersAPI.DoorHandle public ActionResult Close();
+DuskersAPI.DoorHandle public ActionResult Damage(float amount, DamageType type = DamageType.Physical, bool allowVacuum = false);
+DuskersAPI.DoorHandle public ActionResult Disconnect();
+DuskersAPI.DoorHandle public ActionResult Dock(bool confirmBlockedDeparture = false);
+DuskersAPI.DoorHandle public ActionResult FailSeal(float delaySeconds, bool allowVacuum = false);
+DuskersAPI.DoorHandle public ActionResult MovePartway(float seconds);
+DuskersAPI.DoorHandle public ActionResult Open(bool allowVacuum = false);
+DuskersAPI.DoorHandle public ActionResult Pry(bool allowVacuum = false);
+DuskersAPI.DoorHandle public ActionResult Reconnect();
+DuskersAPI.DoorHandle public ActionResult Repair(float amount);
+DuskersAPI.DoorHandle public ActionResult SetPower(bool powered);
+DuskersAPI.DoorHandle public ActionResult Stun(float seconds);
+DuskersAPI.DoorHandle public ActionResult Weld();
+DuskersAPI.DoorHandle public Corridor Corridor { get; }
+DuskersAPI.DoorHandle public DoorState State { get; }
+DuskersAPI.DoorHandle public RoomHandle[] Rooms { get; }
+DuskersAPI.DoorHandle public Vector3 Position { get; }
+DuskersAPI.DoorHandle public bool ExposesVacuum { get; }
+DuskersAPI.DoorHandle public bool IsAirlock { get; }
+DuskersAPI.DoorHandle public bool IsDisconnected { get; }
+DuskersAPI.DoorHandle public bool IsDocked { get; }
+DuskersAPI.DoorHandle public bool IsObstructed { get; }
+DuskersAPI.DoorHandle public bool IsPartial { get; }
+DuskersAPI.DoorHandle public bool IsPowered { get; }
+DuskersAPI.DoorHandle public bool IsStunned { get; }
+DuskersAPI.DoorHandle public bool IsWelded { get; }
+DuskersAPI.DoorHandle public float Health { get; }
+DuskersAPI.DoorHandle public float MaxHealth { get; }
+DuskersAPI.DoorHandle public sealed class DoorHandle : MissionObject<Door>
+DuskersAPI.DoorHandle public string Label { get; }
+DuskersAPI.DoorStatus public DoorState State { get; }
+DuskersAPI.DoorStatus public bool Disconnected { get; }
+DuskersAPI.DoorStatus public bool Partial { get; }
+DuskersAPI.DoorStatus public bool Powered { get; }
+DuskersAPI.DoorStatus public bool SealFailing { get; }
+DuskersAPI.DoorStatus public bool Stunned { get; }
+DuskersAPI.DoorStatus public bool Welded { get; }
+DuskersAPI.DoorStatus public float Health { get; }
+DuskersAPI.DoorStatus public sealed class DoorStatus
+DuskersAPI.DroneAbilities public static ActionResult Grant(DroneUpgradeType type, out BaseDroneUpgrade item);
+DuskersAPI.DroneAbilities public static bool Available(DroneUpgradeType type);
+DuskersAPI.DroneAbilities public static class DroneAbilities
+DuskersAPI.DroneCollision public DroneHandle Drone { get; }
+DuskersAPI.DroneCollision public Vector3 Adjustment { get; }
+DuskersAPI.DroneCollision public sealed class DroneCollision
+DuskersAPI.DroneHandle public ActionResult AvoidObstacles(bool enabled, bool walls = true);
+DuskersAPI.DroneHandle public ActionResult Boost(ModContext owner, float multiplier, out IDisposable effect);
+DuskersAPI.DroneHandle public ActionResult Brake();
+DuskersAPI.DroneHandle public ActionResult CancelMovement();
+DuskersAPI.DroneHandle public ActionResult CancelSuction();
+DuskersAPI.DroneHandle public ActionResult Charge(DroneUpgradeType type, float power);
+DuskersAPI.DroneHandle public ActionResult Configure(float maxHealth, float speed, int slots);
+DuskersAPI.DroneHandle public ActionResult Damage(float amount, DamageType type = DamageType.Physical, ICombatTarget attacker = null);
+DuskersAPI.DroneHandle public ActionResult Deploy(DroneUpgradeType type, out DeployableHandle item);
+DuskersAPI.DroneHandle public ActionResult Disable();
+DuskersAPI.DroneHandle public ActionResult DisruptMicrophone(float seconds);
+DuskersAPI.DroneHandle public ActionResult Extract(FuelAccess pump, int propulsion, int jump);
+DuskersAPI.DroneHandle public ActionResult FieldRepair(IBreakable target, bool useKit = true);
+DuskersAPI.DroneHandle public ActionResult Follow(params RouteStop[] stops);
+DuskersAPI.DroneHandle public ActionResult Gather(LootHandle loot);
+DuskersAPI.DroneHandle public ActionResult Generator(bool enabled);
+DuskersAPI.DroneHandle public ActionResult Motion(bool enabled);
+DuskersAPI.DroneHandle public ActionResult Move(bool reverse = false);
+DuskersAPI.DroneHandle public ActionResult Navigate(RoomHandle destination);
+DuskersAPI.DroneHandle public ActionResult Navigate(RoomHandle room, Vector2 point);
+DuskersAPI.DroneHandle public ActionResult PlayCallSign();
+DuskersAPI.DroneHandle public ActionResult PullToward(DoorHandle airlock);
+DuskersAPI.DroneHandle public ActionResult RadiationProtection(bool enabled);
+DuskersAPI.DroneHandle public ActionResult Recover();
+DuskersAPI.DroneHandle public ActionResult ReleaseTow();
+DuskersAPI.DroneHandle public ActionResult Remove();
+DuskersAPI.DroneHandle public ActionResult Rename(string name);
+DuskersAPI.DroneHandle public ActionResult Repair(float amount);
+DuskersAPI.DroneHandle public ActionResult Restock(DroneUpgradeType type, int count);
+DuskersAPI.DroneHandle public ActionResult RestoreMicrophone();
+DuskersAPI.DroneHandle public ActionResult Retrieve(DroneUpgradeType type, out int count);
+DuskersAPI.DroneHandle public ActionResult Revive(float health);
+DuskersAPI.DroneHandle public ActionResult ScanSalvage();
+DuskersAPI.DroneHandle public ActionResult Select();
+DuskersAPI.DroneHandle public ActionResult SelfDestruct();
+DuskersAPI.DroneHandle public ActionResult SetHandling(EngineTypeEnum engine, float veer, float pitch);
+DuskersAPI.DroneHandle public ActionResult SetLight(Color color, float intensity, float range);
+DuskersAPI.DroneHandle public ActionResult SetNote(string text);
+DuskersAPI.DroneHandle public ActionResult SetTurret(bool armed, bool safety = false, DroneUpgradeType type = DroneUpgradeType.BruteTurret);
+DuskersAPI.DroneHandle public ActionResult SetVision(bool stale, int lifetime = 1, int lights = 40, float brightness = 1);
+DuskersAPI.DroneHandle public ActionResult Shield(bool enabled);
+DuskersAPI.DroneHandle public ActionResult Sonic(bool enabled);
+DuskersAPI.DroneHandle public ActionResult Stealth(bool enabled);
+DuskersAPI.DroneHandle public ActionResult SwapNumber(int number);
+DuskersAPI.DroneHandle public ActionResult Teleport(RoomHandle target);
+DuskersAPI.DroneHandle public ActionResult Tow(ITowItem target);
+DuskersAPI.DroneHandle public ActionResult Turn(float degrees);
+DuskersAPI.DroneHandle public BaseDroneUpgrade Upgrade(DroneUpgradeType type);
+DuskersAPI.DroneHandle public BaseDroneUpgrade[] Equipment { get; }
+DuskersAPI.DroneHandle public DroneInfo Snapshot();
+DuskersAPI.DroneHandle public DroneViewProcessor Vision { get; }
+DuskersAPI.DroneHandle public FlightRecord[] History { get; }
+DuskersAPI.DroneHandle public IBreakable[] RepairTargets { get; }
+DuskersAPI.DroneHandle public ITowItem TowTarget { get; }
+DuskersAPI.DroneHandle public RoomHandle Room { get; }
+DuskersAPI.DroneHandle public Vector3 Heading { get; }
+DuskersAPI.DroneHandle public Vector3 Position { get; }
+DuskersAPI.DroneHandle public Vector3 Velocity { get; }
+DuskersAPI.DroneHandle public VideoFeed Video { get; }
+DuskersAPI.DroneHandle public bool BeingPulled { get; }
+DuskersAPI.DroneHandle public bool Hidden { get; }
+DuskersAPI.DroneHandle public bool InSpace { get; }
+DuskersAPI.DroneHandle public bool IsManual { get; }
+DuskersAPI.DroneHandle public bool IsSalvage { get; }
+DuskersAPI.DroneHandle public bool IsSelected { get; }
+DuskersAPI.DroneHandle public bool MicrophoneFault { get; }
+DuskersAPI.DroneHandle public bool ProtectedFromRadiation { get; }
+DuskersAPI.DroneHandle public bool Shielded { get; }
+DuskersAPI.DroneHandle public bool SonicActive { get; }
+DuskersAPI.DroneHandle public bool TurretArmed { get; }
+DuskersAPI.DroneHandle public bool TurretSafety { get; }
+DuskersAPI.DroneHandle public float Health { get; }
+DuskersAPI.DroneHandle public float MaxHealth { get; }
+DuskersAPI.DroneHandle public float MissionSeconds { get; }
+DuskersAPI.DroneHandle public float ShieldHealth { get; }
+DuskersAPI.DroneHandle public float Speed { get; }
+DuskersAPI.DroneHandle public int Bullets { get; }
+DuskersAPI.DroneHandle public int DaysDisabled { get; }
+DuskersAPI.DroneHandle public int JumpFuel { get; }
+DuskersAPI.DroneHandle public int Number { get; }
+DuskersAPI.DroneHandle public int PersistentId { get; }
+DuskersAPI.DroneHandle public int PropulsionFuel { get; }
+DuskersAPI.DroneHandle public int Scrap { get; }
+DuskersAPI.DroneHandle public int Slots { get; }
+DuskersAPI.DroneHandle public sealed class DroneHandle : MissionObject<Drone>
+DuskersAPI.DroneHandle public string MovementState { get; }
+DuskersAPI.DroneHandle public string Name { get; }
+DuskersAPI.DroneHandle public string Note { get; }
+DuskersAPI.DroneInfo public bool IsDead { get; }
+DuskersAPI.DroneInfo public bool IsDisabled { get; }
+DuskersAPI.DroneInfo public float Health { get; }
+DuskersAPI.DroneInfo public float MaxHealth { get; }
+DuskersAPI.DroneInfo public int Number { get; }
+DuskersAPI.DroneInfo public int PersistentId { get; }
+DuskersAPI.DroneInfo public sealed class DroneInfo
+DuskersAPI.DroneInfo public string MissionId { get; }
+DuskersAPI.DroneInfo public string Name { get; }
+DuskersAPI.DroneInfo public string RoomLabel { get; }
+DuskersAPI.DroneNoteChange public int DroneId { get; }
+DuskersAPI.DroneNoteChange public sealed class DroneNoteChange
+DuskersAPI.DroneNoteChange public string After { get; }
+DuskersAPI.DroneNoteChange public string Before { get; }
+DuskersAPI.DroneRoomChange public DroneInfo After { get; }
+DuskersAPI.DroneRoomChange public DroneInfo Before { get; }
+DuskersAPI.DroneRoomChange public sealed class DroneRoomChange
+DuskersAPI.DroneTransition public DroneHandle Drone { get; }
+DuskersAPI.DroneTransition public RoomHandle From { get; }
+DuskersAPI.DroneTransition public RoomHandle To { get; }
+DuskersAPI.DroneTransition public sealed class DroneTransition
+DuskersAPI.EncounterChoice public DungeonInfo Ship { get; }
+DuskersAPI.EncounterChoice public int LayoutSeed { get; }
+DuskersAPI.EncounterChoice public int LayoutSeed { set; }
+DuskersAPI.EncounterChoice public int SalvageSeed { get; }
+DuskersAPI.EncounterChoice public int SalvageSeed { set; }
+DuskersAPI.EncounterChoice public sealed class EncounterChoice
+DuskersAPI.EncounterChoice public string ScenarioId { get; }
+DuskersAPI.EncounterChoice public string ScenarioId { set; }
+DuskersAPI.Enemies public static ActionResult Populate(string id, RoomHandle[] rooms, float probability, int limit, int seed);
+DuskersAPI.Enemies public static ActionResult Spawn(EnemyKind kind, RoomHandle room, out EnemyHandle created, int swarmSize = 4);
+DuskersAPI.Enemies public static ActionResult Spawn(string id, RoomHandle room, out EnemyHandle created);
+DuskersAPI.Enemies public static ContentRegistry<EnemySpec> Types { get; }
+DuskersAPI.Enemies public static EnemyHandle[] All { get; }
+DuskersAPI.Enemies public static GameEvent<EnemyHandle> Charging { get; }
+DuskersAPI.Enemies public static GameEvent<EnemyHandle> Died { get; }
+DuskersAPI.Enemies public static GameEvent<EnemyHandle> Scanning { get; }
+DuskersAPI.Enemies public static GameEvent<EnemyHandle> Sighted { get; }
+DuskersAPI.Enemies public static GameEvent<EnemyHandle> Spawned { get; }
+DuskersAPI.Enemies public static GameEvent<EnemyMovement> Moved { get; }
+DuskersAPI.Enemies public static GameEvent<TargetChoice> ChoosingTarget { get; }
+DuskersAPI.Enemies public static GameEvent<TargetChoice> Impact { get; }
+DuskersAPI.Enemies public static GameEvent<VentHandle> Outbreak { get; }
+DuskersAPI.Enemies public static IDisposable RegisterState(ModContext owner, string name, Action<EnemyThinking> update, Action<EnemyThinking> enter = null, Action<EnemyThinking> exit = null);
+DuskersAPI.Enemies public static class Enemies
+DuskersAPI.EnemyHandle public ActionResult Access(DoorHandle door, bool breach = false);
+DuskersAPI.EnemyHandle public ActionResult Attack(ICombatTarget target, bool projectile = false);
+DuskersAPI.EnemyHandle public ActionResult Charge(ICombatTarget target);
+DuskersAPI.EnemyHandle public ActionResult DirectSwarm(RoomHandle target, float flightSpeed);
+DuskersAPI.EnemyHandle public ActionResult Hibernate(bool sleep = true);
+DuskersAPI.EnemyHandle public ActionResult Investigate(ICombatTarget target);
+DuskersAPI.EnemyHandle public ActionResult MoveTo(RoomHandle room);
+DuskersAPI.EnemyHandle public ActionResult Patrol();
+DuskersAPI.EnemyHandle public ActionResult Persist(bool enabled = true);
+DuskersAPI.EnemyHandle public ActionResult Pursue(ICombatTarget target);
+DuskersAPI.EnemyHandle public ActionResult Relocate(RoomHandle room);
+DuskersAPI.EnemyHandle public ActionResult Remove();
+DuskersAPI.EnemyHandle public ActionResult Replicate(Vector3 direction);
+DuskersAPI.EnemyHandle public ActionResult Rescue();
+DuskersAPI.EnemyHandle public ActionResult Retreat(float speed = 0);
+DuskersAPI.EnemyHandle public ActionResult Scan();
+DuskersAPI.EnemyHandle public ActionResult Transition(string id);
+DuskersAPI.EnemyHandle public BaseEnemyBrain Brain { get; }
+DuskersAPI.EnemyHandle public EnemyKind Kind { get; }
+DuskersAPI.EnemyHandle public ICombatTarget SelectTarget();
+DuskersAPI.EnemyHandle public ICombatTarget Target { get; }
+DuskersAPI.EnemyHandle public RoomHandle Room { get; }
+DuskersAPI.EnemyHandle public Vector3 Position { get; }
+DuskersAPI.EnemyHandle public Vector3? LastSeen { get; }
+DuskersAPI.EnemyHandle public bool Detects(ICombatTarget target);
+DuskersAPI.EnemyHandle public bool Has(EnemyAiBehaviors behavior);
+DuskersAPI.EnemyHandle public bool IsAlpha { get; }
+DuskersAPI.EnemyHandle public bool IsBoarding { get; }
+DuskersAPI.EnemyHandle public bool IsDead { get; }
+DuskersAPI.EnemyHandle public bool IsHibernating { get; }
+DuskersAPI.EnemyHandle public bool IsKnown { get; }
+DuskersAPI.EnemyHandle public bool IsStunned { get; }
+DuskersAPI.EnemyHandle public float Health { get; }
+DuskersAPI.EnemyHandle public float MaxHealth { get; }
+DuskersAPI.EnemyHandle public sealed class EnemyHandle : MissionObject<BaseEnemy>
+DuskersAPI.EnemyHandle public string PersistenceKey { get; }
+DuskersAPI.EnemyHandle public string State { get; }
+DuskersAPI.EnemyHandle public string TypeId { get; }
+DuskersAPI.EnemyKind Brute = 0
+DuskersAPI.EnemyKind Companion = 4
+DuskersAPI.EnemyKind PatrolBot = 1
+DuskersAPI.EnemyKind Slime = 2
+DuskersAPI.EnemyKind Swarm = 3
+DuskersAPI.EnemyKind public enum EnemyKind
+DuskersAPI.EnemyMovement public EnemyHandle Enemy { get; }
+DuskersAPI.EnemyMovement public RoomHandle Current { get; }
+DuskersAPI.EnemyMovement public RoomHandle Previous { get; }
+DuskersAPI.EnemyMovement public sealed class EnemyMovement
+DuskersAPI.EnemySpec public EnemyAiBehaviors? Behaviors { get; }
+DuskersAPI.EnemySpec public EnemyKind Kind { get; }
+DuskersAPI.EnemySpec public EnemySpec(EnemyKind kind, float health = 0, float speedFactor = 1, float damageFactor = 1, EnemyAiBehaviors? behaviors = null, int swarmSize = 4, string startState = null, string lootTable = null);
+DuskersAPI.EnemySpec public float DamageFactor { get; }
+DuskersAPI.EnemySpec public float Health { get; }
+DuskersAPI.EnemySpec public float SpeedFactor { get; }
+DuskersAPI.EnemySpec public int SwarmSize { get; }
+DuskersAPI.EnemySpec public sealed class EnemySpec
+DuskersAPI.EnemySpec public string LootTable { get; }
+DuskersAPI.EnemySpec public string StartState { get; }
+DuskersAPI.EnemyThinking public EnemyHandle Enemy { get; }
+DuskersAPI.EnemyThinking public float Elapsed { get; }
+DuskersAPI.EnemyThinking public object Data { get; }
+DuskersAPI.EnemyThinking public object Data { set; }
+DuskersAPI.EnemyThinking public sealed class EnemyThinking
+DuskersAPI.EnemyThinking public string State { get; }
+DuskersAPI.Equipment public static ContentRegistry<ItemSpec> Items { get; }
+DuskersAPI.Equipment public static ContentRegistry<ModificationSpec> Modifications { get; }
+DuskersAPI.Equipment public static ContentRegistry<Recipe> Recipes { get; }
+DuskersAPI.Equipment public static GameEvent<ActivationRequest> Activating { get; }
+DuskersAPI.Equipment public static GameEvent<ItemChange> Changed { get; }
+DuskersAPI.Equipment public static Loadout Current { get; }
+DuskersAPI.Equipment public static bool LoadFailed { get; }
+DuskersAPI.Equipment public static class Equipment
+DuskersAPI.ExitRequest public MissionSummary Preview { get; }
+DuskersAPI.ExitRequest public sealed class ExitRequest : Cancellable
+DuskersAPI.Fleet public static ActionResult SetNote(int droneId, string text);
+DuskersAPI.Fleet public static FlightRecord[] History(int? droneId = null);
+DuskersAPI.Fleet public static GameEvent<DroneNoteChange> NoteChanged { get; }
+DuskersAPI.Fleet public static GameEvent<FlightRecord> Recorded { get; }
+DuskersAPI.Fleet public static IDrone Find(int droneId);
+DuskersAPI.Fleet public static IDrone[] Members { get; }
+DuskersAPI.Fleet public static class Fleet
+DuskersAPI.Fleet public static string Note(int droneId);
+DuskersAPI.FleetRepair public int Days { get; }
+DuskersAPI.FleetRepair public int Days { set; }
+DuskersAPI.FleetRepair public sealed class FleetRepair : Cancellable
+DuskersAPI.FlightKind Mission = 0
+DuskersAPI.FlightKind Travel = 1
+DuskersAPI.FlightKind public enum FlightKind
+DuskersAPI.FlightRecord public FlightKind Kind { get; }
+DuskersAPI.FlightRecord public MissionOutcome? Outcome { get; }
+DuskersAPI.FlightRecord public bool Includes(int droneId);
+DuskersAPI.FlightRecord public float MissionSeconds { get; }
+DuskersAPI.FlightRecord public int Day { get; }
+DuskersAPI.FlightRecord public int DaysTraveled { get; }
+DuskersAPI.FlightRecord public int ScrapCollected { get; }
+DuskersAPI.FlightRecord public int ShipId { get; }
+DuskersAPI.FlightRecord public int SystemId { get; }
+DuskersAPI.FlightRecord public int[] DroneIds { get; }
+DuskersAPI.FlightRecord public sealed class FlightRecord
+DuskersAPI.FlightRecord public string MissionId { get; }
+DuskersAPI.FlightRecord public string ShipName { get; }
+DuskersAPI.FlightRecord public string SystemName { get; }
+DuskersAPI.GalaxyLayout public ActionResult AddSystem(string id, string name, Vector2 position, out StarSystemInfo created, int derelicts = 1, int stations = 0, int outposts = 0, int traders = 0, float min = 0.2f, float max = 0.6f);
+DuskersAPI.GalaxyLayout public Rect Bounds { get; }
+DuskersAPI.GalaxyLayout public StarSystemInfo[] Systems { get; }
+DuskersAPI.GalaxyLayout public int Seed { get; }
+DuskersAPI.GalaxyLayout public sealed class GalaxyLayout
+DuskersAPI.GalaxyLayout public string Name { get; }
+DuskersAPI.GameActions public static ActionResult Run(string name, object target, Func<ActionResult> action);
+DuskersAPI.GameActions public static GameEvent<ActionRequest> After { get; }
+DuskersAPI.GameActions public static GameEvent<ActionRequest> Before { get; }
+DuskersAPI.GameActions public static class GameActions
+DuskersAPI.GameEvent<T> public IDisposable Subscribe(ModContext owner, Action<T> handler, int priority = 0);
+DuskersAPI.GameEvent<T> public int Count { get; }
+DuskersAPI.GameEvent<T> public sealed class GameEvent<T>
+DuskersAPI.GameEvent<T> public string Name { get; }
+DuskersAPI.GameMenus public static ActionResult Back();
+DuskersAPI.GameMenus public static ActionResult Options();
+DuskersAPI.GameMenus public static ActionResult Pause();
+DuskersAPI.GameMenus public static GameEvent<MenuOpening> Opening { get; }
+DuskersAPI.GameMenus public static GameEvent<MenuScreenClass> Opened { get; }
+DuskersAPI.GameMenus public static MenuKind Kind { get; }
+DuskersAPI.GameMenus public static MenuScreenClass Current { get; }
+DuskersAPI.GameMenus public static bool Uses(KeyCode key);
+DuskersAPI.GameMenus public static class GameMenus
+DuskersAPI.GameThread public static bool IsCurrent { get; }
+DuskersAPI.GameThread public static class GameThread
+DuskersAPI.GameThread public static void Require();
+DuskersAPI.HazardChange public RoomHandle Room { get; }
+DuskersAPI.HazardChange public RoomHazard Current { get; }
+DuskersAPI.HazardChange public RoomHazard Previous { get; }
+DuskersAPI.HazardChange public sealed class HazardChange
+DuskersAPI.HazardTimer public bool IsCancelled { get; }
+DuskersAPI.HazardTimer public float Remaining { get; }
+DuskersAPI.HazardTimer public int Checks { get; }
+DuskersAPI.HazardTimer public int Occurrences { get; }
+DuskersAPI.HazardTimer public sealed class HazardTimer : IDisposable
+DuskersAPI.HazardTimer public string Id { get; }
+DuskersAPI.HazardTimer public void Dispose();
+DuskersAPI.Hazards public static ActionResult Debris(RoomHandle room, string model, Vector2 at, Vector2 velocity, out GameObject debris);
+DuskersAPI.Hazards public static ActionResult Trigger(BaseGameEvent hazard);
+DuskersAPI.Hazards public static ActionResult Tune(BaseGameEvent hazard, float chance, float interval, float cooldown, bool once = false);
+DuskersAPI.Hazards public static BaseGameEvent[] NativeEvents { get; }
+DuskersAPI.Hazards public static GameEvent<DroneHandle> Ejecting { get; }
+DuskersAPI.Hazards public static GameEvent<HazardChange> Changed { get; }
+DuskersAPI.Hazards public static GameEvent<RadiationRequest> Radiating { get; }
+DuskersAPI.Hazards public static GameEvent<RoomHandle> Impact { get; }
+DuskersAPI.Hazards public static HazardTimer Schedule(ModContext owner, string name, Action<HazardTimer> execute, float delay, float interval = 0, float chance = 1, float cooldown = 0, int seed = 0);
+DuskersAPI.Hazards public static class Hazards
+DuskersAPI.Hazards public static string[] DebrisModels();
+DuskersAPI.HelpTopics public static IDisposable Add(ModContext owner, string name, string body, bool command = false);
+DuskersAPI.HelpTopics public static class HelpTopics
+DuskersAPI.Hints public static ActionResult Show(string text, float seconds = 5f, Color? color = null);
+DuskersAPI.Hints public static GameEvent<IHint> Started { get; }
+DuskersAPI.Hints public static IDisposable On<T>(ModContext owner, GameEvent<T> source, Func<T, string> message, float seconds = 5f, Color? color = null);
+DuskersAPI.Hints public static IHint Current { get; }
+DuskersAPI.Hints public static bool Enabled { get; }
+DuskersAPI.Hints public static bool IsCustom(IHint hint);
+DuskersAPI.Hints public static class Hints
+DuskersAPI.Hints public static void Dismiss();
+DuskersAPI.Ingredient public Ingredient(string id, int count = 1);
+DuskersAPI.Ingredient public int Count { get; }
+DuskersAPI.Ingredient public sealed class Ingredient
+DuskersAPI.Ingredient public string Id { get; }
+DuskersAPI.InputLayer Boarding = 256
+DuskersAPI.InputLayer Boot = 1
+DuskersAPI.InputLayer Dialog = 2048
+DuskersAPI.InputLayer Gameplay = 192
+DuskersAPI.InputLayer Inventory = 1024
+DuskersAPI.InputLayer Loading = 2
+DuskersAPI.InputLayer MainMenu = 4
+DuskersAPI.InputLayer Map = 64
+DuskersAPI.InputLayer Menu = 32
+DuskersAPI.InputLayer Menus = 60
+DuskersAPI.InputLayer Mission = 128
+DuskersAPI.InputLayer None = 0
+DuskersAPI.InputLayer Options = 16
+DuskersAPI.InputLayer Overlay = 8192
+DuskersAPI.InputLayer Pause = 8
+DuskersAPI.InputLayer Text = 4096
+DuskersAPI.InputLayer Trade = 512
+DuskersAPI.InputLayer Window = 16384
+DuskersAPI.InputLayer [Flags]
+DuskersAPI.InputLayer public enum InputLayer
+DuskersAPI.InterferenceRequest public DroneHandle Drone { get; }
+DuskersAPI.InterferenceRequest public sealed class InterferenceRequest : Cancellable
+DuskersAPI.ItemChange public ItemOperation Operation { get; }
+DuskersAPI.ItemChange public ModItem Item { get; }
+DuskersAPI.ItemChange public object Target { get; }
+DuskersAPI.ItemChange public sealed class ItemChange
+DuskersAPI.ItemChange public string RecipeId { get; }
+DuskersAPI.ItemKind DroneUpgrade = 1
+DuskersAPI.ItemKind Material = 0
+DuskersAPI.ItemKind PermanentSystem = 3
+DuskersAPI.ItemKind ShipUpgrade = 2
+DuskersAPI.ItemKind public enum ItemKind
+DuskersAPI.ItemOperation Activated = 6
+DuskersAPI.ItemOperation Added = 0
+DuskersAPI.ItemOperation Armed = 4
+DuskersAPI.ItemOperation Broken = 12
+DuskersAPI.ItemOperation Cancelled = 8
+DuskersAPI.ItemOperation Crafted = 17
+DuskersAPI.ItemOperation Disarmed = 5
+DuskersAPI.ItemOperation Dismantled = 16
+DuskersAPI.ItemOperation Expired = 7
+DuskersAPI.ItemOperation Installed = 2
+DuskersAPI.ItemOperation Modified = 15
+DuskersAPI.ItemOperation Powered = 9
+DuskersAPI.ItemOperation Recharged = 14
+DuskersAPI.ItemOperation Removed = 3
+DuskersAPI.ItemOperation Repaired = 13
+DuskersAPI.ItemOperation Spent = 1
+DuskersAPI.ItemOperation Unpowered = 10
+DuskersAPI.ItemOperation Updated = 18
+DuskersAPI.ItemOperation Worn = 11
+DuskersAPI.ItemOperation public enum ItemOperation
+DuskersAPI.ItemSpec public Func<bool> Available { get; }
+DuskersAPI.ItemSpec public ItemKind Kind { get; }
+DuskersAPI.ItemSpec public ItemSpec(string name, ItemKind kind = ItemKind.Material, int price = 0, int salvage = 0, float weight = 1, UpgradeSpec upgrade = null, Func<bool> available = null);
+DuskersAPI.ItemSpec public UpgradeSpec Upgrade { get; }
+DuskersAPI.ItemSpec public float Weight { get; }
+DuskersAPI.ItemSpec public int Price { get; }
+DuskersAPI.ItemSpec public int Salvage { get; }
+DuskersAPI.ItemSpec public sealed class ItemSpec
+DuskersAPI.ItemSpec public string Name { get; }
+DuskersAPI.KeyModifiers Alt = 4
+DuskersAPI.KeyModifiers Command = 8
+DuskersAPI.KeyModifiers Control = 2
+DuskersAPI.KeyModifiers None = 0
+DuskersAPI.KeyModifiers Shift = 1
+DuskersAPI.KeyModifiers [Flags]
+DuskersAPI.KeyModifiers public enum KeyModifiers
+DuskersAPI.LoadingProgress public LoadingUI Native { get; }
+DuskersAPI.LoadingProgress public float Fraction { get; }
+DuskersAPI.LoadingProgress public sealed class LoadingProgress
+DuskersAPI.LoadingProgress public string Status { get; }
+DuskersAPI.LoadingProgress public string Status { set; }
+DuskersAPI.Loadout public ActionResult Activate(ModItem item, object target = null);
+DuskersAPI.Loadout public ActionResult Arm(ModItem item, bool armed = true);
+DuskersAPI.Loadout public ActionResult Break(ModItem item);
+DuskersAPI.Loadout public ActionResult Buy(string id, int count = 1);
+DuskersAPI.Loadout public ActionResult Cancel(ModItem item);
+DuskersAPI.Loadout public ActionResult Craft(string recipeId, int times = 1);
+DuskersAPI.Loadout public ActionResult Dismantle(ModItem item);
+DuskersAPI.Loadout public ActionResult Grant(string id, int count = 1);
+DuskersAPI.Loadout public ActionResult Install(ModItem item, int hostId, int slot, bool swap = false);
+DuskersAPI.Loadout public ActionResult Modify(ModItem item, string modificationId);
+DuskersAPI.Loadout public ActionResult Recharge(ModItem item, int amount);
+DuskersAPI.Loadout public ActionResult Remove(ModItem item);
+DuskersAPI.Loadout public ActionResult Repair(ModItem item);
+DuskersAPI.Loadout public ActionResult SetData(ModItem item, string data);
+DuskersAPI.Loadout public ActionResult Spend(string id, int count = 1);
+DuskersAPI.Loadout public ModItem At(ItemKind kind, int hostId, int slot);
+DuskersAPI.Loadout public ModItem Find(string key);
+DuskersAPI.Loadout public ModItem First(string id);
+DuskersAPI.Loadout public ModItem[] Items { get; }
+DuskersAPI.Loadout public bool IsCurrent { get; }
+DuskersAPI.Loadout public float TotalWeight { get; }
+DuskersAPI.Loadout public int Count(string id);
+DuskersAPI.Loadout public sealed class Loadout
+DuskersAPI.Localization public static GameEvent<Change<string>> Changed { get; }
+DuskersAPI.Localization public static IDisposable Load(ModContext owner, string locale, string path);
+DuskersAPI.Localization public static IDisposable Register(ModContext owner, string locale, IDictionary<string, string> entries);
+DuskersAPI.Localization public static class Localization
+DuskersAPI.Localization public static string Language { get; }
+DuskersAPI.Localization public static string Text(string id, string fallback = null);
+DuskersAPI.Localization public static void Select(string locale);
+DuskersAPI.LogBook public static ActionResult Discover(string id, int fragment);
+DuskersAPI.LogBook public static ActionResult Enqueue(string id, LogTemplate template, int seed = 0, IDictionary<string, string> fields = null, int fragments = 1);
+DuskersAPI.LogBook public static ActionResult Show(string id);
+DuskersAPI.LogBook public static ActionResult ShowNext();
+DuskersAPI.LogBook public static Dictionary<string, string> Fields();
+DuskersAPI.LogBook public static GameEvent<LogEntry> Queued { get; }
+DuskersAPI.LogBook public static GameEvent<LogEntry> Read { get; }
+DuskersAPI.LogBook public static GameEvent<LogEntry> Revealed { get; }
+DuskersAPI.LogBook public static GameEvent<LogHeader> Describing { get; }
+DuskersAPI.LogBook public static LogEntry Get(string id);
+DuskersAPI.LogBook public static LogEntry[] History { get; }
+DuskersAPI.LogBook public static LogEntry[] Queue { get; }
+DuskersAPI.LogBook public static class LogBook
+DuskersAPI.LogEntry public MessageKind Kind { get; }
+DuskersAPI.LogEntry public bool Corrupted { get; }
+DuskersAPI.LogEntry public bool Has(int fragment);
+DuskersAPI.LogEntry public bool Pending { get; }
+DuskersAPI.LogEntry public int Found { get; }
+DuskersAPI.LogEntry public int Fragments { get; }
+DuskersAPI.LogEntry public int LastRead { get; }
+DuskersAPI.LogEntry public int Order { get; }
+DuskersAPI.LogEntry public int ReadCount { get; }
+DuskersAPI.LogEntry public sealed class LogEntry
+DuskersAPI.LogEntry public string Id { get; }
+DuskersAPI.LogEntry public string Text { get; }
+DuskersAPI.LogEntry public string Title { get; }
+DuskersAPI.LogHeader public DungeonInfo Ship { get; }
+DuskersAPI.LogHeader public sealed class LogHeader
+DuskersAPI.LogHeader public string Cargo { get; }
+DuskersAPI.LogHeader public string Cargo { set; }
+DuskersAPI.LogHeader public string Directive { get; }
+DuskersAPI.LogHeader public string Directive { set; }
+DuskersAPI.LogHeader public string Name { get; }
+DuskersAPI.LogHeader public string Name { set; }
+DuskersAPI.LogTemplate public LogTemplate(string title, MessageKind kind, params string[] variants);
+DuskersAPI.LogTemplate public MessageKind Kind { get; }
+DuskersAPI.LogTemplate public sealed class LogTemplate
+DuskersAPI.LogTemplate public string Generate(int seed, IDictionary<string, string> fields = null);
+DuskersAPI.LogTemplate public string Title { get; }
+DuskersAPI.Loot public static ActionResult Place(RoomHandle room, Vector2 position, out LootHandle placed, bool hidden = false, string table = null, int seed = 0);
+DuskersAPI.Loot public static ContentRegistry<LootTable> Tables { get; }
+DuskersAPI.Loot public static GameEvent<Ingredient> Delivered { get; }
+DuskersAPI.Loot public static GameEvent<LootHandle> Dropped { get; }
+DuskersAPI.Loot public static LootHandle[] All { get; }
+DuskersAPI.Loot public static class Loot
+DuskersAPI.LootEntry public Ingredient Contents { get; }
+DuskersAPI.LootEntry public LootEntry(Ingredient contents, int weight = 1);
+DuskersAPI.LootEntry public int Weight { get; }
+DuskersAPI.LootEntry public sealed class LootEntry
+DuskersAPI.LootHandle public ActionResult SetBonus(Ingredient contents);
+DuskersAPI.LootHandle public ActionResult SetHidden(bool hidden);
+DuskersAPI.LootHandle public Ingredient Bonus { get; }
+DuskersAPI.LootHandle public RoomHandle Room { get; }
+DuskersAPI.LootHandle public Vector3 Position { get; }
+DuskersAPI.LootHandle public bool CanGather { get; }
+DuskersAPI.LootHandle public bool Hidden { get; }
+DuskersAPI.LootHandle public bool Visible { get; }
+DuskersAPI.LootHandle public sealed class LootHandle : MissionObject<LootItem>
+DuskersAPI.LootTable public Ingredient Roll(int seed);
+DuskersAPI.LootTable public LootTable(params LootEntry[] entries);
+DuskersAPI.LootTable public sealed class LootTable
+DuskersAPI.MapCanvas public GalaxyMapState View { get; }
+DuskersAPI.MapCanvas public bool Pin(object location, string label, Color tint, Texture icon = null);
+DuskersAPI.MapCanvas public bool Project(object location, out Vector2 screen);
+DuskersAPI.MapCanvas public sealed class MapCanvas
+DuskersAPI.Maps public static ActionResult Preview(StarSystemInfo system);
+DuskersAPI.Maps public static ActionResult Select(DungeonInfo ship);
+DuskersAPI.Maps public static ActionResult Select(StarSystemInfo system);
+DuskersAPI.Maps public static ActionResult SetNote(string text);
+DuskersAPI.Maps public static ActionResult SwitchTo(GalaxyMapState view);
+DuskersAPI.Maps public static DungeonInfo SelectedShip { get; }
+DuskersAPI.Maps public static DungeonInfo[] Locations { get; }
+DuskersAPI.Maps public static GalaxyMapState View { get; }
+DuskersAPI.Maps public static GameEvent<Change<GalaxyMapState>> ViewChanged { get; }
+DuskersAPI.Maps public static GameEvent<GalaxyLayout> Building { get; }
+DuskersAPI.Maps public static GameEvent<MapCanvas> Drawing { get; }
+DuskersAPI.Maps public static ScreenMarker Mark(ModContext mod, object location, string label, Texture icon = null);
+DuskersAPI.Maps public static StarSystemInfo CurrentSystem { get; }
+DuskersAPI.Maps public static StarSystemInfo SelectedSystem { get; }
+DuskersAPI.Maps public static StarSystemInfo[] Systems { get; }
+DuskersAPI.Maps public static UniverseMapManager Universe { get; }
+DuskersAPI.Maps public static UniverseNode Galaxy { get; }
+DuskersAPI.Maps public static UniverseNode GateDestination(StarSystemInfo system);
+DuskersAPI.Maps public static UniverseNode.ConnectionEdge[] Links(UniverseNode galaxy);
+DuskersAPI.Maps public static UniverseNode[] Constellation(UniverseNode galaxy);
+DuskersAPI.Maps public static UniverseNode[] Galaxies { get; }
+DuskersAPI.Maps public static class Maps
+DuskersAPI.Maps public static int? SystemSeed(StarSystemInfo system);
+DuskersAPI.Maps public static int[] VisitHistory { get; }
+DuskersAPI.Maps public static string Note { get; }
+DuskersAPI.MenuKind Main = 1
+DuskersAPI.MenuKind None = 0
+DuskersAPI.MenuKind Options = 3
+DuskersAPI.MenuKind Other = 4
+DuskersAPI.MenuKind Pause = 2
+DuskersAPI.MenuKind public enum MenuKind
+DuskersAPI.MenuOpening public DuskersMenuItem Add(ModContext owner, string text, KeyCode key, Action action, string detail = "");
+DuskersAPI.MenuOpening public MenuKind Kind { get; }
+DuskersAPI.MenuOpening public MenuScreenClass Screen { get; }
+DuskersAPI.MenuOpening public bool Uses(KeyCode key);
+DuskersAPI.MenuOpening public sealed class MenuOpening
+DuskersAPI.MessageKind ShipLog = 0
+DuskersAPI.MessageKind Transmission = 1
+DuskersAPI.MessageKind public enum MessageKind
+DuskersAPI.Mission public static MissionSnapshot Current { get; }
+DuskersAPI.Mission public static class Mission
+DuskersAPI.Mission public static event Action<DroneRoomChange> DroneRoomChanged;
+DuskersAPI.Mission public static event Action<MissionSnapshot> Loaded;
+DuskersAPI.Mission public static event Action<MissionSnapshot> Started;
+DuskersAPI.Mission public static event Action<MissionSnapshot> Unloaded;
+DuskersAPI.Mission public static string Id { get; }
+DuskersAPI.MissionControl public static ActionResult Abort(string reason = null);
+DuskersAPI.MissionControl public static ActionResult Extract();
+DuskersAPI.MissionControl public static ActionResult Pause();
+DuskersAPI.MissionControl public static ActionResult Restart();
+DuskersAPI.MissionControl public static ActionResult Resume();
+DuskersAPI.MissionControl public static ActionResult SetSpeed(float multiplier);
+DuskersAPI.MissionControl public static ActionResult SetTimer(float seconds);
+DuskersAPI.MissionControl public static ActionResult Start(bool viaTransporter = false);
+DuskersAPI.MissionControl public static GameEvent<ExitRequest> ExitRequested { get; }
+DuskersAPI.MissionControl public static GameEvent<MissionSummary> Completed { get; }
+DuskersAPI.MissionControl public static GameEvent<MissionSummary> Exiting { get; }
+DuskersAPI.MissionControl public static MissionSummary Last { get; }
+DuskersAPI.MissionControl public static MissionSummary Preview();
+DuskersAPI.MissionControl public static bool IsPaused { get; }
+DuskersAPI.MissionControl public static class MissionControl
+DuskersAPI.MissionControl public static float Seconds { get; }
+DuskersAPI.MissionControl public static float Speed { get; }
+DuskersAPI.MissionControl public static string Scene { get; }
+DuskersAPI.MissionObject<T> public T Native { get; }
+DuskersAPI.MissionObject<T> public abstract class MissionObject<T> where T : UnityEngine.Object
+DuskersAPI.MissionObject<T> public bool IsCurrent { get; }
+DuskersAPI.MissionObject<T> public int InstanceId { get; }
+DuskersAPI.MissionObject<T> public string MissionId { get; }
+DuskersAPI.MissionOutcome Aborted = 4
+DuskersAPI.MissionOutcome Active = 0
+DuskersAPI.MissionOutcome Commandeered = 2
+DuskersAPI.MissionOutcome Defeated = 3
+DuskersAPI.MissionOutcome Extracted = 1
+DuskersAPI.MissionOutcome Interrupted = 6
+DuskersAPI.MissionOutcome Restarted = 5
+DuskersAPI.MissionOutcome public enum MissionOutcome
+DuskersAPI.MissionSnapshot public DroneInfo GetDrone(int number);
+DuskersAPI.MissionSnapshot public DroneInfo GetDroneById(int persistentId);
+DuskersAPI.MissionSnapshot public DroneInfo SelectedDrone { get; }
+DuskersAPI.MissionSnapshot public ReadOnlyCollection<DroneInfo> Drones { get; }
+DuskersAPI.MissionSnapshot public ReadOnlyCollection<RoomInfo> Rooms { get; }
+DuskersAPI.MissionSnapshot public RoomInfo GetRoom(string label);
+DuskersAPI.MissionSnapshot public bool HasStarted { get; }
+DuskersAPI.MissionSnapshot public bool IsExiting { get; }
+DuskersAPI.MissionSnapshot public float ElapsedSeconds { get; }
+DuskersAPI.MissionSnapshot public sealed class MissionSnapshot
+DuskersAPI.MissionSnapshot public string CampaignId { get; }
+DuskersAPI.MissionSnapshot public string Id { get; }
+DuskersAPI.MissionSummary public MissionOutcome Outcome { get; }
+DuskersAPI.MissionSummary public float Seconds { get; }
+DuskersAPI.MissionSummary public int CargoChange { get; }
+DuskersAPI.MissionSummary public int Change(Supply resource);
+DuskersAPI.MissionSummary public int JumpCollected { get; }
+DuskersAPI.MissionSummary public int PropulsionCollected { get; }
+DuskersAPI.MissionSummary public int ScrapCollected { get; }
+DuskersAPI.MissionSummary public int ShipId { get; }
+DuskersAPI.MissionSummary public int[] StrandedDroneIds { get; }
+DuskersAPI.MissionSummary public sealed class MissionSummary
+DuskersAPI.MissionSummary public string CampaignId { get; }
+DuskersAPI.MissionSummary public string MissionId { get; }
+DuskersAPI.MissionSummary public string Reason { get; }
+DuskersAPI.MissionSummary public string Scene { get; }
+DuskersAPI.MissionSummary public string ShipName { get; }
+DuskersAPI.MissionSummary public string[] AbandonedEquipment { get; }
+DuskersAPI.MissionSummary public string[] Changes { get; }
+DuskersAPI.ModContext public IDisposable Command(string name, string description, string example, Action<CommandContext> handler, Func<MissionSnapshot, bool> availableWhen = null);
+DuskersAPI.ModContext public IDisposable OnDispose(Action release);
+DuskersAPI.ModContext public IDisposable Patch(Type patchClass);
+DuskersAPI.ModContext public IDisposable Post(Action action);
+DuskersAPI.ModContext public ModStorage Storage(SaveScope scope);
+DuskersAPI.ModContext public T Own<T>(T resource) where T : IDisposable;
+DuskersAPI.ModContext public bool IsDisposed { get; }
+DuskersAPI.ModContext public bool IsStarted { get; }
+DuskersAPI.ModContext public double HandlerMilliseconds { get; }
+DuskersAPI.ModContext public int Errors { get; }
+DuskersAPI.ModContext public int RegistrationCount { get; }
+DuskersAPI.ModContext public int Seed(string stream, int worldSeed);
+DuskersAPI.ModContext public long Calls { get; }
+DuskersAPI.ModContext public sealed class ModContext : IDisposable
+DuskersAPI.ModContext public string Author { get; }
+DuskersAPI.ModContext public string ContentIdFor(string name);
+DuskersAPI.ModContext public string Description { get; }
+DuskersAPI.ModContext public string Id { get; }
+DuskersAPI.ModContext public string LastError { get; }
+DuskersAPI.ModContext public string[] RegisteredContent { get; }
+DuskersAPI.ModContext public string[] Subscriptions { get; }
+DuskersAPI.ModContext public void Dispose();
+DuskersAPI.ModDiagnostics public static ModInfo[] Plugins();
+DuskersAPI.ModDiagnostics public static class ModDiagnostics
+DuskersAPI.ModDiagnostics public static string Report();
+DuskersAPI.ModDiagnostics public static string[] LoaderErrors { get; }
+DuskersAPI.ModDiagnostics public static string[] PatchOwners(MethodBase method);
+DuskersAPI.ModDiagnostics public static string[] SharedTargets();
+DuskersAPI.ModInfo public Version Version { get; }
+DuskersAPI.ModInfo public bool UsesApi { get; }
+DuskersAPI.ModInfo public int LoadOrder { get; }
+DuskersAPI.ModInfo public sealed class ModInfo
+DuskersAPI.ModInfo public string Author { get; }
+DuskersAPI.ModInfo public string Description { get; }
+DuskersAPI.ModInfo public string Id { get; }
+DuskersAPI.ModInfo public string Name { get; }
+DuskersAPI.ModInfo public string[] Dependencies { get; }
+DuskersAPI.ModInfo public string[] Issues { get; }
+DuskersAPI.ModItem public ItemKind Kind { get; }
+DuskersAPI.ModItem public ItemSpec Definition { get; }
+DuskersAPI.ModItem public bool IsActive { get; }
+DuskersAPI.ModItem public bool IsArmed { get; }
+DuskersAPI.ModItem public bool IsBroken { get; }
+DuskersAPI.ModItem public bool IsInstalled { get; }
+DuskersAPI.ModItem public bool IsMissing { get; }
+DuskersAPI.ModItem public bool IsPowered { get; }
+DuskersAPI.ModItem public float Cooldown { get; }
+DuskersAPI.ModItem public float Remaining { get; }
+DuskersAPI.ModItem public float Wear { get; }
+DuskersAPI.ModItem public int Capacity { get; }
+DuskersAPI.ModItem public int Charges { get; }
+DuskersAPI.ModItem public int Count { get; }
+DuskersAPI.ModItem public int HostId { get; }
+DuskersAPI.ModItem public int Slot { get; }
+DuskersAPI.ModItem public int Stacks(string id);
+DuskersAPI.ModItem public int TravelDays { get; }
+DuskersAPI.ModItem public int Uses { get; }
+DuskersAPI.ModItem public sealed class ModItem
+DuskersAPI.ModItem public string Data { get; }
+DuskersAPI.ModItem public string Id { get; }
+DuskersAPI.ModItem public string Key { get; }
+DuskersAPI.ModItem public string LastMission { get; }
+DuskersAPI.ModItem public string Name { get; }
+DuskersAPI.ModItem public string[] MissingModifications { get; }
+DuskersAPI.ModItem public string[] Modifications { get; }
+DuskersAPI.ModItem public string[] UsageHistory { get; }
+DuskersAPI.ModProfiles public static bool Available { get; }
+DuskersAPI.ModProfiles public static class ModProfiles
+DuskersAPI.ModProfiles public static string Current { get; }
+DuskersAPI.ModProfiles public static string Selected { get; }
+DuskersAPI.ModProfiles public static string Warning { get; }
+DuskersAPI.ModProfiles public static string[] Get(string name);
+DuskersAPI.ModProfiles public static string[] Installed { get; }
+DuskersAPI.ModProfiles public static string[] Names { get; }
+DuskersAPI.ModProfiles public static string[] Resolve(string name);
+DuskersAPI.ModProfiles public static void Capture(string name);
+DuskersAPI.ModProfiles public static void Delete(string name);
+DuskersAPI.ModProfiles public static void Save(string name, IEnumerable<string> pluginIds);
+DuskersAPI.ModProfiles public static void Select(string name);
+DuskersAPI.ModSettings public static ActionResult Set(string pluginId, ConfigEntryBase entry, string value);
+DuskersAPI.ModSettings public static ConfigEntryBase[] Entries(string pluginId);
+DuskersAPI.ModSettings public static bool Changed(string pluginId);
+DuskersAPI.ModSettings public static class ModSettings
+DuskersAPI.ModStorage public SaveScope Scope { get; }
+DuskersAPI.ModStorage public bool IsCurrent { get; }
+DuskersAPI.ModStorage public sealed class ModStorage
+DuskersAPI.ModStorage public static ModStorage Open(string pluginId, SaveScope scope);
+DuskersAPI.ModStorage public string OwnerId { get; }
+DuskersAPI.ModStorage public string Read(string key, int schema = 1, Func<int, string, string> migrate = null);
+DuskersAPI.ModStorage public string ScopeId { get; }
+DuskersAPI.ModStorage public void Remove(string key);
+DuskersAPI.ModStorage public void Write(string key, string value, int schema = 1);
+DuskersAPI.ModdedRun public static bool IsActive { get; }
+DuskersAPI.ModdedRun public static class ModdedRun
+DuskersAPI.ModdedRun public static string Backup();
+DuskersAPI.ModdedRun public static string BackupDirectory { get; }
+DuskersAPI.ModdedRun public static string CompatibilityWarning { get; }
+DuskersAPI.ModdedRun public static string PendingRestore { get; }
+DuskersAPI.ModdedRun public static string ProfileDirectory { get; }
+DuskersAPI.ModdedRun public static string RestoredFrom { get; }
+DuskersAPI.ModdedRun public static string[] Backups { get; }
+DuskersAPI.ModdedRun public static void Enable();
+DuskersAPI.ModdedRun public static void ScheduleRestore(string backupName);
+DuskersAPI.ModificationSpec public Func<ModItem, bool> Eligible { get; }
+DuskersAPI.ModificationSpec public Ingredient[] Ingredients { get; }
+DuskersAPI.ModificationSpec public ModificationSpec(string name, Func<ModItem, bool> eligible, int maxStacks = 1, int price = 0, int extraCharges = 0, float cooldownFactor = 1, float wearFactor = 1, Ingredient[] ingredients = null);
+DuskersAPI.ModificationSpec public float CooldownFactor { get; }
+DuskersAPI.ModificationSpec public float WearFactor { get; }
+DuskersAPI.ModificationSpec public int ExtraCharges { get; }
+DuskersAPI.ModificationSpec public int MaxStacks { get; }
+DuskersAPI.ModificationSpec public int Price { get; }
+DuskersAPI.ModificationSpec public sealed class ModificationSpec
+DuskersAPI.ModificationSpec public string Name { get; }
+DuskersAPI.Mods public static ModContext Find(string id);
+DuskersAPI.Mods public static ModContext Register(BaseUnityPlugin plugin, string author = null, string description = null, Action<ModContext> start = null, Action<ModContext> stop = null);
+DuskersAPI.Mods public static ModContext[] Registered { get; }
+DuskersAPI.Mods public static class Mods
+DuskersAPI.MotionReading Clear = 2
+DuskersAPI.MotionReading Detected = 3
+DuskersAPI.MotionReading Inactive = 0
+DuskersAPI.MotionReading Inconclusive = 1
+DuskersAPI.MotionReading public enum MotionReading
+DuskersAPI.NativeSignal public EventArgs Arguments { get; }
+DuskersAPI.NativeSignal public GeneralEventType Type { get; }
+DuskersAPI.NativeSignal public object Data { get; }
+DuskersAPI.NativeSignal public object Sender { get; }
+DuskersAPI.NativeSignal public sealed class NativeSignal
+DuskersAPI.Navigation public static GameEvent<DroneCollision> Collision { get; }
+DuskersAPI.Navigation public static GameEvent<DroneHandle> Blocked { get; }
+DuskersAPI.Navigation public static GameEvent<DroneHandle> DoorWait { get; }
+DuskersAPI.Navigation public static GameEvent<RouteCost> EdgeCost { get; }
+DuskersAPI.Navigation public static Waypoint[] Path(RoomHandle from, RoomHandle to, bool allowClosedDoors = false);
+DuskersAPI.Navigation public static Waypoint[] Path(Waypoint start, Waypoint end, bool allowClosedDoors = false);
+DuskersAPI.Navigation public static Waypoint[] Waypoints { get; }
+DuskersAPI.Navigation public static class Navigation
+DuskersAPI.PanelStyle public Color Background { get; }
+DuskersAPI.PanelStyle public Color Foreground { get; }
+DuskersAPI.PanelStyle public Font Font { get; }
+DuskersAPI.PanelStyle public PanelStyle(Color background, Color foreground, int size = 15, float scale = 1, Font font = null);
+DuskersAPI.PanelStyle public float Scale { get; }
+DuskersAPI.PanelStyle public int Size { get; }
+DuskersAPI.PanelStyle public sealed class PanelStyle
+DuskersAPI.PanelStyle public static PanelStyle Default { get; }
+DuskersAPI.PanelStyle public static PanelStyle HighContrast { get; }
+DuskersAPI.Plugin public Plugin();
+DuskersAPI.Plugin public const string PluginId = "ayayrom.duskers.api";
+DuskersAPI.Plugin public sealed class Plugin : BaseUnityPlugin
+DuskersAPI.PowerInletHandle public ActionResult Route(RoomHandle room, bool connected);
+DuskersAPI.PowerInletHandle public ActionResult SetPower(bool powered);
+DuskersAPI.PowerInletHandle public RoomHandle Room { get; }
+DuskersAPI.PowerInletHandle public RoomHandle[] Connections { get; }
+DuskersAPI.PowerInletHandle public bool IsPowered { get; }
+DuskersAPI.PowerInletHandle public sealed class PowerInletHandle : MissionObject<DungeonPowerInlet>
+DuskersAPI.Prediction public bool ForHelp { get; }
+DuskersAPI.Prediction public bool Suggest(string word);
+DuskersAPI.Prediction public sealed class Prediction
+DuskersAPI.Prediction public string Prefix { get; }
+DuskersAPI.RadiationRequest public RoomHandle Room { get; }
+DuskersAPI.RadiationRequest public float Factor { get; }
+DuskersAPI.RadiationRequest public float Factor { set; }
+DuskersAPI.RadiationRequest public sealed class RadiationRequest : Cancellable
+DuskersAPI.RadiationRequest public string Source { get; }
+DuskersAPI.Recipe public Func<bool> Available { get; }
+DuskersAPI.Recipe public Ingredient[] Inputs { get; }
+DuskersAPI.Recipe public Ingredient[] Outputs { get; }
+DuskersAPI.Recipe public Recipe(Ingredient[] inputs, Ingredient[] outputs, int price = 0, Func<bool> available = null);
+DuskersAPI.Recipe public int Price { get; }
+DuskersAPI.Recipe public sealed class Recipe
+DuskersAPI.RecoveryRoll public RecoveryRoll();
+DuskersAPI.RecoveryRoll public float? Chance { get; }
+DuskersAPI.RecoveryRoll public float? Chance { set; }
+DuskersAPI.RecoveryRoll public sealed class RecoveryRoll
+DuskersAPI.ResetRequest public CampaignReset Scope { get; }
+DuskersAPI.ResetRequest public int? Seed { get; }
+DuskersAPI.ResetRequest public sealed class ResetRequest : Cancellable
+DuskersAPI.ResetRequest public string Backup { get; }
+DuskersAPI.RoomChange public RoomField Field { get; }
+DuskersAPI.RoomChange public RoomHandle Room { get; }
+DuskersAPI.RoomChange public bool After { get; }
+DuskersAPI.RoomChange public bool Before { get; }
+DuskersAPI.RoomChange public sealed class RoomChange
+DuskersAPI.RoomField Decontaminating = 11
+DuskersAPI.RoomField Depressurized = 6
+DuskersAPI.RoomField Discovered = 0
+DuskersAPI.RoomField Explored = 1
+DuskersAPI.RoomField Irradiated = 8
+DuskersAPI.RoomField OnSchematic = 5
+DuskersAPI.RoomField Powered = 2
+DuskersAPI.RoomField Punctured = 7
+DuskersAPI.RoomField RadiationSpreading = 9
+DuskersAPI.RoomField RadiationVenting = 10
+DuskersAPI.RoomField Scanned = 3
+DuskersAPI.RoomField Visible = 4
+DuskersAPI.RoomField public enum RoomField
+DuskersAPI.RoomHandle public ActionResult Contain();
+DuskersAPI.RoomHandle public ActionResult Decontaminate();
+DuskersAPI.RoomHandle public ActionResult Discover();
+DuskersAPI.RoomHandle public ActionResult Impact(string reason, int breakChance = 50, int openChance = 25, int radiationOnlyChance = 0);
+DuskersAPI.RoomHandle public ActionResult Radiate(string reason, float factor = 1);
+DuskersAPI.RoomHandle public ActionResult Relabel(int number);
+DuskersAPI.RoomHandle public ActionResult Scan(bool useLocalScanner = true);
+DuskersAPI.RoomHandle public ActionResult SealBreach(bool immediately = false);
+DuskersAPI.RoomHandle public ActionResult SetExplored(bool explored);
+DuskersAPI.RoomHandle public ActionResult SetPower(bool powered);
+DuskersAPI.RoomHandle public ActionResult SetSensorOutage(bool scannerBroken, bool motionBroken);
+DuskersAPI.RoomHandle public ActionResult SetVisible(bool visible);
+DuskersAPI.RoomHandle public ActionResult Vent(DoorHandle airlock);
+DuskersAPI.RoomHandle public BaseEnemy[] Enemies { get; }
+DuskersAPI.RoomHandle public Bounds Bounds { get; }
+DuskersAPI.RoomHandle public Corridor[] Corridors { get; }
+DuskersAPI.RoomHandle public DeviceHandle[] Devices { get; }
+DuskersAPI.RoomHandle public DoorHandle[] Doors { get; }
+DuskersAPI.RoomHandle public DroneHandle[] Occupants { get; }
+DuskersAPI.RoomHandle public EnemyHandle[] EnemyHandles { get; }
+DuskersAPI.RoomHandle public MotionReading Motion { get; }
+DuskersAPI.RoomHandle public PowerInletHandle Inlet { get; }
+DuskersAPI.RoomHandle public PowerInletHandle[] PossibleSources { get; }
+DuskersAPI.RoomHandle public PowerInletHandle[] Sources { get; }
+DuskersAPI.RoomHandle public RoomHandle[] Adjacent { get; }
+DuskersAPI.RoomHandle public RoomHazard HazardsNow { get; }
+DuskersAPI.RoomHandle public RoomInfo Snapshot();
+DuskersAPI.RoomHandle public RoomItem[] Items { get; }
+DuskersAPI.RoomHandle public T[] ItemsOfType<T>() where T : RoomItem;
+DuskersAPI.RoomHandle public Vector3 Center { get; }
+DuskersAPI.RoomHandle public VentHandle[] Vents { get; }
+DuskersAPI.RoomHandle public Waypoint[] Waypoints { get; }
+DuskersAPI.RoomHandle public bool IsBoardingVessel { get; }
+DuskersAPI.RoomHandle public bool IsContaminated { get; }
+DuskersAPI.RoomHandle public bool IsDiscovered { get; }
+DuskersAPI.RoomHandle public bool IsExplored { get; }
+DuskersAPI.RoomHandle public bool IsOnSchematic { get; }
+DuskersAPI.RoomHandle public bool IsPowered { get; }
+DuskersAPI.RoomHandle public bool IsPunctured { get; }
+DuskersAPI.RoomHandle public bool IsScanned { get; }
+DuskersAPI.RoomHandle public bool IsVacuum { get; }
+DuskersAPI.RoomHandle public bool IsVisible { get; }
+DuskersAPI.RoomHandle public bool RadiationContained { get; }
+DuskersAPI.RoomHandle public float RadiationFactor { get; }
+DuskersAPI.RoomHandle public sealed class RoomHandle : MissionObject<Room>
+DuskersAPI.RoomHandle public string Label { get; }
+DuskersAPI.RoomHazard Decontaminating = 256
+DuskersAPI.RoomHazard Flooding = 32
+DuskersAPI.RoomHazard Irradiated = 64
+DuskersAPI.RoomHazard LosingPressure = 1
+DuskersAPI.RoomHazard None = 0
+DuskersAPI.RoomHazard Punctured = 8
+DuskersAPI.RoomHazard RadiationWarning = 16
+DuskersAPI.RoomHazard RegainingPressure = 4
+DuskersAPI.RoomHazard Vacuum = 2
+DuskersAPI.RoomHazard Venting = 128
+DuskersAPI.RoomHazard [Flags]
+DuskersAPI.RoomHazard public enum RoomHazard
+DuskersAPI.RoomInfo public bool IsBoardingVessel { get; }
+DuskersAPI.RoomInfo public bool IsDiscovered { get; }
+DuskersAPI.RoomInfo public bool IsExplored { get; }
+DuskersAPI.RoomInfo public bool IsPowered { get; }
+DuskersAPI.RoomInfo public sealed class RoomInfo
+DuskersAPI.RoomInfo public string Label { get; }
+DuskersAPI.RoomInfo public string MissionId { get; }
+DuskersAPI.RoomScan public RoomHandle Room { get; }
+DuskersAPI.RoomScan public bool Scanned { get; }
+DuskersAPI.RoomScan public sealed class RoomScan
+DuskersAPI.RoomScan public string Reading { get; }
+DuskersAPI.RouteCost public Waypoint From { get; }
+DuskersAPI.RouteCost public Waypoint To { get; }
+DuskersAPI.RouteCost public float Weight { get; }
+DuskersAPI.RouteCost public float Weight { set; }
+DuskersAPI.RouteCost public sealed class RouteCost
+DuskersAPI.RouteStop public RoomHandle Room { get; }
+DuskersAPI.RouteStop public RouteStop(RoomHandle room, Vector2? point = null, float doorTimeout = 0);
+DuskersAPI.RouteStop public Vector2? Point { get; }
+DuskersAPI.RouteStop public float DoorTimeout { get; }
+DuskersAPI.RouteStop public sealed class RouteStop
+DuskersAPI.SaveEvent public sealed class SaveEvent
+DuskersAPI.SaveEvent public string Kind { get; }
+DuskersAPI.SaveEvent public string Path { get; }
+DuskersAPI.SaveScope Campaign = 1
+DuskersAPI.SaveScope Mission = 2
+DuskersAPI.SaveScope Profile = 0
+DuskersAPI.SaveScope public enum SaveScope
+DuskersAPI.ScenarioOutcome Error = 4
+DuskersAPI.ScenarioOutcome Failed = 2
+DuskersAPI.ScenarioOutcome Interrupted = 3
+DuskersAPI.ScenarioOutcome Running = 0
+DuskersAPI.ScenarioOutcome Succeeded = 1
+DuskersAPI.ScenarioOutcome public enum ScenarioOutcome
+DuskersAPI.ScenarioRun public ContentState State { get; }
+DuskersAPI.ScenarioRun public DungeonInfo Ship { get; }
+DuskersAPI.ScenarioRun public Random Salvage { get; }
+DuskersAPI.ScenarioRun public ScenarioOutcome Outcome { get; }
+DuskersAPI.ScenarioRun public int LayoutSeed { get; }
+DuskersAPI.ScenarioRun public int SalvageSeed { get; }
+DuskersAPI.ScenarioRun public sealed class ScenarioRun
+DuskersAPI.ScenarioRun public string Id { get; }
+DuskersAPI.ScenarioRun public string Objective { get; }
+DuskersAPI.ScenarioRun public string Objective { set; }
+DuskersAPI.Schematic public static SchematicLine Outline(ModContext owner, RoomHandle room, Color color, RoomHazard when = RoomHazard.None, float width = 2);
+DuskersAPI.Schematic public static SchematicLine Route(ModContext owner, Vector3[] points, Color color, float width = 2);
+DuskersAPI.Schematic public static ScreenMarker Mark(ModContext owner, DroneHandle drone, string label, Texture icon = null);
+DuskersAPI.Schematic public static ScreenMarker Mark(ModContext owner, Vector3 location, string label, Texture icon = null);
+DuskersAPI.Schematic public static bool Visible { get; }
+DuskersAPI.Schematic public static class Schematic
+DuskersAPI.SchematicLine public Color Color { get; }
+DuskersAPI.SchematicLine public Color Color { set; }
+DuskersAPI.SchematicLine public RoomHazard When { get; }
+DuskersAPI.SchematicLine public RoomHazard When { set; }
+DuskersAPI.SchematicLine public Vector3 Point(int index);
+DuskersAPI.SchematicLine public bool IsCurrent { get; }
+DuskersAPI.SchematicLine public bool Visible { get; }
+DuskersAPI.SchematicLine public int Count { get; }
+DuskersAPI.SchematicLine public sealed class SchematicLine : IDisposable
+DuskersAPI.SchematicLine public void Dispose();
+DuskersAPI.SchematicLine public void MovePoint(int index, Vector3 world);
+DuskersAPI.ScreenMarker public RawImage Icon { get; }
+DuskersAPI.ScreenMarker public Text Label { get; }
+DuskersAPI.ScreenMarker public Vector2 Offset { get; }
+DuskersAPI.ScreenMarker public Vector2 Offset { set; }
+DuskersAPI.ScreenMarker public Vector2 Position { get; }
+DuskersAPI.ScreenMarker public bool IsCurrent { get; }
+DuskersAPI.ScreenMarker public bool Visible { get; }
+DuskersAPI.ScreenMarker public sealed class ScreenMarker : IDisposable
+DuskersAPI.ScreenMarker public void Dispose();
+DuskersAPI.ScreenPanel public CameraMode? View { get; }
+DuskersAPI.ScreenPanel public CameraMode? View { set; }
+DuskersAPI.ScreenPanel public Image Background { get; }
+DuskersAPI.ScreenPanel public PanelStyle Style { get; }
+DuskersAPI.ScreenPanel public PanelStyle Style { set; }
+DuskersAPI.ScreenPanel public Rect Bounds { get; }
+DuskersAPI.ScreenPanel public Rect Bounds { set; }
+DuskersAPI.ScreenPanel public Text Label { get; }
+DuskersAPI.ScreenPanel public bool Enabled { get; }
+DuskersAPI.ScreenPanel public bool Enabled { set; }
+DuskersAPI.ScreenPanel public bool IsCurrent { get; }
+DuskersAPI.ScreenPanel public bool Visible { get; }
+DuskersAPI.ScreenPanel public sealed class ScreenPanel : IDisposable
+DuskersAPI.ScreenPanel public string Text { get; }
+DuskersAPI.ScreenPanel public string Text { set; }
+DuskersAPI.ScreenPanel public void Dispose();
+DuskersAPI.ScreenPanel public void Translate(string id, string missing = null);
+DuskersAPI.Screens public static ActionResult Inventory(bool open);
+DuskersAPI.Screens public static ActionResult SkipBoot();
+DuskersAPI.Screens public static ActionResult Status(string text, ConsoleMessageType type = ConsoleMessageType.Info);
+DuskersAPI.Screens public static ActionResult Window(ModContext owner, string title, params WindowAction[] actions);
+DuskersAPI.Screens public static BoardingConfigUi BoardingPanel { get; }
+DuskersAPI.Screens public static BootScreen Boot { get; }
+DuskersAPI.Screens public static DroneSwapUi2 SwapPanel { get; }
+DuskersAPI.Screens public static GameEvent<BootScreen> BootFinished { get; }
+DuskersAPI.Screens public static GameEvent<BootScreen> Booting { get; }
+DuskersAPI.Screens public static GameEvent<LoadingProgress> Loading { get; }
+DuskersAPI.Screens public static ModificationUI InventoryPanel { get; }
+DuskersAPI.Screens public static ScreenPanel Notify(ModContext owner, string text, float seconds = 4, PanelStyle style = null);
+DuskersAPI.Screens public static ScreenPanel Panel(ModContext owner, InputLayer layers, Rect bounds, string text, PanelStyle style = null);
+DuskersAPI.Screens public static ScreenPanel Tooltip(ModContext owner, InputLayer layers, Rect trigger, Rect bounds, string text, PanelStyle style = null);
+DuskersAPI.Screens public static TradeUI TradingPanel { get; }
+DuskersAPI.Screens public static class Screens
+DuskersAPI.Screens public static float FractionLoaded { get; }
+DuskersAPI.Services public static IDisposable Provide<T>(ModContext owner, string name, T service) where T : class;
+DuskersAPI.Services public static T Find<T>(string id) where T : class;
+DuskersAPI.Services public static class Services
+DuskersAPI.Services public static int Count { get; }
+DuskersAPI.ShipBoard public BoardPart Find(string id);
+DuskersAPI.ShipBoard public BoardPart Passage(string id, string room, BoardSide wall, int offset, string other = null, bool start = false);
+DuskersAPI.ShipBoard public BoardPart Place(string id, BoardKind kind, string room, int x, int y, bool vertical = false);
+DuskersAPI.ShipBoard public BoardPart Room(string id, int x, int y, int width, int height, int grid = 0);
+DuskersAPI.ShipBoard public BoardPart[] Parts { get; }
+DuskersAPI.ShipBoard public BoardTile Tile(int x, int y);
+DuskersAPI.ShipBoard public Dictionary<string, string> Metadata { get; }
+DuskersAPI.ShipBoard public ShipBoard();
+DuskersAPI.ShipBoard public bool Erase(string id);
+DuskersAPI.ShipBoard public const int Columns = 36, Rows = 28;
+DuskersAPI.ShipBoard public sealed class ShipBoard
+DuskersAPI.ShipBoard public static ShipBoard FromXml(string text);
+DuskersAPI.ShipBoard public string ToXml();
+DuskersAPI.ShipBoard public string[] Validate(int maxDefenses = int.MaxValue, int maxDistance = int.MaxValue);
+DuskersAPI.ShipGeneration public static ActionResult Generate(DungeonInfo ship);
+DuskersAPI.ShipGeneration public static ActionResult Infest(DungeonInfo ship, int seed, float swarm, float brute, float slime, float patrol);
+DuskersAPI.ShipGeneration public static ActionResult UseClass(DungeonInfo ship, string definition, string className);
+DuskersAPI.ShipGeneration public static GameEvent<ShipRules> Configuring { get; }
+DuskersAPI.ShipGeneration public static GameEvent<ShipRules> Populating { get; }
+DuskersAPI.ShipGeneration public static Helper.DungeonDefinition[] Definitions(DungeonTypeEnum type);
+DuskersAPI.ShipGeneration public static class ShipGeneration
+DuskersAPI.ShipLayout public ShipBoard Generate(int seed);
+DuskersAPI.ShipLayout public ShipLayout();
+DuskersAPI.ShipLayout public bool SecondAirlock { get; }
+DuskersAPI.ShipLayout public bool SecondAirlock { set; }
+DuskersAPI.ShipLayout public float LoopChance { get; }
+DuskersAPI.ShipLayout public float LoopChance { set; }
+DuskersAPI.ShipLayout public int Columns { get; }
+DuskersAPI.ShipLayout public int Columns { set; }
+DuskersAPI.ShipLayout public int RoomHeight { get; }
+DuskersAPI.ShipLayout public int RoomHeight { set; }
+DuskersAPI.ShipLayout public int RoomWidth { get; }
+DuskersAPI.ShipLayout public int RoomWidth { set; }
+DuskersAPI.ShipLayout public int Rows { get; }
+DuskersAPI.ShipLayout public int Rows { set; }
+DuskersAPI.ShipLayout public sealed class ShipLayout
+DuskersAPI.ShipManifest public int ShipId { get; }
+DuskersAPI.ShipManifest public int Stock(Supply resource);
+DuskersAPI.ShipManifest public int[] DroneIds { get; }
+DuskersAPI.ShipManifest public sealed class ShipManifest
+DuskersAPI.ShipManifest public string Name { get; }
+DuskersAPI.ShipManifest public string[] CargoKeys { get; }
+DuskersAPI.ShipManifest public string[] InstalledKeys { get; }
+DuskersAPI.ShipReport public DungeonInfo Ship { get; }
+DuskersAPI.ShipReport public HullIntegrity Hull { get; }
+DuskersAPI.ShipReport public bool HasEquipment { get; }
+DuskersAPI.ShipReport public bool NeedsTransporter { get; }
+DuskersAPI.ShipReport public bool Quarantined { get; }
+DuskersAPI.ShipReport public bool Visited { get; }
+DuskersAPI.ShipReport public float? MaximumScrapPerRoom { get; }
+DuskersAPI.ShipReport public float? MinimumScrapPerRoom { get; }
+DuskersAPI.ShipReport public int Age { get; }
+DuskersAPI.ShipReport public int InfestationTypes { get; }
+DuskersAPI.ShipReport public int? MaximumDrones { get; }
+DuskersAPI.ShipReport public int? MaximumScrap { get; }
+DuskersAPI.ShipReport public int? MinimumDrones { get; }
+DuskersAPI.ShipReport public int? MinimumScrap { get; }
+DuskersAPI.ShipReport public sealed class ShipReport
+DuskersAPI.ShipReport public string AllowedShips { get; }
+DuskersAPI.ShipReport public string Class { get; }
+DuskersAPI.ShipReport public string Condition { get; }
+DuskersAPI.ShipReport public string Design { get; }
+DuskersAPI.ShipReport public string Name { get; }
+DuskersAPI.ShipRules public DungeonInfo Ship { get; }
+DuskersAPI.ShipRules public float DebrisDensity { get; }
+DuskersAPI.ShipRules public float ObstacleDensity { get; }
+DuskersAPI.ShipRules public float? DefenseChance { get; }
+DuskersAPI.ShipRules public float? DisabledChance { get; }
+DuskersAPI.ShipRules public float? TerminalRatio { get; }
+DuskersAPI.ShipRules public int Height { get; }
+DuskersAPI.ShipRules public int Width { get; }
+DuskersAPI.ShipRules public int? ExtraAirlocks { get; }
+DuskersAPI.ShipRules public int? FuelAccesses { get; }
+DuskersAPI.ShipRules public int? HiddenScrap { get; }
+DuskersAPI.ShipRules public int? LayoutSeed { get; }
+DuskersAPI.ShipRules public int? LayoutSeed { set; }
+DuskersAPI.ShipRules public int? PowerGrids { get; }
+DuskersAPI.ShipRules public int? RoomsPerVent { get; }
+DuskersAPI.ShipRules public int? SalvageDrones { get; }
+DuskersAPI.ShipRules public int? SalvageSeed { get; }
+DuskersAPI.ShipRules public int? SalvageSeed { set; }
+DuskersAPI.ShipRules public int? VisibleScrap { get; }
+DuskersAPI.ShipRules public sealed class ShipRules
+DuskersAPI.ShipRules public void Devices(int? extraAirlocks = null, int? powerGrids = null, int? fuelAccesses = null, int? roomsPerVent = null, float? terminalRatio = null, float? defenseChance = null);
+DuskersAPI.ShipRules public void Obstacles(float large, float debris);
+DuskersAPI.ShipRules public void Salvage(int? drones = null, float? disabledChance = null, int? visible = null, int? hidden = null);
+DuskersAPI.ShipRules public void Size(int width, int height);
+DuskersAPI.ShipScenario public Action<ScenarioRun> Populate { get; }
+DuskersAPI.ShipScenario public Action<ScenarioRun> Populate { set; }
+DuskersAPI.ShipScenario public Func<EncounterChoice, ShipBoard> Layout { get; }
+DuskersAPI.ShipScenario public Func<ScenarioRun, bool> Failure { get; }
+DuskersAPI.ShipScenario public Func<ScenarioRun, bool> Failure { set; }
+DuskersAPI.ShipScenario public Func<ScenarioRun, bool> Success { get; }
+DuskersAPI.ShipScenario public Func<ScenarioRun, bool> Success { set; }
+DuskersAPI.ShipScenario public ShipScenario(string objective, Func<EncounterChoice, ShipBoard> layout);
+DuskersAPI.ShipScenario public int MaxDefenses { get; }
+DuskersAPI.ShipScenario public int MaxDefenses { set; }
+DuskersAPI.ShipScenario public int MaxDistance { get; }
+DuskersAPI.ShipScenario public int MaxDistance { set; }
+DuskersAPI.ShipScenario public sealed class ShipScenario
+DuskersAPI.ShipScenario public string Objective { get; }
+DuskersAPI.ShipScenario public string Objective { set; }
+DuskersAPI.ShipSystems public static ActionResult Cannon(RoomHandle target);
+DuskersAPI.ShipSystems public static ActionResult Grant(ShipUpgradeType type, bool install = false);
+DuskersAPI.ShipSystems public static ActionResult Install(BaseShipUpgrade upgrade);
+DuskersAPI.ShipSystems public static ActionResult Overload(RoomHandle target);
+DuskersAPI.ShipSystems public static ActionResult RemotePower(RoomHandle target, bool on);
+DuskersAPI.ShipSystems public static ActionResult Restock(ShipUpgradeType type, int count);
+DuskersAPI.ShipSystems public static ActionResult Scan(bool longRange);
+DuskersAPI.ShipSystems public static ActionResult ScannerRange(float near, float far);
+DuskersAPI.ShipSystems public static ActionResult SetSlot(SlotInfo slot, float failureChance, int missions, bool broken);
+DuskersAPI.ShipSystems public static ActionResult Soder(DoorHandle door);
+DuskersAPI.ShipSystems public static ActionResult Store(BaseShipUpgrade upgrade);
+DuskersAPI.ShipSystems public static ActionResult Survey(bool detectRadiation = false);
+DuskersAPI.ShipSystems public static ActionResult Transport(DroneHandle drone, RoomHandle destination);
+DuskersAPI.ShipSystems public static BaseShipUpgrade Get(ShipUpgradeType type);
+DuskersAPI.ShipSystems public static BaseShipUpgrade[] Installed { get; }
+DuskersAPI.ShipSystems public static DungeonInfo Ship { get; }
+DuskersAPI.ShipSystems public static GameEvent<RecoveryRoll> Recovering { get; }
+DuskersAPI.ShipSystems public static GameEvent<object> Collected { get; }
+DuskersAPI.ShipSystems public static RoomHandle[] Destinations { get; }
+DuskersAPI.ShipSystems public static RoomHandle[] Radiation { get; }
+DuskersAPI.ShipSystems public static SlotInfo[] Slots { get; }
+DuskersAPI.ShipSystems public static bool CanBypass(DungeonInfo ship);
+DuskersAPI.ShipSystems public static bool TransportReady { get; }
+DuskersAPI.ShipSystems public static bool Working(ShipUpgradeType type);
+DuskersAPI.ShipSystems public static class ShipSystems
+DuskersAPI.ShipSystems public static string CollectorStatus { get; }
+DuskersAPI.ShipTransfer public ActionResult ModEquipment { get; }
+DuskersAPI.ShipTransfer public ShipManifest After { get; }
+DuskersAPI.ShipTransfer public ShipManifest Before { get; }
+DuskersAPI.ShipTransfer public int Change(Supply resource);
+DuskersAPI.ShipTransfer public sealed class ShipTransfer
+DuskersAPI.Shortcut public InputLayer Layers { get; }
+DuskersAPI.Shortcut public KeyCode Key { get; }
+DuskersAPI.Shortcut public KeyModifiers Modifiers { get; }
+DuskersAPI.Shortcut public Shortcut[] Conflicts { get; }
+DuskersAPI.Shortcut public bool Enabled { get; }
+DuskersAPI.Shortcut public bool Enabled { set; }
+DuskersAPI.Shortcut public bool Registered { get; }
+DuskersAPI.Shortcut public int Priority { get; }
+DuskersAPI.Shortcut public sealed class Shortcut : IDisposable
+DuskersAPI.Shortcut public string Id { get; }
+DuskersAPI.Shortcut public void Dispose();
+DuskersAPI.Shortcut public void Rebind(KeyCode key, KeyModifiers modifiers = KeyModifiers.None);
+DuskersAPI.Shot public ActionResult DamageResult { get; }
+DuskersAPI.Shot public ICombatTarget Collision { get; }
+DuskersAPI.Shot public ICombatTarget Source { get; }
+DuskersAPI.Shot public ICombatTarget Target { get; }
+DuskersAPI.Shot public Projectile Native { get; }
+DuskersAPI.Shot public ShotResult Result { get; }
+DuskersAPI.Shot public Vector2 Position { get; }
+DuskersAPI.Shot public Vector2 Velocity { get; }
+DuskersAPI.Shot public Vector2 Velocity { set; }
+DuskersAPI.Shot public WeaponSpec Weapon { get; }
+DuskersAPI.Shot public bool Guided { get; }
+DuskersAPI.Shot public bool Guided { set; }
+DuskersAPI.Shot public float Distance { get; }
+DuskersAPI.Shot public sealed class Shot : Cancellable
+DuskersAPI.Shot public string WeaponId { get; }
+DuskersAPI.ShotResult Cancelled = 4
+DuskersAPI.ShotResult Flying = 0
+DuskersAPI.ShotResult Hit = 1
+DuskersAPI.ShotResult Missed = 2
+DuskersAPI.ShotResult OutOfRange = 3
+DuskersAPI.ShotResult TargetLost = 5
+DuskersAPI.ShotResult public enum ShotResult
+DuskersAPI.SignalState Lost = 2
+DuskersAPI.SignalState Online = 0
+DuskersAPI.SignalState Warning = 1
+DuskersAPI.SignalState public enum SignalState
+DuskersAPI.SoundChannel Alert = 3
+DuskersAPI.SoundChannel Ambience = 2
+DuskersAPI.SoundChannel CallSign = 7
+DuskersAPI.SoundChannel Drone = 6
+DuskersAPI.SoundChannel Effects = 0
+DuskersAPI.SoundChannel Interface = 4
+DuskersAPI.SoundChannel Music = 1
+DuskersAPI.SoundChannel Schematic = 5
+DuskersAPI.SoundChannel public enum SoundChannel
+DuskersAPI.SoundTrack public AudioSource Source { get; }
+DuskersAPI.SoundTrack public SoundChannel Channel { get; }
+DuskersAPI.SoundTrack public bool IsDisposed { get; }
+DuskersAPI.SoundTrack public bool Paused { get; }
+DuskersAPI.SoundTrack public bool Playing { get; }
+DuskersAPI.SoundTrack public float Volume { get; }
+DuskersAPI.SoundTrack public float Volume { set; }
+DuskersAPI.SoundTrack public sealed class SoundTrack : IDisposable
+DuskersAPI.SoundTrack public void Dispose();
+DuskersAPI.SoundTrack public void Pause();
+DuskersAPI.SoundTrack public void Resume();
+DuskersAPI.SoundTrack public void Stop();
+DuskersAPI.Sounds public static ActionResult Alert(bool error = false, float volume = 1);
+DuskersAPI.Sounds public static ActionResult Play(GameAudio.SoundEnum sound, SoundChannel channel = SoundChannel.Effects, float volume = 1, Vector3? position = null, bool single = true);
+DuskersAPI.Sounds public static ActionResult Select(bool high = true, float volume = 1);
+DuskersAPI.Sounds public static GameEvent<InterferenceRequest> Interference { get; }
+DuskersAPI.Sounds public static bool Available { get; }
+DuskersAPI.Sounds public static class Sounds
+DuskersAPI.Sounds public static float Volume(SoundChannel channel);
+DuskersAPI.Statistics public static ActionResult Add(string id, int delta = 1, SaveScope scope = SaveScope.Profile);
+DuskersAPI.Statistics public static GameEvent<CounterChange> Changed { get; }
+DuskersAPI.Statistics public static MissionSummary Mission { get; }
+DuskersAPI.Statistics public static SurvivalStats Campaign { get; }
+DuskersAPI.Statistics public static SurvivalStats Lifetime { get; }
+DuskersAPI.Statistics public static class Statistics
+DuskersAPI.Statistics public static int Get(string id, SaveScope scope = SaveScope.Profile);
+DuskersAPI.Stories public static ActionResult Advance(string id, int amount = 1);
+DuskersAPI.Stories public static ActionResult Choose(string id, string key);
+DuskersAPI.Stories public static ActionResult Start(string id);
+DuskersAPI.Stories public static ContentRegistry<StoryArc> Arcs { get; }
+DuskersAPI.Stories public static GameEvent<StoryProgress> Changed { get; }
+DuskersAPI.Stories public static GameEvent<StoryProgress> Completed { get; }
+DuskersAPI.Stories public static GameEvent<StoryProgress> ObjectiveCompleted { get; }
+DuskersAPI.Stories public static GameEvent<StoryRequest> Changing { get; }
+DuskersAPI.Stories public static IDisposable Count<T>(ModContext owner, GameEvent<T> source, string id, string key, Predicate<T> filter = null);
+DuskersAPI.Stories public static StoryProgress Get(string id);
+DuskersAPI.Stories public static StoryProgress[] All { get; }
+DuskersAPI.Stories public static class Stories
+DuskersAPI.StoryArc public StoryArc(string title, params StoryObjective[] steps);
+DuskersAPI.StoryArc public StoryObjective Find(string key);
+DuskersAPI.StoryArc public StoryObjective First { get; }
+DuskersAPI.StoryArc public sealed class StoryArc
+DuskersAPI.StoryArc public string Title { get; }
+DuskersAPI.StoryObjective public StoryObjective(string key, string title, string text, int goal = 1, params string[] next);
+DuskersAPI.StoryObjective public int Goal { get; }
+DuskersAPI.StoryObjective public sealed class StoryObjective
+DuskersAPI.StoryObjective public string Key { get; }
+DuskersAPI.StoryObjective public string Text { get; }
+DuskersAPI.StoryObjective public string Title { get; }
+DuskersAPI.StoryObjective public string[] Next { get; }
+DuskersAPI.StoryProgress public StoryArc Arc { get; }
+DuskersAPI.StoryProgress public StoryObjective Current { get; }
+DuskersAPI.StoryProgress public bool AwaitingChoice { get; }
+DuskersAPI.StoryProgress public bool Finished(string key);
+DuskersAPI.StoryProgress public bool IsComplete { get; }
+DuskersAPI.StoryProgress public int Count { get; }
+DuskersAPI.StoryProgress public sealed class StoryProgress
+DuskersAPI.StoryProgress public string Id { get; }
+DuskersAPI.StoryProgress public string Key { get; }
+DuskersAPI.StoryProgress public string[] Choices { get; }
+DuskersAPI.StoryProgress public string[] History { get; }
+DuskersAPI.StoryRequest public StoryProgress Previous { get; }
+DuskersAPI.StoryRequest public StoryProgress Proposed { get; }
+DuskersAPI.StoryRequest public bool Entering { get; }
+DuskersAPI.StoryRequest public sealed class StoryRequest : Cancellable
+DuskersAPI.Supply Jump = 3
+DuskersAPI.Supply Propulsion = 1
+DuskersAPI.Supply Rations = 4
+DuskersAPI.Supply Reserve = 2
+DuskersAPI.Supply Scrap = 0
+DuskersAPI.Supply public enum Supply
+DuskersAPI.SurvivalStats public int Days { get; }
+DuskersAPI.SurvivalStats public int Galaxies { get; }
+DuskersAPI.SurvivalStats public int JumpFuel { get; }
+DuskersAPI.SurvivalStats public int LostDrones { get; }
+DuskersAPI.SurvivalStats public int Propulsion { get; }
+DuskersAPI.SurvivalStats public int Scrap { get; }
+DuskersAPI.SurvivalStats public int Systems { get; }
+DuskersAPI.SurvivalStats public sealed class SurvivalStats
+DuskersAPI.Takeover public static ActionResult Cancel();
+DuskersAPI.Takeover public static ActionResult Confirm();
+DuskersAPI.Takeover public static ActionResult Review();
+DuskersAPI.Takeover public static GameEvent<DungeonInfo> Cancelled { get; }
+DuskersAPI.Takeover public static GameEvent<ShipTransfer> Transferred { get; }
+DuskersAPI.Takeover public static GameEvent<TakeoverCheck> Opened { get; }
+DuskersAPI.Takeover public static GameEvent<TakeoverRequest> Confirming { get; }
+DuskersAPI.Takeover public static ShipTransfer Last { get; }
+DuskersAPI.Takeover public static TakeoverCheck Inspect();
+DuskersAPI.Takeover public static bool Reviewing { get; }
+DuskersAPI.Takeover public static class Takeover
+DuskersAPI.TakeoverCheck public DungeonInfo Ship { get; }
+DuskersAPI.TakeoverCheck public bool AirlocksClosed { get; }
+DuskersAPI.TakeoverCheck public bool Eligible { get; }
+DuskersAPI.TakeoverCheck public bool EnemiesCleared { get; }
+DuskersAPI.TakeoverCheck public bool Explored { get; }
+DuskersAPI.TakeoverCheck public bool RadiationContained { get; }
+DuskersAPI.TakeoverCheck public bool RadiationLimited { get; }
+DuskersAPI.TakeoverCheck public int ExcessScrap { get; }
+DuskersAPI.TakeoverCheck public int SlotChange { get; }
+DuskersAPI.TakeoverCheck public sealed class TakeoverCheck
+DuskersAPI.TakeoverCheck public string Reason { get; }
+DuskersAPI.TakeoverRequest public ShipManifest Current { get; }
+DuskersAPI.TakeoverRequest public TakeoverCheck Check { get; }
+DuskersAPI.TakeoverRequest public sealed class TakeoverRequest : Cancellable
+DuskersAPI.TargetChoice public EnemyHandle Enemy { get; }
+DuskersAPI.TargetChoice public ICombatTarget Target { get; }
+DuskersAPI.TargetChoice public ICombatTarget Target { set; }
+DuskersAPI.TargetChoice public sealed class TargetChoice
+DuskersAPI.Terminal public static ActionResult CancelConfirmation();
+DuskersAPI.Terminal public static ActionResult Confirm();
+DuskersAPI.Terminal public static ActionResult Execute(string line);
+DuskersAPI.Terminal public static ActionResult Layout(bool enlarged, int fontSize, Vector2? position = null);
+DuskersAPI.Terminal public static ActionResult Scroll(Vector2 normalized);
+DuskersAPI.Terminal public static ActionResult Sequence(params string[] commands);
+DuskersAPI.Terminal public static GameEvent<CommandExecution> Executed { get; }
+DuskersAPI.Terminal public static GameEvent<CommandExecution> Executing { get; }
+DuskersAPI.Terminal public static GameEvent<CommandLine> Sending { get; }
+DuskersAPI.Terminal public static GameEvent<Prediction> Predicting { get; }
+DuskersAPI.Terminal public static IDisposable Register(string ownerId, string name, string description, string example, Action<CommandContext> handler, Func<MissionSnapshot, bool> availableWhen = null);
+DuskersAPI.Terminal public static Rect Bounds { get; }
+DuskersAPI.Terminal public static Vector2 ScrollPosition { get; }
+DuskersAPI.Terminal public static bool Available { get; }
+DuskersAPI.Terminal public static bool Enlarged { get; }
+DuskersAPI.Terminal public static class Terminal
+DuskersAPI.Terminal public static int FontSize { get; }
+DuskersAPI.Terminal public static int Uses(string name);
+DuskersAPI.Terminal public static string InputText { get; }
+DuskersAPI.Terminal public static string PendingConfirmation { get; }
+DuskersAPI.Terminal public static string PredictionText { get; }
+DuskersAPI.Terminal public static string[] History { get; }
+DuskersAPI.Terminal public static string[] Predict(string prefix, bool forHelp = false);
+DuskersAPI.TerminalFeatures Defense = 4
+DuskersAPI.TerminalFeatures None = 0
+DuskersAPI.TerminalFeatures ShipScan = 2
+DuskersAPI.TerminalFeatures Survey = 1
+DuskersAPI.TerminalFeatures [Flags]
+DuskersAPI.TerminalFeatures public enum TerminalFeatures
+DuskersAPI.TradeGoods public IInventoryItem Item { get; }
+DuskersAPI.TradeGoods public Supply? Resource { get; }
+DuskersAPI.TradeGoods public TradeGoods(IInventoryItem item);
+DuskersAPI.TradeGoods public TradeGoods(Supply resource, int amount);
+DuskersAPI.TradeGoods public int Amount { get; }
+DuskersAPI.TradeGoods public sealed class TradeGoods
+DuskersAPI.TradeOffer public TradeGoods Give { get; }
+DuskersAPI.TradeOffer public TradeGoods Receive { get; }
+DuskersAPI.TradeOffer public TradeOffer(TradeGoods give, TradeGoods receive);
+DuskersAPI.TradeOffer public sealed class TradeOffer
+DuskersAPI.TradePrice public TradeGoods Goods { get; }
+DuskersAPI.TradePrice public bool Buying { get; }
+DuskersAPI.TradePrice public int UnitPrice { get; }
+DuskersAPI.TradePrice public int UnitPrice { set; }
+DuskersAPI.TradePrice public sealed class TradePrice
+DuskersAPI.TradeRequest public TradeOffer Offer { get; }
+DuskersAPI.TradeRequest public TradingPostInfo Merchant { get; }
+DuskersAPI.TradeRequest public bool FromPanel { get; }
+DuskersAPI.TradeRequest public sealed class TradeRequest : Cancellable
+DuskersAPI.TradeRequest public string OfferId { get; }
+DuskersAPI.Trading public static ActionResult Accept(string id);
+DuskersAPI.Trading public static ActionResult Barter(TradeOffer offer);
+DuskersAPI.Trading public static ActionResult Buy(TradeGoods goods);
+DuskersAPI.Trading public static ActionResult Sell(TradeGoods goods);
+DuskersAPI.Trading public static ActionResult SetStock(Supply resource, int amount);
+DuskersAPI.Trading public static ActionResult StockUpgrade(DroneUpgradeType type);
+DuskersAPI.Trading public static ActionResult StockUpgrade(ShipUpgradeType type);
+DuskersAPI.Trading public static ActionResult Withdraw(IInventoryItem item);
+DuskersAPI.Trading public static ContentRegistry<TradeOffer> Offers { get; }
+DuskersAPI.Trading public static GameEvent<TradePrice> Pricing { get; }
+DuskersAPI.Trading public static GameEvent<TradeRequest> Completed { get; }
+DuskersAPI.Trading public static GameEvent<TradeRequest> Requested { get; }
+DuskersAPI.Trading public static GameEvent<TradingPostInfo> Stocked { get; }
+DuskersAPI.Trading public static IInventoryItem[] Stock { get; }
+DuskersAPI.Trading public static TradeOffer Quote(TradeGoods goods, bool buying);
+DuskersAPI.Trading public static TradingPostInfo Current { get; }
+DuskersAPI.Trading public static class Trading
+DuskersAPI.Training public static ActionResult Launch();
+DuskersAPI.Training public static GameEvent<TrainingPlan> Preparing { get; }
+DuskersAPI.Training public static GameEvent<TutorialStep> Ended { get; }
+DuskersAPI.Training public static GameEvent<TutorialStep> Started { get; }
+DuskersAPI.Training public static TutorialStep Current { get; }
+DuskersAPI.Training public static bool Active { get; }
+DuskersAPI.Training public static class Training
+DuskersAPI.TrainingPlan public TutorialStep this[int index] { get; }
+DuskersAPI.TrainingPlan public int Count { get; }
+DuskersAPI.TrainingPlan public sealed class TrainingPlan
+DuskersAPI.TrainingPlan public void Insert(ModContext owner, int index, string text, Func<bool> completed, bool allowJumpAhead = false);
+DuskersAPI.TrainingPlan public void RemoveAt(int index);
+DuskersAPI.Travel public static ActionResult Jump(StarSystemInfo system);
+DuskersAPI.Travel public static ActionResult Recharge();
+DuskersAPI.Travel public static ActionResult Repair(int days);
+DuskersAPI.Travel public static ActionResult RequestGate();
+DuskersAPI.Travel public static ActionResult Visit(DungeonInfo ship);
+DuskersAPI.Travel public static GameEvent<FleetRepair> Repairing { get; }
+DuskersAPI.Travel public static GameEvent<TravelPlan> Arrived { get; }
+DuskersAPI.Travel public static GameEvent<TravelPlan> Departed { get; }
+DuskersAPI.Travel public static GameEvent<TravelPlan> Departing { get; }
+DuskersAPI.Travel public static GameEvent<TravelPlan> Interrupted { get; }
+DuskersAPI.Travel public static TravelPlan InTransit { get; }
+DuskersAPI.Travel public static TravelPlan[] Routes(bool systems, bool reachableOnly = false);
+DuskersAPI.Travel public static bool IsMoving { get; }
+DuskersAPI.Travel public static class Travel
+DuskersAPI.TravelPlan public DungeonInfo Destination { get; }
+DuskersAPI.TravelPlan public DungeonInfo FromShip { get; }
+DuskersAPI.TravelPlan public StarSystemInfo FromSystem { get; }
+DuskersAPI.TravelPlan public StarSystemInfo System { get; }
+DuskersAPI.TravelPlan public bool IsGateLink { get; }
+DuskersAPI.TravelPlan public bool IsSystemJump { get; }
+DuskersAPI.TravelPlan public bool Reachable { get; }
+DuskersAPI.TravelPlan public int Days { get; }
+DuskersAPI.TravelPlan public int Days { set; }
+DuskersAPI.TravelPlan public int DaysSpent { get; }
+DuskersAPI.TravelPlan public int Distance { get; }
+DuskersAPI.TravelPlan public int ElapsedDays { get; }
+DuskersAPI.TravelPlan public int Fuel { get; }
+DuskersAPI.TravelPlan public int FuelSpent { get; }
+DuskersAPI.TravelPlan public sealed class TravelPlan : Cancellable
+DuskersAPI.TurretAim public DroneHandle Shooter { get; }
+DuskersAPI.TurretAim public ICombatTarget Original { get; }
+DuskersAPI.TurretAim public ICombatTarget Target { get; }
+DuskersAPI.TurretAim public ICombatTarget[] Candidates { get; }
+DuskersAPI.TurretAim public bool AimAt(ICombatTarget target);
+DuskersAPI.TurretAim public sealed class TurretAim
+DuskersAPI.Turrets public static GameEvent<TurretAim> Aiming { get; }
+DuskersAPI.Turrets public static class Turrets
+DuskersAPI.UpgradeSpec public UpgradeSpec(int capacity = 0, bool requiresArming = false, float duration = 0, float cooldown = 0, float wearPerUse = 0, float wearPerDay = 0, float failureChance = 0, int repairPrice = 0, int chargePrice = 0);
+DuskersAPI.UpgradeSpec public bool RequiresArming { get; }
+DuskersAPI.UpgradeSpec public float Cooldown { get; }
+DuskersAPI.UpgradeSpec public float Duration { get; }
+DuskersAPI.UpgradeSpec public float FailureChance { get; }
+DuskersAPI.UpgradeSpec public float WearPerDay { get; }
+DuskersAPI.UpgradeSpec public float WearPerUse { get; }
+DuskersAPI.UpgradeSpec public int Capacity { get; }
+DuskersAPI.UpgradeSpec public int ChargePrice { get; }
+DuskersAPI.UpgradeSpec public int RepairPrice { get; }
+DuskersAPI.UpgradeSpec public sealed class UpgradeSpec
+DuskersAPI.VentHandle public ActionResult Release(int count);
+DuskersAPI.VentHandle public ActionResult SetActive(bool active, float seconds = 0, bool resetLimit = false);
+DuskersAPI.VentHandle public RoomHandle Room { get; }
+DuskersAPI.VentHandle public bool Active { get; }
+DuskersAPI.VentHandle public float Remaining { get; }
+DuskersAPI.VentHandle public int Released { get; }
+DuskersAPI.VentHandle public sealed class VentHandle : MissionObject<SwamSpawnVent>
+DuskersAPI.VideoFeed public ActionResult Restore();
+DuskersAPI.VideoFeed public ActionResult Schedule(float after, float seconds, float warning = 0);
+DuskersAPI.VideoFeed public DroneHandle Drone { get; }
+DuskersAPI.VideoFeed public SignalState State { get; }
+DuskersAPI.VideoFeed public bool IsCurrent { get; }
+DuskersAPI.VideoFeed public bool Scheduled { get; }
+DuskersAPI.VideoFeed public float SecondsLeft { get; }
+DuskersAPI.VideoFeed public sealed class VideoFeed
+DuskersAPI.VideoFeed public static GameEvent<VideoFeed> Changed { get; }
+DuskersAPI.VideoFeed public static VideoFeed Ship { get; }
+DuskersAPI.Views public static ActionResult Effects(float distortion, float noise);
+DuskersAPI.Views public static ActionResult Pan(Vector2 center, float? zoom = null);
+DuskersAPI.Views public static ActionResult SetQuality(DroneManager.QualityEnum quality);
+DuskersAPI.Views public static ActionResult Switch(CameraMode mode, DroneHandle drone = null);
+DuskersAPI.Views public static ActionResult Track(DroneHandle drone, Vector2? displacement = null);
+DuskersAPI.Views public static Camera Active { get; }
+DuskersAPI.Views public static Camera DroneCamera { get; }
+DuskersAPI.Views public static Camera Hud { get; }
+DuskersAPI.Views public static Camera Schematic { get; }
+DuskersAPI.Views public static CameraMode? Mode { get; }
+DuskersAPI.Views public static DroneHandle Tracking { get; }
+DuskersAPI.Views public static GameEvent<Change<CameraMode>> Changed { get; }
+DuskersAPI.Views public static SchematicViewDronePanel[] DronePanels { get; }
+DuskersAPI.Views public static SchematicViewShipPanel ShipPanel { get; }
+DuskersAPI.Views public static T[] Filters<T>() where T : Behaviour;
+DuskersAPI.Views public static bool Project(Vector3 world, out Vector2 pixels);
+DuskersAPI.Views public static class Views
+DuskersAPI.WeaponSpec public DamageType Type { get; }
+DuskersAPI.WeaponSpec public ProjectileTypeEnum Model { get; }
+DuskersAPI.WeaponSpec public WeaponSpec(float damage, float range, float speed, float cooldown = 0, int accuracy = 100, float blastRadius = 0, DamageType type = DamageType.Physical, string damageId = null, ProjectileTypeEnum model = ProjectileTypeEnum.Small, bool guided = true);
+DuskersAPI.WeaponSpec public bool Guided { get; }
+DuskersAPI.WeaponSpec public float BlastRadius { get; }
+DuskersAPI.WeaponSpec public float Cooldown { get; }
+DuskersAPI.WeaponSpec public float Damage { get; }
+DuskersAPI.WeaponSpec public float Range { get; }
+DuskersAPI.WeaponSpec public float Speed { get; }
+DuskersAPI.WeaponSpec public int Accuracy { get; }
+DuskersAPI.WeaponSpec public sealed class WeaponSpec
+DuskersAPI.WeaponSpec public string DamageId { get; }
+DuskersAPI.WindowAction public WindowAction(string label, Action selected);
+DuskersAPI.WindowAction public sealed class WindowAction
+DuskersAPI.WindowAction public string Label { get; }
+DuskersAPI.World public static ActionResult SpawnSalvage(RoomHandle room, bool repairable, out DroneHandle created);
+DuskersAPI.World public static DoorHandle DockedAirlock { get; }
+DuskersAPI.World public static DoorHandle FindDoor(string label);
+DuskersAPI.World public static DoorHandle[] Doors { get; }
+DuskersAPI.World public static DroneHandle FindDrone(int number);
+DuskersAPI.World public static DroneHandle FindDroneById(int persistentId);
+DuskersAPI.World public static DroneHandle Resolve(DroneInfo snapshot);
+DuskersAPI.World public static DroneHandle SelectedDrone { get; }
+DuskersAPI.World public static DroneHandle[] Drones { get; }
+DuskersAPI.World public static DroneHandle[] SalvageDrones { get; }
+DuskersAPI.World public static GameEvent<Change<DroneHandle>> SelectionChanged { get; }
+DuskersAPI.World public static GameEvent<DoorChange> DoorChanged { get; }
+DuskersAPI.World public static GameEvent<DoorHandle> Docked { get; }
+DuskersAPI.World public static GameEvent<DoorHandle> Undocking { get; }
+DuskersAPI.World public static GameEvent<DoorHandle> VacuumWarning { get; }
+DuskersAPI.World public static GameEvent<DroneHandle> DroneArrived { get; }
+DuskersAPI.World public static GameEvent<DroneHandle> DroneDown { get; }
+DuskersAPI.World public static GameEvent<DroneHandle> DroneRecovered { get; }
+DuskersAPI.World public static GameEvent<DroneHandle> DroneRepaired { get; }
+DuskersAPI.World public static GameEvent<DroneHandle> DroneRevived { get; }
+DuskersAPI.World public static GameEvent<DroneTransition> DroneMoved { get; }
+DuskersAPI.World public static GameEvent<NativeSignal> Signal { get; }
+DuskersAPI.World public static GameEvent<RoomChange> RoomChanged { get; }
+DuskersAPI.World public static RoomHandle BoardingRoom { get; }
+DuskersAPI.World public static RoomHandle FindRoom(string label);
+DuskersAPI.World public static RoomHandle Resolve(RoomInfo snapshot);
+DuskersAPI.World public static RoomHandle RoomAt(Vector2 position);
+DuskersAPI.World public static RoomHandle[] Rooms { get; }
+DuskersAPI.World public static bool IsLoaded { get; }
+DuskersAPI.World public static class World

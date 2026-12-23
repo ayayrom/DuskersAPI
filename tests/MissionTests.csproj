@@ -3,6 +3,7 @@
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
+  <Import Project="../build/DuskersAPI.Version.props" />
   <ItemGroup>
     <Compile Remove="Integration/**/*.cs" />
     <Compile Include="Integration/Runner/Scenarios.cs;Integration/Runner/GameLaunch.cs" />
