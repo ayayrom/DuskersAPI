@@ -162,6 +162,7 @@ public sealed partial class Probe
                 if (scenario == "campaign-assets")
                 {
                     StartAssets();
+                    StartAudio();
                     phase = 99;
                     break;
                 }
@@ -304,13 +305,14 @@ public sealed partial class Probe
                 Finish("PASS");
                 return;
             case 100:
-                if (frames < 12) return;
+                if (frames < 12 || WaitAudio()) return;
                 FinishAssets();
                 break;
             case 101:
                 // OnLevelWasLoaded releases the assets. Object.Destroy completes at the end of that frame.
                 if (map == null || map.SelectedDungeon == null || ++assetMapFrames < 3) return;
                 VerifyAssetUnload();
+                VerifyAudioUnload();
                 break;
             case 102:
                 if (frames < 3) return;

@@ -507,14 +507,15 @@ See [schematic and drone views](views.md) for cameras, overlays and timed outage
 ### Assets and sound
 
 See [visual assets](assets.md) for asset lifetimes, models and appearance.
+See [sound and microphones](sound.md) for custom clips, native cues and faults.
 - [x] Models, sprites and textures
 - [x] Materials, shaders and visual effects
 - [x] Drone skins and interface themes
 - [x] Asset cleanup across scenes
-- [ ] Sound effects, music and ambience
-- [ ] Volume and spatial audio
-- [ ] Microphone faults and interference
-- [ ] Alerts, calls and interface sounds
+- [x] Sound effects, music and ambience
+- [x] Volume and spatial audio
+- [x] Microphone faults and interference
+- [x] Alerts, calls and interface sounds
 
 ## Developer support
 

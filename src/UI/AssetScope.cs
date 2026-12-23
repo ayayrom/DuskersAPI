@@ -13,7 +13,13 @@ namespace DuskersAPI
         private readonly ModContext owner;
         private readonly IDisposable lease, sceneChange;
         private readonly List<Action> releases = new List<Action>();
-        private readonly List<GameObject> bursts = new List<GameObject>();
+        private struct BurstInstance
+        {
+            internal AssetScope Owner;
+            internal GameObject Root;
+            internal float End;
+        }
+        private static readonly List<BurstInstance> bursts = new List<BurstInstance>();
         public bool IsDisposed { get; private set; }
         public bool KeepAcrossScenes { get; }
 
@@ -147,11 +153,10 @@ namespace DuskersAPI
             Check();
             if (!Valid(position) || material == null || count < 1 || count > 1024 || !(seconds > 0 && seconds <= 600))
                 throw new ArgumentException("Supply a material, finite position, 1 to 1024 particles and up to 600 seconds.");
-            bursts.RemoveAll(item => item == null);
             var root = new GameObject(owner.Id + " effect");
-            bursts.Add(root);
+            // The Unity 5 player can flush a delayed Destroy before the burst finishes.
+            bursts.Add(new BurstInstance { Owner = this, Root = root, End = Time.time + seconds });
             if (KeepAcrossScenes) Object.DontDestroyOnLoad(root);
-            Object.Destroy(root, seconds + 0.1f);
             root.transform.position = position;
             var particles = root.AddComponent<ParticleSystem>();
             particles.Stop();
@@ -170,6 +175,19 @@ namespace DuskersAPI
             return particles;
         }
 
+        internal static void ExpireBursts(AssetScope closing = null)
+        {
+            if (bursts.Count == 0) return;
+            float now = Time.time;
+            for (int i = bursts.Count - 1; i >= 0; i--)
+            {
+                var burst = bursts[i];
+                if (burst.Owner != closing && burst.Root != null && now < burst.End) continue;
+                bursts.RemoveAt(i);
+                if (burst.Root != null) Object.Destroy(burst.Root);
+            }
+        }
+
         public void Dispose()
         {
             if (IsDisposed) return;
@@ -181,9 +199,7 @@ namespace DuskersAPI
         {
             IsDisposed = true;
             sceneChange?.Dispose();
-            foreach (var root in bursts)
-                if (root != null) Object.Destroy(root);
-            bursts.Clear();
+            ExpireBursts(this);
             for (int i = releases.Count - 1; i >= 0; i--)
             {
                 try { releases[i](); }

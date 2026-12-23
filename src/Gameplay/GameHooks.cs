@@ -50,6 +50,7 @@ namespace DuskersAPI
             Api.Install(harmony, "menus", typeof(OpenMenuPatch), typeof(BootPatch), typeof(BootEndPatch),
                 typeof(ProgressPatch), typeof(LoadingTextPatch));
             Api.Install(harmony, "views", typeof(ViewPatch), typeof(VideoTimerPatch), typeof(SaveSignalPatch));
+            Api.Install(harmony, "audio", typeof(InterferencePatch));
         }
 
         internal static void Started() => Screens.ObserveBoot(UnityEngine.Object.FindObjectOfType<BootScreen>());
@@ -82,6 +83,9 @@ namespace DuskersAPI
 
         internal static void Update()
         {
+            AssetScope.ExpireBursts();
+            SoundTrack.Update();
+            MicrophoneFaults.Update();
             Views.Update();
             SchematicLine.Update();
             ScreenMarker.Update();
@@ -103,6 +107,7 @@ namespace DuskersAPI
         {
             Training.Current = null;
             Terminal.ClearSession();
+            MicrophoneFaults.Clear();
             Views.Unload();
             MissionControl.Unload();
             Takeover.Unload();

@@ -9,7 +9,7 @@ public sealed partial class Probe
     private AssetScope sceneAssets, sharedAssets;
     private GameObject model, instance;
     private Texture2D stripe, stored;
-    private ParticleSystem effect;
+    private ParticleSystem effect, flash;
     private Sprite badge;
     private Material paint;
     private int assetMapFrames;
@@ -48,6 +48,7 @@ public sealed partial class Probe
         Check(instance != model && model.GetComponent<MeshFilter>().sharedMesh.vertexCount == 3 &&
             instance.GetComponent<MeshRenderer>().sharedMaterial.mainTexture == stripe, "model instance");
         effect = sceneAssets.Burst(drone.Position, paint, Color.green, 8, 10);
+        flash = sceneAssets.Burst(drone.Position, paint, Color.blue, 2, 0.1f);
         Check(effect != null && effect.maxParticles == 8 && !effect.loop &&
             effect.GetComponent<ParticleSystemRenderer>().sharedMaterial == paint, "particles");
         Log("texture, sprite, mesh, material and particles ready");
@@ -89,6 +90,8 @@ public sealed partial class Probe
     private void FinishAssets()
     {
         Check(!sceneAssets.IsDisposed && effect != null && effect.particleCount > 0, "effect destroyed too early");
+        Check(flash == null, "short burst failed to expire");
+        Log("particle lifetimes survived a view change and one-shot playback");
         var result = MissionControl.Extract();
         if (!result.Succeeded) Ok(MissionControl.Extract(), "leave assets scene");
     }

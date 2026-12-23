@@ -193,6 +193,7 @@ class Program
         CheckDemand();
         CheckRestart();
         CommandTests.Run();
+        WaveTests.Run();
         ProfileModsTests.Run();
         RestoreTests.Run();
         ProfileTests.Run();
