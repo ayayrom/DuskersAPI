@@ -185,11 +185,23 @@ class Program
 
     static void Main(string[] args)
     {
+        if (args is ["--gameplay"])
+        {
+            RunnerTests.Run();
+            GameplayTests.Run();
+            return;
+        }
+        if (args is ["--play-phase", var phase])
+        {
+            GameplayTests.Play(phase);
+            return;
+        }
         if (args.Length == 1 && args[0] == "--benchmark")
         {
             Benchmark.Run();
             return;
         }
+        if (args.Length != 0) throw new ArgumentException("Expected --gameplay or --benchmark.");
         CheckDemand();
         SnapshotTests.Run();
         CheckRestart();

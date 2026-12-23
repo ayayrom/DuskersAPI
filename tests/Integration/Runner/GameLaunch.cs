@@ -1,0 +1,106 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+
+internal enum GameHost { Windows, Linux, Proton }
+
+internal sealed record GameLaunch(GameHost Host, string Executable, string Proton = null, string Steam = null)
+{
+    internal static GameLaunch Detect(string game, bool proton)
+    {
+        if (OperatingSystem.IsWindows() && !proton) return new(GameHost.Windows, "Duskers.exe");
+        if (!OperatingSystem.IsLinux()) throw new PlatformNotSupportedException(
+            "Use Windows or Linux for the installed game. --proton requires a Linux host.");
+        if (proton)
+        {
+            var path = Environment.GetEnvironmentVariable("DUSKERS_PROTON");
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+                throw new FileNotFoundException("Set DUSKERS_PROTON to your local proton executable.");
+            string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            var steam = new[] {
+                Environment.GetEnvironmentVariable("STEAM_COMPAT_CLIENT_INSTALL_PATH"),
+                Path.Combine(home, ".local", "share", "Steam"), Path.Combine(home, ".steam", "steam"),
+                Path.Combine(home, ".var", "app", "com.valvesoftware.Steam", "data", "Steam")
+            }.FirstOrDefault(Directory.Exists);
+            if (steam == null) throw new DirectoryNotFoundException("Set STEAM_COMPAT_CLIENT_INSTALL_PATH to Steam.");
+            return new(GameHost.Proton, "Duskers.exe", Path.GetFullPath(path), Path.GetFullPath(steam));
+        }
+
+        string loader = Path.Combine(game, "libdoorstop.so");
+        if (!File.Exists(loader)) throw new FileNotFoundException(
+            "Use BepInEx 5 for Linux with libdoorstop.so, or --proton for a Windows game.", loader);
+        using var input = File.OpenRead(loader);
+        Span<byte> header = stackalloc byte[5];
+        input.ReadExactly(header);
+        if (!header[..4].SequenceEqual("\u007FELF"u8) || header[4] is not (1 or 2))
+            throw new InvalidDataException("Expected an ELF libdoorstop.so.");
+        string executable = header[4] == 2 ? "Duskers.x86_64" : "Duskers.x86";
+        if (!File.Exists(Path.Combine(game, executable)))
+            throw new FileNotFoundException("No Duskers executable matches the installed Linux loader.", executable);
+        return new(GameHost.Linux, executable);
+    }
+
+    // The copied assembly runs under the Windows runtime in a disposable Proton prefix.
+    internal string GamePath(string path) => Host == GameHost.Proton ? "Z:" + path.Replace('/', '\\') : path;
+
+    internal void CopyLauncher(string copy, Action<string> copyFile)
+    {
+        copyFile(Executable);
+        if (Host == GameHost.Linux)
+        {
+            copyFile("libdoorstop.so");
+            copyFile("run_bepinex.sh");
+            var script = Path.Combine(copy, "run_bepinex.sh");
+            if (!File.ReadAllText(script).Contains("executable_name=\"$1\"", StringComparison.Ordinal))
+                throw new InvalidDataException("BepInEx launch script must accept the copied game as its first argument.");
+            if (OperatingSystem.IsLinux())
+                foreach (string target in new[] { script, Path.Combine(copy, Executable) })
+                    File.SetUnixFileMode(target, File.GetUnixFileMode(target) | UnixFileMode.UserExecute);
+        }
+        else
+        {
+            copyFile("winhttp.dll");
+            // A locally customized loader config could point back to the original installation.
+            File.WriteAllText(Path.Combine(copy, "doorstop_config.ini"),
+                "[General]\nenabled = true\ntarget_assembly = BepInEx\\core\\BepInEx.Preloader.dll\n");
+        }
+    }
+
+    internal ProcessStartInfo Start(string copy, string scratch, bool graphics)
+    {
+        var start = new ProcessStartInfo
+        {
+            WorkingDirectory = copy,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            WindowStyle = ProcessWindowStyle.Hidden
+        };
+        if (Host == GameHost.Proton)
+        {
+            start.FileName = Proton;
+            start.ArgumentList.Add("run");
+            start.ArgumentList.Add(Path.Combine(copy, Executable));
+            start.Environment["STEAM_COMPAT_CLIENT_INSTALL_PATH"] = Steam;
+            start.Environment["STEAM_COMPAT_DATA_PATH"] = Directory.CreateDirectory(Path.Combine(scratch, "compat")).FullName;
+            start.Environment["WINEDLLOVERRIDES"] = "winhttp=n,b";
+            start.Environment.Remove("WINEPREFIX");
+        }
+        else if (Host == GameHost.Linux)
+        {
+            start.FileName = Path.Combine(copy, "run_bepinex.sh");
+            start.ArgumentList.Add(Path.Combine(copy, Executable));
+            start.Environment["XDG_CONFIG_HOME"] = Path.Combine(scratch, "config");
+            start.Environment["XDG_DATA_HOME"] = Path.Combine(scratch, "data");
+        }
+        else start.FileName = Path.Combine(copy, Executable);
+
+        start.ArgumentList.Add("-batchmode");
+        if (!graphics) start.ArgumentList.Add("-nographics");
+        start.ArgumentList.Add("-silent-crashes");
+        start.ArgumentList.Add("-logFile");
+        start.ArgumentList.Add("unity.log");
+        start.Environment["DUSKERS_API_TRACE_PATCHES"] = "1";
+        return start;
+    }
+}

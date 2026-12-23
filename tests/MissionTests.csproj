@@ -5,6 +5,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="Integration/**/*.cs" />
+    <Compile Include="Integration/Runner/Scenarios.cs;Integration/Runner/GameLaunch.cs" />
+    <Compile Include="../examples/Locator/Locator.cs" />
     <Compile Include="../src/Core/*.cs" />
     <Compile Include="../src/Content/*.cs" />
     <Compile Include="../src/Missions/*.cs;../src/Drones/*.cs;../src/Rooms/*.cs;../src/Commands/*.cs;../src/Saves/*.cs" />

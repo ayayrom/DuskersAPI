@@ -544,7 +544,9 @@ The `whereis` example belongs to a mod. DuskersAPI adds no gameplay commands.
 
 ### Verification
 
-See [memory checks](verification.md#memory-checks) for the commands, budgets and measured results.
+Run the [portable campaign on Windows and Linux](verification.md#portable-campaign-on-windows-and-linux)
+or the [installed game suite](verification.md#installed-game). Live testing so far covers Windows.
+See [memory checks](verification.md#memory-checks) for allocation budgets and measured results.
 
 - [x] Public API compatibility tests
 - [x] Automate isolated game integration tests
@@ -556,4 +558,4 @@ See [memory checks](verification.md#memory-checks) for the commands, budgets and
 - [x] Multi-mod command name conflict tests
 - [x] Multi-mod conflict tests for other systems
 - [x] In-game allocation checks
-- [ ] Automated gameplay checks across platforms
+- [x] Automated gameplay checks across platforms

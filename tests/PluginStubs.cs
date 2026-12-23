@@ -4,6 +4,12 @@ using DuskersAPI;
 // Run the real plugin lifecycle without loading Unity, BepInEx or Harmony.
 namespace BepInEx
 {
+    public sealed class BepInDependency : Attribute
+    {
+        public string Id { get; }
+        public BepInDependency(string id) => Id = id;
+    }
+
     public sealed class BepInPlugin : Attribute
     {
         public string GUID { get; }
@@ -60,7 +66,7 @@ namespace UnityEngine
 
     static class Time
     {
-        public static float realtimeSinceStartup => 0;
+        public static float realtimeSinceStartup { get; set; }
     }
 }
 
