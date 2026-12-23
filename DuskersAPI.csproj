@@ -7,7 +7,7 @@
   <Import Project="build/Duskers.Game.props" />
 
   <ItemGroup>
-    <Compile Remove="tests/**/*.cs;src/Preloader/**/*.cs" />
+    <Compile Remove="tests/**/*.cs;src/Preloader/**/*.cs;examples/**/*.cs;tools/**/*.cs" />
     <ProjectReference Include="src/Preloader/DuskersAPI.Profiles.csproj" ReferenceOutputAssembly="false" />
     <Reference Include="System;System.Core;System.Xml;UnityEngine;UnityEngine.UI;Assembly-CSharp;Assembly-CSharp-firstpass">
       <HintPath>$(FrameworkPathOverride)/%(Identity).dll</HintPath>

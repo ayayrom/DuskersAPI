@@ -1,0 +1,32 @@
+{
+  "author": "DuskersAPI",
+  "classifications": [
+    "Duskers",
+    "Mod",
+    "BepInEx"
+  ],
+  "identity": "DuskersAPI.Templates.HoldPosition",
+  "name": "Duskers HoldPosition mod",
+  "description": "Bind a mission-only shortcut to stop a drone.",
+  "shortName": "duskers-controls",
+  "sourceName": "HoldPosition",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "symbols": {
+    "id": {
+      "type": "parameter",
+      "datatype": "string",
+      "description": "Unique BepInEx plugin ID, for example org.example.myplugin",
+      "isRequired": true,
+      "replaces": "example.holdposition"
+    }
+  },
+  "primaryOutputs": [
+    {
+      "path": "HoldPosition.csproj"
+    }
+  ]
+}

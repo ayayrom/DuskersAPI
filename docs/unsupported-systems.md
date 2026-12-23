@@ -529,9 +529,15 @@ See [load profiles](modded-runs.md#choose-which-plugins-load) to manage named pl
 - [x] Per-mod performance measurements
 
 ### Documentation and examples
-- [ ] Starter projects
+
+Build the [starter projects](starters.md) or open their source directly.
+[Locator](../examples/Locator/Locator.cs) adds a command,
+[HazardWatch](../examples/HazardWatch/HazardWatch.cs) marks known radiation and
+[HoldPosition](../examples/HoldPosition/HoldPosition.cs) stops a selected drone.
+
+- [x] Starter projects
 - [ ] API reference and compatibility guide
-- [ ] Gameplay examples
+- [x] Gameplay examples
 - [x] [Command examples](terminal-commands.md)
 
 The `whereis` example belongs to a mod. DuskersAPI adds no gameplay commands.

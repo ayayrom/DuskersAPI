@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net35</TargetFramework>
+  </PropertyGroup>
+  <Import Project="Duskers.Mod.props" Condition="Exists('Duskers.Mod.props')" />
+  <Import Project="../../build/Duskers.Mod.props" Condition="!Exists('Duskers.Mod.props')" />
+</Project>

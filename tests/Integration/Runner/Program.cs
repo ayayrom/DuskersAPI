@@ -194,12 +194,14 @@ try
         File.WriteAllText(Path.Combine(copy, "BepInEx", "config", "DuskersAPI-profiles", "set-Clean.list"), "partial");
         Run("profile-corrupt");
     }
-    else if (args.Contains("--campaign-only"))
+    else if (args.Contains("--campaign-only") || args.Contains("--examples"))
     {
         string supplier = Path.Combine(plugins, "Supplier.dll");
         string removed = Path.Combine(scratch, "Supplier.disabled");
         File.Copy(Path.Combine(AppContext.BaseDirectory, "validation", "Supplier.dll"), supplier);
-        Run(args.Contains("--assets") ? "campaign-assets" : args.Contains("--views") ? "campaign-views" :
+        if (args.Contains("--examples")) StarterProjects.Generate(Metadata("Root"), game, scratch, plugins);
+        Run(args.Contains("--examples") ? "campaign-examples" :
+            args.Contains("--assets") ? "campaign-assets" : args.Contains("--views") ? "campaign-views" :
             args.Contains("--screens") ? "campaign-screens" : args.Contains("--records") ? "campaign-records" :
             args.Contains("--story") ? "campaign-story" : args.Contains("--takeover") ? "campaign-takeover" :
             args.Contains("--boarding") ? "campaign-boarding" : args.Contains("--maps") ? "campaign-maps" :
@@ -223,7 +225,8 @@ try
         }
     }
     else Run("tutorial");
-    if (!apiOnly && !args.Contains("--tutorial-only") && !args.Contains("--campaign-only") && !args.Contains("--profiles"))
+    if (!apiOnly && !args.Contains("--tutorial-only") && !args.Contains("--campaign-only") &&
+        !args.Contains("--profiles") && !args.Contains("--examples"))
     {
         string manifest = Path.Combine(vanilla + "-Modded", "DuskersAPI.mods");
         File.WriteAllText(manifest, File.ReadAllText(manifest).Replace("end", "removed.plugin=1.0\nend"));

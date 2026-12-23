@@ -1,0 +1,32 @@
+{
+  "author": "DuskersAPI",
+  "classifications": [
+    "Duskers",
+    "Mod",
+    "BepInEx"
+  ],
+  "identity": "DuskersAPI.Templates.HazardWatch",
+  "name": "Duskers HazardWatch mod",
+  "description": "Mark radiation in discovered rooms and warn on changes.",
+  "shortName": "duskers-hazards",
+  "sourceName": "HazardWatch",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "symbols": {
+    "id": {
+      "type": "parameter",
+      "datatype": "string",
+      "description": "Unique BepInEx plugin ID, for example org.example.myplugin",
+      "isRequired": true,
+      "replaces": "example.hazardwatch"
+    }
+  },
+  "primaryOutputs": [
+    {
+      "path": "HazardWatch.csproj"
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 # Add a terminal command
 
 DuskersAPI supplies the registration and execution hooks. Your mod supplies
-the commands. The example below adds `whereis` to the mission console.
+the commands. The [Locator starter](../examples/Locator/Locator.cs) adds
+`whereis` to the mission console. [Build or generate it](starters.md).
 
 ```text
 > whereis 1 2

@@ -1,0 +1,32 @@
+{
+  "author": "DuskersAPI",
+  "classifications": [
+    "Duskers",
+    "Mod",
+    "BepInEx"
+  ],
+  "identity": "DuskersAPI.Templates.Locator",
+  "name": "Duskers Locator mod",
+  "description": "Add a terminal command that locates drones.",
+  "shortName": "duskers-command",
+  "sourceName": "Locator",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "symbols": {
+    "id": {
+      "type": "parameter",
+      "datatype": "string",
+      "description": "Unique BepInEx plugin ID, for example org.example.myplugin",
+      "isRequired": true,
+      "replaces": "example.locator"
+    }
+  },
+  "primaryOutputs": [
+    {
+      "path": "Locator.csproj"
+    }
+  ]
+}

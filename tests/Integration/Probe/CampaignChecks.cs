@@ -159,6 +159,12 @@ public sealed partial class Probe
                 if (Mission.Current == null || !Mission.Current.HasStarted || frames < 250) return;
                 Log("boarded " + Mission.Current.Rooms.Count + " rooms " + Mission.Current.Drones.Count + " drones");
                 CheckMission();
+                if (scenario == "campaign-examples")
+                {
+                    StartExamples();
+                    phase = 109;
+                    break;
+                }
                 if (scenario == "campaign-assets")
                 {
                     StartAssets();
@@ -302,6 +308,15 @@ public sealed partial class Probe
                 break;
             case 41:
                 if (frames < 30) return;
+                Finish("PASS");
+                return;
+            case 110:
+                if (frames < 8) return;
+                CheckExampleDisplay();
+                break;
+            case 111:
+                if (map == null || map.SelectedDungeon == null || ++exampleMapFrames < 3) return;
+                CheckExampleUnload();
                 Finish("PASS");
                 return;
             case 100:

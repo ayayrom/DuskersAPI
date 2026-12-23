@@ -1,0 +1,28 @@
+<Project>
+  <Import Project="Duskers.Game.props" />
+  <PropertyGroup>
+    <_ApiProject>$(MSBuildThisFileDirectory)../DuskersAPI.csproj</_ApiProject>
+    <DuskersApiPath Condition="'$(DuskersApiPath)' == ''">$(DUSKERS_API_PATH)</DuskersApiPath>
+    <DuskersApiPath Condition="'$(DuskersApiPath)' == '' and !Exists('$(_ApiProject)')">$(PluginsDir)/DuskersAPI/DuskersAPI.dll</DuskersApiPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(_ApiProject)" Condition="'$(DuskersApiPath)' == ''"
+                      Private="false" GlobalPropertiesToRemove="InstallMod" />
+    <Reference Include="DuskersAPI" HintPath="$(DuskersApiPath)" Private="false" Condition="'$(DuskersApiPath)' != ''" />
+    <Reference Include="System;System.Core;UnityEngine;UnityEngine.UI;Assembly-CSharp;Assembly-CSharp-firstpass">
+      <HintPath>$(FrameworkPathOverride)/%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BepInEx;0Harmony">
+      <HintPath>$(_GameRoot)BepInEx/core/%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <Target Name="CheckApiPath" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(DuskersApiPath)' != '' and !Exists('$(DuskersApiPath)')"
+           Text="Install the development DuskersAPI.dll or set DUSKERS_API_PATH to its full path." />
+  </Target>
+  <Target Name="InstallExample" AfterTargets="Build" Condition="'$(InstallMod)' == 'true'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginsDir)/$(AssemblyName)" />
+  </Target>
+</Project>
