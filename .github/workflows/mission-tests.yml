@@ -33,3 +33,5 @@ jobs:
         run: dotnet run --project tests/MissionTests.csproj --configuration Release --no-build -- --gameplay
       - name: Build the starter template package
         run: dotnet pack examples/DuskersAPI.Templates.csproj --configuration Release --output obj/templates
+      - name: Verify mod packaging and installation layout
+        run: dotnet run --project tools/Thunderstore --configuration Release -- --self-test

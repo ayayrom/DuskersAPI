@@ -10,6 +10,7 @@
     <FrameworkPathOverride></FrameworkPathOverride>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../../tools/Thunderstore/Package.cs;../../../tools/Thunderstore/PackageSet.cs" />
     <Reference Include="Mono.Cecil" HintPath="$(_GameRoot)BepInEx/core/Mono.Cecil.dll" />
     <AssemblyMetadata Include="Game" Value="$(_GameRoot)" />
     <AssemblyMetadata Include="Root" Value="$(MSBuildProjectDirectory)/../../.." />

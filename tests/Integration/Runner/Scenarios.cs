@@ -50,6 +50,7 @@ internal sealed record Scenario(string Name, bool Restore = false, bool Graphics
             else if (patcher && flags.Remove("--profiles")) name = "profiles";
             else if (flags.Remove("--tutorial-only")) name = "tutorial-only";
             else if (flags.Remove("--examples")) name = "campaign-examples";
+            else if (patcher && flags.Remove("--packages")) name = "campaign-packages";
             else if (flags.Remove("--campaign-only"))
             {
                 if (flags.Remove("--systems"))

@@ -52,6 +52,7 @@ fixture too. The camera and asset scenarios enable graphics automatically.
 | `--api-only` or `--blocked` | Automatic protection and blocked-folder handling. Repeat with `--no-patcher`. |
 | `--profiles` | Load selections, dependency rules and recovery from a damaged selection |
 | `--examples` | Generate and compile the three starter mods and exercise them in a mission |
+| `--packages` | Separately verify the [five local ZIPs](packaging.md) on a clean 32-bit Windows game copy |
 | `--campaign-only --restore-campaign` | Board, extract, remove the supplier DLL, continue, restore and reactivate equipment |
 
 For the following checks, add **one** option after `--campaign-only`.

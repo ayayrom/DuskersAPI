@@ -13,6 +13,7 @@ if (args is ["--list"] or ["--help"])
     Console.WriteLine("Use --suite to run all scenarios, or choose one of the following.");
     foreach (var line in Scenario.Suite()) Console.WriteLine("  " + (line == "" ? "(no arguments) tutorial and restore" : line));
     Console.WriteLine("  --tutorial-only");
+    Console.WriteLine("  --packages (after building local Windows x86 packages)");
     Console.WriteLine("Optional flags are --keep, --graphics and --proton.");
     return 0;
 }
@@ -50,6 +51,7 @@ void Test(Scenario plan)
     string report = Path.Combine(copy, "probe.log");
     bool blocked = plan.Name == "blocked";
     bool apiOnly = plan.ApiOnly;
+    bool packaged = plan.Name == "campaign-packages";
 
     void Copy(string relative)
     {
@@ -73,12 +75,24 @@ void Test(Scenario plan)
         File.WriteAllText(sentinel, "vanilla-sentinel");
         Directory.CreateDirectory(plugins);
         Copy("Duskers_Data");
-        Copy(Path.Combine("BepInEx", "core"));
-        string config = Path.Combine(copy, "BepInEx", "config");
-        Directory.CreateDirectory(config);
-        File.WriteAllText(Path.Combine(config, "BepInEx.cfg"),
-            "[Preloader.Entrypoint]\nAssembly = UnityEngine.dll\nType = MonoBehaviour\nMethod = .cctor\n");
-        launch.CopyLauncher(copy, Copy);
+        if (packaged)
+        {
+            if (launch.Host == GameHost.Linux) throw new PlatformNotSupportedException("The packaged loader needs a Windows game.");
+            Copy("Duskers.exe");
+            using var exe = new System.Reflection.PortableExecutable.PEReader(File.OpenRead(Path.Combine(copy, "Duskers.exe")));
+            if (exe.PEHeaders.CoffHeader.Machine != System.Reflection.PortableExecutable.Machine.I386)
+                throw new PlatformNotSupportedException("The packaged loader needs the 32-bit game.");
+            PackageSet.InstallFixture(Metadata("Root"), copy);
+        }
+        else
+        {
+            Copy(Path.Combine("BepInEx", "core"));
+            string config = Path.Combine(copy, "BepInEx", "config");
+            Directory.CreateDirectory(config);
+            File.WriteAllText(Path.Combine(config, "BepInEx.cfg"),
+                "[Preloader.Entrypoint]\nAssembly = UnityEngine.dll\nType = MonoBehaviour\nMethod = .cctor\n");
+            launch.CopyLauncher(copy, Copy);
+        }
         string profilePath = launch.GamePath(vanilla);
 
         string assembly = Path.Combine(copy, "Duskers_Data", "Managed", "Assembly-CSharp.dll");
@@ -129,9 +143,11 @@ void Test(Scenario plan)
                 throw new IOException("Could not verify the disposable game path.");
         }
         if (blocked) File.WriteAllText(vanilla + "-Modded", "blocked");
-        foreach (string name in apiOnly ? new[] { "DuskersAPI.dll" } : new[] { "Probe.dll", "DuskersAPI.dll" })
+        void Install(string name) =>
             File.Copy(Path.Combine(AppContext.BaseDirectory, "validation", name), Path.Combine(plugins, name));
-        if (plan.Patcher)
+        if (!apiOnly) Install("Probe.dll");
+        if (!packaged) Install("DuskersAPI.dll");
+        if (plan.Patcher && !packaged)
         {
             var patchers = Path.Combine(copy, "BepInEx", "patchers", "DuskersAPI");
             Directory.CreateDirectory(patchers);

@@ -165,7 +165,7 @@ public sealed partial class Probe
                     Finish("PASS");
                     return;
                 }
-                if (scenario == "campaign-examples")
+                if (scenario == "campaign-examples" || scenario == "campaign-packages")
                 {
                     StartExamples();
                     phase = 109;

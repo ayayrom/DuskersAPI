@@ -9,12 +9,17 @@ public sealed partial class Probe
 {
     private RoomHandle exampleRoom;
     private int watchRegistrations, exampleMapFrames;
+    private string WatchId => scenario == "campaign-packages" ? "example.hazardwatch" : "org.example.radiationwatch";
 
     private void StartExamples()
     {
-        foreach (var name in new[] { "fleetlocator", "radiationwatch", "brakekey" })
+        bool packaged = scenario == "campaign-packages";
+        if (packaged) Check(ModProfiles.Available && ModdedRun.IsActive, "packaged profile patcher and save protection");
+        var ids = packaged ? new[] { "example.locator", WatchId, "example.holdposition" } :
+            new[] { "org.example.fleetlocator", WatchId, "org.example.brakekey" };
+        foreach (var name in ids)
         {
-            var context = Mods.Find("org.example." + name);
+            var context = Mods.Find(name);
             Check(context != null && context.IsStarted && context.Errors == 0, "starter " + name);
         }
         var drone = World.FindDrone(1);
@@ -47,7 +52,7 @@ public sealed partial class Probe
         exampleRoom = Array.Find(World.Rooms, r => !r.IsBoardingVessel && !r.IsContaminated && !r.IsDiscovered);
         if (exampleRoom == null) exampleRoom = Array.Find(World.Rooms, r => !r.IsBoardingVessel && !r.IsContaminated);
         Check(exampleRoom != null, "no example room");
-        var watch = Mods.Find("org.example.radiationwatch");
+        var watch = Mods.Find(WatchId);
         watchRegistrations = watch.RegistrationCount;
         Ok(exampleRoom.Radiate("example"), "example hazard");
         if (!exampleRoom.IsDiscovered)
@@ -61,8 +66,8 @@ public sealed partial class Probe
 
     private void CheckExampleDisplay()
     {
-        var outline = GameObject.Find("org.example.radiationwatch schematic");
-        var notice = GameObject.Find("org.example.radiationwatch panel");
+        var outline = GameObject.Find(WatchId + " schematic");
+        var notice = GameObject.Find(WatchId + " panel");
         Log("watch outline " + (outline != null) + " notice " +
             (notice == null ? "absent" : notice.GetComponentInChildren<Text>(true)?.text) + " room " + exampleRoom.Label);
         Check(outline != null && notice != null && notice.GetComponentInChildren<Text>().text.Contains(exampleRoom.Label),
@@ -74,11 +79,11 @@ public sealed partial class Probe
 
     private void CheckExampleUnload()
     {
-        var watch = Mods.Find("org.example.radiationwatch");
+        var watch = Mods.Find(WatchId);
         Log("watch after exit " + watch.RegistrationCount + " baseline " + watchRegistrations +
             " current " + exampleRoom.IsCurrent);
         Check(!exampleRoom.IsCurrent && watch.RegistrationCount == watchRegistrations, "example resources leaked");
-        Check(GameObject.Find("org.example.radiationwatch schematic") == null, "outlines survived scene change");
+        Check(GameObject.Find(WatchId + " schematic") == null, "outlines survived scene change");
         Log("example cleanup passed");
     }
 }

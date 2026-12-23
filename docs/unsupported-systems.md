@@ -541,6 +541,7 @@ Build the [starter projects](starters.md) or open their source directly.
 - [x] [Command examples](terminal-commands.md)
 
 The `whereis` example belongs to a mod. DuskersAPI adds no gameplay commands.
+See [local packages](packaging.md) to build and test separate loader, API and example ZIPs.
 
 ### Verification
 
