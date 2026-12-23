@@ -69,7 +69,7 @@ namespace DuskersAPI
 
     public static class ModDiagnostics
     {
-        /// <summary>Uses component order on the loader object, not dictionary enumeration order.</summary>
+        /// <summary>Lists plugins in component order on the loader object.</summary>
         public static ModInfo[] Plugins()
         {
             GameThread.Require();

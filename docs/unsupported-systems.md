@@ -536,14 +536,14 @@ Build the [starter projects](starters.md) or open their source directly.
 [HoldPosition](../examples/HoldPosition/HoldPosition.cs) stops a selected drone.
 
 - [x] Starter projects
-- [ ] API reference and compatibility guide
+- [x] [API reference](api-reference.md) and [compatibility guide](compatibility.md)
 - [x] Gameplay examples
 - [x] [Command examples](terminal-commands.md)
 
 The `whereis` example belongs to a mod. DuskersAPI adds no gameplay commands.
 
 ### Verification
-- [ ] Public API compatibility tests
+- [x] Public API compatibility tests
 - [x] Automate isolated game integration tests
 - [x] Verify automatic isolation with DuskersAPI as the only plugin
 - [x] Verify that a blocked modded folder leaves the vanilla save unchanged

@@ -1,0 +1,39 @@
+DuskersAPI.DroneInfo.get_Health() : Single
+DuskersAPI.DroneInfo.get_IsDead() : Boolean
+DuskersAPI.DroneInfo.get_IsDisabled() : Boolean
+DuskersAPI.DroneInfo.get_MaxHealth() : Single
+DuskersAPI.DroneInfo.get_Name() : String
+DuskersAPI.DroneInfo.get_Number() : Int32
+DuskersAPI.DroneInfo.get_RoomLabel() : String
+DuskersAPI.DroneRoomChange.get_After() : DuskersAPI.DroneInfo
+DuskersAPI.DroneRoomChange.get_Before() : DuskersAPI.DroneInfo
+DuskersAPI.Mission.add_DroneRoomChanged(System.Action`1<DuskersAPI.DroneRoomChange> value) : Void [Static]
+DuskersAPI.Mission.add_Loaded(System.Action`1<DuskersAPI.MissionSnapshot> value) : Void [Static]
+DuskersAPI.Mission.add_Started(System.Action`1<DuskersAPI.MissionSnapshot> value) : Void [Static]
+DuskersAPI.Mission.add_Unloaded(System.Action`1<DuskersAPI.MissionSnapshot> value) : Void [Static]
+DuskersAPI.Mission.get_Current() : DuskersAPI.MissionSnapshot [Static]
+DuskersAPI.Mission.remove_DroneRoomChanged(System.Action`1<DuskersAPI.DroneRoomChange> value) : Void [Static]
+DuskersAPI.Mission.remove_Loaded(System.Action`1<DuskersAPI.MissionSnapshot> value) : Void [Static]
+DuskersAPI.Mission.remove_Started(System.Action`1<DuskersAPI.MissionSnapshot> value) : Void [Static]
+DuskersAPI.Mission.remove_Unloaded(System.Action`1<DuskersAPI.MissionSnapshot> value) : Void [Static]
+DuskersAPI.MissionSnapshot.GetDrone(Int32 number) : DuskersAPI.DroneInfo
+DuskersAPI.MissionSnapshot.GetRoom(String label) : DuskersAPI.RoomInfo
+DuskersAPI.MissionSnapshot.get_Drones() : System.Collections.ObjectModel.ReadOnlyCollection`1<DuskersAPI.DroneInfo>
+DuskersAPI.MissionSnapshot.get_ElapsedSeconds() : Single
+DuskersAPI.MissionSnapshot.get_HasStarted() : Boolean
+DuskersAPI.MissionSnapshot.get_IsExiting() : Boolean
+DuskersAPI.MissionSnapshot.get_Rooms() : System.Collections.ObjectModel.ReadOnlyCollection`1<DuskersAPI.RoomInfo>
+DuskersAPI.MissionSnapshot.get_SelectedDrone() : DuskersAPI.DroneInfo
+DuskersAPI.Plugin..ctor() : Void
+DuskersAPI.Plugin.PluginId : String [Static, Literal] = "ayayrom.duskers.api"
+DuskersAPI.RoomInfo.get_IsBoardingVessel() : Boolean
+DuskersAPI.RoomInfo.get_IsDiscovered() : Boolean
+DuskersAPI.RoomInfo.get_IsExplored() : Boolean
+DuskersAPI.RoomInfo.get_IsPowered() : Boolean
+DuskersAPI.RoomInfo.get_Label() : String
+type DuskersAPI.DroneInfo : System.Object [Sealed]
+type DuskersAPI.DroneRoomChange : System.Object [Sealed]
+type DuskersAPI.Mission : System.Object [Abstract, Sealed]
+type DuskersAPI.MissionSnapshot : System.Object [Sealed]
+type DuskersAPI.Plugin : BepInEx.BaseUnityPlugin [Sealed]
+type DuskersAPI.RoomInfo : System.Object [Sealed]

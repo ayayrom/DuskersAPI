@@ -53,7 +53,7 @@ namespace DuskersAPI
         public static GameEvent<CommandExecution> Executing { get; } = new GameEvent<CommandExecution>("console.executing");
         public static GameEvent<CommandExecution> Executed { get; } = new GameEvent<CommandExecution>("console.executed");
 
-        /// <summary>Submit to the native parser. Success means submitted, not that a queued action finished.</summary>
+        /// <summary>Success means the native parser received the line. Queued actions can finish later.</summary>
         public static ActionResult Execute(string line) => GameActions.Run("console.execute", line, () =>
         {
             if (!Aliases.Valid(line)) return ActionResult.Reject("Use a single command line up to 100 characters.");

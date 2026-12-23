@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Use the compiler bundled with the SDK. No game libraries or packages needed in CI. -->
+    <Reference Include="Microsoft.CodeAnalysis;Microsoft.CodeAnalysis.CSharp">
+      <HintPath>$(MSBuildSDKsPath)/../Roslyn/bincore/%(Identity).dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

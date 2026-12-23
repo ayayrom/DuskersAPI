@@ -1,0 +1,20 @@
+plugins|Plugin lifecycle and actions|plugin-lifecycle|Api Plugin Mods ModContext GameThread GameEvent Change GameActions ActionResult ActionStatus ActionRequest Cancellable Services
+profiles|Saves and plugin management|modded-runs storage|ModdedRun ModProfiles ModInfo ModSettings ModDiagnostics ModStorage SaveScope SaveEvent
+terminal|Terminal commands|terminal-commands|Terminal CommandContext CommandExecution CommandLine Aliases CommandAlias Prediction
+missions|Mission events and snapshots|mission-control drone-control|Mission MissionSnapshot DroneInfo RoomInfo DroneRoomChange MissionControl MissionSummary MissionOutcome ExitRequest
+drones|Live drones and navigation|drone-control|World MissionObject DroneHandle DroneTransition Navigation RouteStop RouteCost DroneCollision
+rooms|Rooms, doors and docking|rooms-and-doors|RoomHandle PowerInletHandle RoomField RoomChange DoorHandle DoorStatus DoorChange NativeSignal
+devices|Devices, drones and ship abilities|ship-systems drone-abilities|Devices DeviceHandle RoomScan TerminalFeatures DroneAbilities MotionReading Deployables DeployableHandle Turrets TurretAim ShipSystems RecoveryRoll
+content|Custom content|content|ContentId ContentRef ContentRegistry ContentRow ContentSchema ContentState
+equipment|Equipment and crafting|equipment|Equipment ItemKind ItemSpec UpgradeSpec ModificationSpec Ingredient Recipe Loadout ModItem ActivationRequest ItemChange ItemOperation
+cargo|Resources, loot and trading|cargo trading enemies|Cargo Supply CargoChange Loot LootHandle LootEntry LootTable Trading TradeGoods TradeOffer TradePrice TradeRequest
+enemies|Enemies and combat|enemies combat|Enemies EnemyHandle EnemyKind EnemySpec EnemyMovement EnemyThinking TargetChoice VentHandle Combat DamageHit DamageSpec WeaponSpec Shot ShotResult
+hazards|Environmental hazards|hazards|Hazards HazardChange HazardTimer RoomHazard RadiationRequest
+boards|Ship layouts and scenarios|boards generation|ShipBoard BoardBrush BoardKind BoardPart BoardSide BoardTile Boards ShipLayout ShipGeneration ShipRules ShipScenario ScenarioOutcome ScenarioRun EncounterChoice
+campaign|Campaigns, maps and travel|campaign maps fleet-and-travel|Campaign CampaignDecision CampaignOutcome CampaignReset ResetRequest GalaxyLayout Maps MapCanvas Fleet FleetRepair FlightKind FlightRecord DroneNoteChange Travel TravelPlan
+boarding|Boarding and commandeering|boarding takeover|Boarding BoardingCheck Deployment Derelicts ShipReport Takeover TakeoverCheck TakeoverRequest ShipManifest ShipTransfer
+stories|Story, logs and training|stories training|Stories StoryArc StoryObjective StoryProgress StoryRequest LogBook LogEntry LogHeader LogTemplate MessageKind Training TrainingPlan HelpTopics Hints ChallengeLevel DifficultyPreset
+records|Challenges and records|challenges|Challenges ChallengeOutcome ChallengePeriod ChallengeRules ChallengeRun ChallengeScoring ChallengeWindow Statistics SurvivalStats CounterChange Achievements AchievementSpec AchievementUnlock
+interface|Input, menus and screens|input-and-menus|Controls InputLayer KeyModifiers Shortcut GameMenus MenuKind MenuOpening Dialogs DialogAnswer DialogRequest LoadingProgress Screens PanelStyle ScreenMarker ScreenPanel WindowAction Localization
+views|Camera views and overlays|views|Views VideoFeed SignalState Schematic SchematicLine
+assets|Assets and sound|assets sound|AssetScope Sounds SoundChannel SoundTrack InterferenceRequest
