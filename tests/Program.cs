@@ -195,6 +195,7 @@ class Program
         CommandTests.Run();
         WaveTests.Run();
         ProfileModsTests.Run();
+        LoadProfileTests.Run();
         RestoreTests.Run();
         ProfileTests.Run();
         var monitor = new MissionMonitor();

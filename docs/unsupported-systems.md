@@ -520,8 +520,10 @@ See [sound and microphones](sound.md) for custom clips, native cues and faults.
 ## Developer support
 
 ### Mod integration
+
+See [load profiles](modded-runs.md#choose-which-plugins-load) to manage named plugin selections from F3.
 - [x] Shared services between mods
-- [ ] Mod load profiles
+- [x] Mod load profiles
 - [x] Content and subscription diagnostics
 - [x] Crash and compatibility reports
 - [x] Per-mod performance measurements

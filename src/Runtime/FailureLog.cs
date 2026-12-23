@@ -14,6 +14,18 @@ namespace DuskersAPI
         internal static void Listen() => Logger.Listeners.Add(instance);
         internal static void Stop() => Logger.Listeners.Remove(instance);
 
+        // BepInEx normally flushes every two seconds. An isolation failure exits sooner.
+        internal static void Flush()
+        {
+            foreach (var listener in Logger.Listeners)
+                if (listener is DiskLogListener disk)
+                {
+                    try { disk.LogWriter?.Flush(); }
+                    catch (System.IO.IOException) { }
+                    catch (ObjectDisposedException) { }
+                }
+        }
+
         public void LogEvent(object sender, LogEventArgs args)
         {
             if (Api.IsReady || (args.Level & (LogLevel.Error | LogLevel.Fatal)) == 0) return;

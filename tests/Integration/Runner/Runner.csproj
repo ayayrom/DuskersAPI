@@ -19,7 +19,10 @@
              Properties="Configuration=$(Configuration);GameDir=$(_GameRoot)" />
     <MSBuild Projects="../Supplier/Supplier.csproj" Targets="Restore;Build"
              Properties="Configuration=$(Configuration);GameDir=$(_GameRoot)" />
-    <Copy SourceFiles="../Probe/bin/$(Configuration)/net35/Probe.dll;../Probe/bin/$(Configuration)/net35/DuskersAPI.dll;../Supplier/bin/$(Configuration)/net35/Supplier.dll"
+    <MSBuild Projects="../Choices/Choices.csproj" Targets="Restore;Build"
+             Properties="Configuration=$(Configuration);GameDir=$(_GameRoot)" />
+    <Copy SourceFiles="../Choices/bin/$(Configuration)/net35/Choices.dll" DestinationFolder="$(TargetDir)validation" />
+    <Copy SourceFiles="../Probe/bin/$(Configuration)/net35/Probe.dll;../Probe/bin/$(Configuration)/net35/DuskersAPI.dll;../Supplier/bin/$(Configuration)/net35/Supplier.dll;../../../bin/$(Configuration)/net35/patchers/DuskersAPI.Profiles.dll"
           DestinationFolder="$(TargetDir)validation" />
   </Target>
 </Project>

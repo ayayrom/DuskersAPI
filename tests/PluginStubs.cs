@@ -108,5 +108,6 @@ class CrashReport { }
 static class FailureLog
 {
     public static void Listen() { }
+    public static void Flush() { }
     public static void Stop() { }
 }

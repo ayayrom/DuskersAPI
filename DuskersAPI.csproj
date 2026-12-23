@@ -7,7 +7,8 @@
   <Import Project="build/Duskers.Game.props" />
 
   <ItemGroup>
-    <Compile Remove="tests\**\*.cs" />
+    <Compile Remove="tests/**/*.cs;src/Preloader/**/*.cs" />
+    <ProjectReference Include="src/Preloader/DuskersAPI.Profiles.csproj" ReferenceOutputAssembly="false" />
     <Reference Include="System;System.Core;System.Xml;UnityEngine;UnityEngine.UI;Assembly-CSharp;Assembly-CSharp-firstpass">
       <HintPath>$(FrameworkPathOverride)/%(Identity).dll</HintPath>
       <Private>false</Private>
@@ -18,7 +19,13 @@
     </Reference>
   </ItemGroup>
 
-  <Target Name="InstallMod" AfterTargets="Build" Condition="'$(InstallMod)' == 'true'">
+  <Target Name="BuildProfilePatcher" AfterTargets="Build">
+    <Copy SourceFiles="src/Preloader/bin/$(Configuration)/net35/DuskersAPI.Profiles.dll"
+          DestinationFolder="$(TargetDir)patchers" />
+  </Target>
+
+  <Target Name="InstallMod" AfterTargets="BuildProfilePatcher" Condition="'$(InstallMod)' == 'true'">
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginsDir)/DuskersAPI" />
+    <Copy SourceFiles="$(TargetDir)patchers/DuskersAPI.Profiles.dll" DestinationFolder="$(PluginsDir)/../patchers/DuskersAPI" />
   </Target>
 </Project>

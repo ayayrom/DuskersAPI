@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net35</TargetFramework>
+  </PropertyGroup>
+  <Import Project="../../../build/Duskers.Game.props" />
+  <ItemGroup>
+    <Reference Include="System;System.Core;UnityEngine">
+      <HintPath>$(FrameworkPathOverride)/%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BepInEx" HintPath="$(_GameRoot)BepInEx/core/BepInEx.dll" Private="false" />
+  </ItemGroup>
+</Project>

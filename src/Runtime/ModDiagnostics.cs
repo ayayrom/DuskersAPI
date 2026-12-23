@@ -118,6 +118,8 @@ namespace DuskersAPI
         {
             var report = new StringBuilder();
             report.AppendLine("Duskers " + Api.GameVersion + " / DuskersAPI " + Api.Version);
+            report.AppendLine("Load profile " + (ModProfiles.Available ? ModProfiles.Current ?? "all installed" : "patcher unavailable"));
+            if (ModProfiles.Warning != null) report.AppendLine(ModProfiles.Warning);
             report.AppendLine("Features " + string.Join(", ", Api.Features));
             foreach (var plugin in Plugins())
             {

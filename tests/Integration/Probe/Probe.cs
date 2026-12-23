@@ -101,6 +101,12 @@ public sealed partial class Probe : BaseUnityPlugin
                 Check(ModdedRun.IsActive && ModdedRun.ProfileDirectory.EndsWith("Duskers-Modded"), "profile");
                 Check(ready && started && scenes > 0 && Api.IsReady && GameThread.IsCurrent, "startup");
                 Check(Api.IsCompatible(new Version(0, 2), "1.205") && Api.Supports("save-events"), "versions");
+                if (scenario.StartsWith("profile-"))
+                {
+                    CheckProfiles();
+                    Finish("PASS");
+                    return;
+                }
                 var plugins = ModDiagnostics.Plugins();
                 Check(plugins.Length == 2 && plugins[1].Id == Id && plugins[1].UsesApi &&
                     plugins[1].Issues.Length == 0 && plugins[1].Dependencies.Length == 1 &&

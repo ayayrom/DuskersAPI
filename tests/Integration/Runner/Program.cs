@@ -17,6 +17,8 @@ string sentinel = Path.Combine(vanilla, "gamesave.txt");
 string plugins = Path.Combine(copy, "BepInEx", "plugins");
 string log = Path.Combine(copy, "BepInEx", "LogOutput.log");
 string report = Path.Combine(copy, "probe.log");
+bool blocked = args.Contains("--blocked");
+bool apiOnly = args.Contains("--api-only") || blocked;
 
 void Copy(string relative)
 {
@@ -66,6 +68,36 @@ void Prepare()
         var il = method.Body.GetILProcessor();
         il.Emit(OpCodes.Ldstr, vanilla);
         il.Emit(OpCodes.Ret);
+        if (apiOnly && !blocked)
+        {
+            // No probe plugin. Let BepInEx's two-second disk logger run before leaving the copied boot screen.
+            var boot = module.GetType("BootScreen").Methods.Single(m => m.Name == "Update");
+            var quit = module.GetMemberReferences().OfType<MethodReference>().First(m =>
+                m.DeclaringType.FullName == "UnityEngine.Application" && m.Name == "Quit" && !m.HasParameters);
+            var time = module.GetTypeReferences().First(t => t.FullName == "UnityEngine.Time");
+            var now = new MethodReference("get_realtimeSinceStartup", module.TypeSystem.Single, time) { HasThis = false };
+            var end = new FieldDefinition("isolatedTestExitTime", Mono.Cecil.FieldAttributes.Private, module.TypeSystem.Single);
+            boot.DeclaringType.Fields.Add(end);
+            boot.Body = new Mono.Cecil.Cil.MethodBody(boot);
+            var body = boot.Body.GetILProcessor();
+            var check = body.Create(OpCodes.Call, now);
+            var done = body.Create(OpCodes.Ret);
+            body.Emit(OpCodes.Ldarg_0);
+            body.Emit(OpCodes.Ldfld, end);
+            body.Emit(OpCodes.Ldc_R4, 0f);
+            body.Emit(OpCodes.Bgt, check);
+            body.Emit(OpCodes.Ldarg_0);
+            body.Emit(OpCodes.Call, now);
+            body.Emit(OpCodes.Ldc_R4, 2.5f);
+            body.Emit(OpCodes.Add);
+            body.Emit(OpCodes.Stfld, end);
+            body.Append(check);
+            body.Emit(OpCodes.Ldarg_0);
+            body.Emit(OpCodes.Ldfld, end);
+            body.Emit(OpCodes.Blt, done);
+            body.Emit(OpCodes.Call, quit);
+            body.Append(done);
+        }
         module.Write(assembly);
     }
     using (var module = ModuleDefinition.ReadModule(assembly))
@@ -75,8 +107,16 @@ void Prepare()
             body.Instructions[0].Operand as string != vanilla || body.Instructions[1].OpCode != OpCodes.Ret)
             throw new IOException("Could not verify the disposable game path.");
     }
-    foreach (string name in new[] { "Probe.dll", "DuskersAPI.dll" })
+    if (blocked) File.WriteAllText(vanilla + "-Modded", "blocked");
+    foreach (string name in apiOnly ? new[] { "DuskersAPI.dll" } : new[] { "Probe.dll", "DuskersAPI.dll" })
         File.Copy(Path.Combine(AppContext.BaseDirectory, "validation", name), Path.Combine(plugins, name));
+    if (!args.Contains("--no-patcher"))
+    {
+        var patchers = Path.Combine(copy, "BepInEx", "patchers", "DuskersAPI");
+        Directory.CreateDirectory(patchers);
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "validation", "DuskersAPI.Profiles.dll"),
+            Path.Combine(patchers, "DuskersAPI.Profiles.dll"));
+    }
 }
 
 void Run(string scenario)
@@ -106,6 +146,30 @@ void Run(string scenario)
     }
     if (File.ReadAllText(sentinel) != "vanilla-sentinel" || Directory.GetFileSystemEntries(vanilla).Length != 1)
         throw new Exception("Vanilla test profile was changed.");
+    if (apiOnly)
+    {
+        var lines = File.ReadAllLines(log);
+        if (process.ExitCode != 0 || lines.Count(s => s.Contains("Loading [")) != 1 ||
+            !lines.Any(s => s.Contains("Loading [DuskersAPI ")))
+            throw new Exception("Expected only DuskersAPI to load.");
+        if (blocked)
+        {
+            if (!lines.Any(s => s.Contains("Cannot safely open the modded profile")) ||
+                lines.Any(s => s.Contains("Modded profile active")) || File.ReadAllText(vanilla + "-Modded") != "blocked")
+                throw new Exception("Expected a controlled exit for a blocked modded directory.");
+        }
+        else
+        {
+            var files = vanilla + "-Modded";
+            var saved = File.ReadAllLines(Path.Combine(files, "DuskersAPI.mods"));
+            if (!lines.Any(s => s.Contains("Modded profile active")) || saved.Length != 3 ||
+                !saved[1].StartsWith("ayayrom.duskers.api=") || !File.Exists(Path.Combine(files, "gamesave.txt")) ||
+                lines.Any(s => s.StartsWith("[Error") || s.StartsWith("[Fatal")))
+                throw new Exception("DuskersAPI alone did not activate isolated native saves.");
+        }
+        Console.WriteLine(scenario + " isolated vanilla sentinel intact, API loaded alone, PASS");
+        return;
+    }
     string result = File.ReadAllText(report);
     if (process.ExitCode != 0 || !result.TrimEnd().EndsWith("PASS", StringComparison.Ordinal) ||
         !Directory.Exists(vanilla + "-Modded") || !File.Exists(log) ||
@@ -118,7 +182,19 @@ Console.WriteLine("Isolated game in " + scratch);
 try
 {
     Prepare();
-    if (args.Contains("--campaign-only"))
+    if (apiOnly) Run(blocked ? "blocked" : "api-only");
+    else if (args.Contains("--profiles"))
+    {
+        foreach (var name in new[] { "Supplier.dll", "Choices.dll" })
+            File.Copy(Path.Combine(AppContext.BaseDirectory, "validation", name), Path.Combine(plugins, name));
+        Run("profile-create");
+        Run("profile-dependencies");
+        Run("profile-minimal");
+        Run("profile-all");
+        File.WriteAllText(Path.Combine(copy, "BepInEx", "config", "DuskersAPI-profiles", "set-Clean.list"), "partial");
+        Run("profile-corrupt");
+    }
+    else if (args.Contains("--campaign-only"))
     {
         string supplier = Path.Combine(plugins, "Supplier.dll");
         string removed = Path.Combine(scratch, "Supplier.disabled");
@@ -147,7 +223,7 @@ try
         }
     }
     else Run("tutorial");
-    if (!args.Contains("--tutorial-only") && !args.Contains("--campaign-only"))
+    if (!apiOnly && !args.Contains("--tutorial-only") && !args.Contains("--campaign-only") && !args.Contains("--profiles"))
     {
         string manifest = Path.Combine(vanilla + "-Modded", "DuskersAPI.mods");
         File.WriteAllText(manifest, File.ReadAllText(manifest).Replace("end", "removed.plugin=1.0\nend"));

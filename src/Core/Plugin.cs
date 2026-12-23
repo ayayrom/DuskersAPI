@@ -7,7 +7,7 @@ namespace DuskersAPI
     [BepInPlugin(PluginId, "DuskersAPI", "0.2.1")]
     public sealed partial class Plugin : BaseUnityPlugin
     {
-        public const string PluginId = "ayayrom.duskers.api";
+        public const string PluginId = LoadProfileStore.ApiId;
         private MissionMonitor monitor;
         private Harmony harmony;
 
@@ -21,6 +21,7 @@ namespace DuskersAPI
             {
                 Logger.LogFatal("Could not isolate the modded run. Duskers will exit to protect vanilla progress.");
                 Logger.LogFatal(error);
+                FailureLog.Flush();
                 return;
             }
 
@@ -42,9 +43,13 @@ namespace DuskersAPI
             }
             catch (System.Exception error)
             {
-                Logger.LogFatal("Cannot safely open the modded profile. Duskers will exit.");
-                Logger.LogFatal(error);
-                Application.Quit();
+                try
+                {
+                    Logger.LogFatal("Cannot safely open the modded profile. Duskers will exit.");
+                    Logger.LogFatal(error);
+                    FailureLog.Flush();
+                }
+                finally { Application.Quit(); }
                 return;
             }
             // Compiling gameplay patches can run GlobalSettings' type initializer,

@@ -91,6 +91,8 @@ namespace DuskersAPI
             Page(matches, mod => mod.Name + " " + mod.Version + (mod.Issues.Length > 0 ? " (!)" : ""),
                 mod => { MenuPanelUI.Instance.Clear(); new ModDetails(mod); }, 5);
             Row("[R]estore a backup", KeyCode.R, () => { MenuPanelUI.Instance.Clear(); new RestoreMenu(); });
+            Row("[L]oad profiles" + (ModProfiles.Warning == null ? "" : " (!)"), KeyCode.L,
+                () => { MenuPanelUI.Instance.Clear(); new ProfileMenu(); });
             int errors = ModDiagnostics.LoaderErrors.Length + Api.Errors.Length;
             Row("[D]iagnostics (" + errors + " errors)", KeyCode.D,
                 () => Message("Compatibility and startup", ModDiagnostics.Report()));
