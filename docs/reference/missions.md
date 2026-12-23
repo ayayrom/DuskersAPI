@@ -1,6 +1,10 @@
 # Mission events and snapshots
 
-[API reference](../api-reference.md) · [Mission control](../mission-control.md) · [Drone controls](../drone-control.md)
+[All systems](../api-reference.md) · [Guide index](../README.md)
+
+**Examples** · [Check what you'll leave behind](../mission-control.md) · [Send a drone back to the boarding ship](../drone-control.md)
+
+[`Mission`](#mission) · [`MissionSnapshot`](#missionsnapshot) · [`DroneInfo`](#droneinfo) · [`RoomInfo`](#roominfo) · [`DroneRoomChange`](#droneroomchange) · [`MissionControl`](#missioncontrol) · [`MissionSummary`](#missionsummary) · [`MissionOutcome`](#missionoutcome) · [`ExitRequest`](#exitrequest)
 
 ## Mission
 

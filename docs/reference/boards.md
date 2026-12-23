@@ -1,6 +1,10 @@
 # Ship layouts and scenarios
 
-[API reference](../api-reference.md) · [Ship layouts and scenarios](../boards.md) · [Generating a derelict](../generation.md)
+[All systems](../api-reference.md) · [Guide index](../README.md)
+
+**Examples** · [Build a two-room ship](../boards.md) · [Generate a derelict](../generation.md)
+
+[`ShipBoard`](#shipboard) · [`BoardBrush`](#boardbrush) · [`BoardKind`](#boardkind) · [`BoardPart`](#boardpart) · [`BoardSide`](#boardside) · [`BoardTile`](#boardtile) · [`Boards`](#boards) · [`ShipLayout`](#shiplayout) · [`ShipGeneration`](#shipgeneration) · [`ShipRules`](#shiprules) · [`ShipScenario`](#shipscenario) · [`ScenarioOutcome`](#scenariooutcome) · [`ScenarioRun`](#scenariorun) · [`EncounterChoice`](#encounterchoice)
 
 ## ShipBoard
 

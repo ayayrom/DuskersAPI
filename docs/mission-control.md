@@ -1,10 +1,26 @@
-# Mission control
+# Check what you'll leave behind
 
-Subscribe to `Api.MissionLoaded` to set starting conditions for each
-boarding attempt. The mission ID and live handles are ready. The baseline
-for cargo changes is already recorded. `MissionControl.Scene` gives the
-Unity scene name. Check the snapshot's `HasStarted` before calling
-`MissionControl.Start()`. Pass `true` for transporter deployment.
+## Preview an extraction
+
+In a mission, move a drone out of the bay. Enter `shipnotes` with this code
+in [Run](starters.md#how-to-use-the-examples). The preview leaves the
+mission running. Bring the drone back and compare the counts.
+
+```csharp
+var preview = MissionControl.Preview();
+if (preview == null) { command.Alert("No active mission."); return; }
+command.Reply("Drones outside the bay: " + preview.StrandedDroneIds.Length);
+command.Reply("Equipment left behind: " + preview.AbandonedEquipment.Length);
+```
+
+The preview can overestimate losses. The game decides transporter and
+collector rescues later. `MissionControl.Exiting` includes those decisions.
+
+## Stop an accidental departure
+
+If you want to **block extraction** while a drone is outside, add this in
+**Setup**. It also blocks departures where a transporter might have rescued
+the drone. To allow those, use the preview alone.
 
 ```csharp
 MissionControl.ExitRequested.Subscribe(mod, request =>
@@ -14,26 +30,33 @@ MissionControl.ExitRequested.Subscribe(mod, request =>
 });
 ```
 
-- `Preview()` lists drones outside the bay and equipment left aboard the
-  derelict. It is conservative until the game chooses transporter and
-  collector rescues. `Exiting` applies the actual rescue lists.
-- `Extract()` asks the game to exit. It reports cancellation or a pending
-  native warning if departure has not begun. Let the player resolve the
-  prompt. Native exit commands also raise `ExitRequested` after initial
-  warnings. Dispose the subscription to remove a restriction.
-- `Pause()` and `Resume()` control an API pause. They leave the game's
-  own menus in control. `SetTimer(seconds)` changes the mission clock.
-  `SetSpeed(multiplier)` sets Unity time scale until the attempt ends.
-- `Abort(reason)` goes to the main menu. `Restart()` reloads the same
-  mission scene, resets transient state and issues a new mission ID.
-  Neither operation rolls back writes to campaign files. A procedurally
-  generated scene can generate a new layout.
+Try leaving with a drone outside. After the game's own warnings, the
+request should be refused. Return all drones and try again.
+`MissionControl.Extract()` can also return a pending native warning.
+Let the player answer it. Keep and dispose the subscription to lift your rule.
 
-`Completed` fires once per attempt. `MissionControl.Last` holds the
-detached summary after unload. Check `Outcome` and `Reason` before using it.
-`Changes` contains the native debrief descriptions. `ScrapCollected`,
-`PropulsionCollected` and `JumpCollected` use the game's salvage counters.
-`Change(Supply.Scrap)` gives the net change in stores including
-expenditure and capacity limits. `CargoChange` counts inventory items.
-An unexpected scene unload gives an interrupted report with the latest
-available data.
+## Read the debrief
+
+Add this in **Setup**. After extraction, check `BepInEx/LogOutput.log`.
+
+```csharp
+MissionControl.Completed.Subscribe(mod, result =>
+    Logger.LogInfo(result.Outcome + " | picked up " + result.ScrapCollected +
+        " scrap | net change " + result.Change(Supply.Scrap)));
+```
+
+Collected scrap counts pickups. The net change includes spending and
+storage limits. `Completed` fires once per attempt. `MissionControl.Last`
+retains the report after unload. Check `Outcome` and `Reason` before
+granting rewards. A scene can close early and produce an interrupted report.
+
+## Control a test mission
+
+| Goal | When and how |
+| --- | --- |
+| Set starting conditions | Use `Api.MissionLoaded`. The cargo baseline is already recorded. Check `HasStarted` before `MissionControl.Start()`. Pass `true` for a transporter. |
+| Pause or speed up play | `Pause()` and `Resume()` manage the API pause. Game menus still control their own pause. `SetSpeed(multiplier)` lasts for the attempt. `SetTimer(seconds)` changes the clock. |
+| Leave or retry | `Abort(reason)` returns to the main menu. `Restart()` reloads the scene with a new mission ID and possibly a different generated layout. Campaign file writes survive both operations. |
+
+[Mission report fields](reference/missions.md#missionsummary) ·
+[Commandeering](takeover.md) · [Guide index](README.md)

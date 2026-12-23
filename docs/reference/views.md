@@ -1,6 +1,10 @@
 # Camera views and overlays
 
-[API reference](../api-reference.md) · [Schematic and drone views](../views.md)
+[All systems](../api-reference.md) · [Guide index](../README.md)
+
+**Examples** · [Follow a drone on the schematic](../views.md)
+
+[`Views`](#views) · [`VideoFeed`](#videofeed) · [`SignalState`](#signalstate) · [`Schematic`](#schematic) · [`SchematicLine`](#schematicline)
 
 ## Views
 

@@ -1,6 +1,10 @@
 # Story, logs and training
 
-[API reference](../api-reference.md) · [Stories and transmissions](../stories.md) · [Training and help](../training.md)
+[All systems](../api-reference.md) · [Guide index](../README.md)
+
+**Examples** · [Write a story with a player choice](../stories.md) · [Teach the player a new control](../training.md)
+
+[`Stories`](#stories) · [`StoryArc`](#storyarc) · [`StoryObjective`](#storyobjective) · [`StoryProgress`](#storyprogress) · [`StoryRequest`](#storyrequest) · [`LogBook`](#logbook) · [`LogEntry`](#logentry) · [`LogHeader`](#logheader) · [`LogTemplate`](#logtemplate) · [`MessageKind`](#messagekind) · [`Training`](#training) · [`TrainingPlan`](#trainingplan) · [`HelpTopics`](#helptopics) · [`Hints`](#hints) · [`ChallengeLevel`](#challengelevel) · [`DifficultyPreset`](#difficultypreset)
 
 ## Stories
 

@@ -1,93 +1,117 @@
-# Plugin lifecycle
+# Run code when a mission starts or ends
 
-Register once in `Awake`. The start callback runs after profile checks
-on Unity’s main thread. A plugin registering after startup gets the callback
-immediately. A failed start releases the plugin's registrations.
+## Log the start and end of a mission
+
+Add this to [ShipNotes → Setup](starters.md#how-to-use-the-examples).
+Start a mission, then extract. Search `BepInEx/LogOutput.log` for
+`Boarded with` and `Finished`. You'll see one pair per attempt.
 
 ```csharp
-using BepInEx;
-using DuskersAPI;
-
-[BepInPlugin("example.fleet", "Fleet notes", "1.0.0")]
-[BepInDependency(DuskersAPI.Plugin.PluginId)]
-public sealed class FleetNotes : BaseUnityPlugin
-{
-    private ModContext mod;
-
-    private void Awake()
-    {
-        mod = Mods.Register(this, "Example author", "Reports fleet size.", start: StartNotes);
-    }
-
-    private void StartNotes(ModContext owner)
-    {
-        Api.MissionStarted.Subscribe(owner, m => Logger.LogInfo(m.Drones.Count));
-        Api.CampaignChanged.Subscribe(owner, e => Logger.LogInfo(e.After ?? "No campaign"));
-    }
-
-    private void OnDestroy() => mod?.Dispose();
-}
+Api.MissionStarted.Subscribe(mod, mission =>
+    Logger.LogInfo("Boarded with " + mission.Drones.Count + " drones"));
+MissionControl.Completed.Subscribe(mod, result =>
+    Logger.LogInfo("Finished " + result.Outcome + ", scrap " + result.ScrapCollected));
 ```
 
-| Need | Call |
+If you see more lines on each new mission, check where you subscribed.
+Register the handlers once per plugin. They stay registered across missions.
+
+## When to use game objects
+
+| When | What you can do |
 | --- | --- |
-| Minimum API and exact game version | `Api.IsCompatible(new System.Version(0, 2), "1.205")` |
-| Detect installed features | `Api.Features`, `Api.Supports("terminal")` |
-| Observe startup or shutdown | `Api.Ready.Subscribe(mod, ...)`, `Api.ShuttingDown.Subscribe(mod, ...)` |
-| Observe scene or campaign changes | `Api.SceneChanged`, `Api.CampaignChanged` with `Before` and `After` |
-| Observe missions | `Api.MissionLoaded`, `Api.MissionStarted`, `Api.MissionUnloaded` |
-| Register a command | `mod.Command(name, description, example, handler)` |
-| Manage other registrations | `mod.Own(disposable)` or `mod.OnDispose(cleanup)` |
-| Share an interface | `Services.Provide<IFleet>(mod, "fleet", service)` |
-| Find that service | `Services.Find<IFleet>("example.fleet:fleet")`, null when unavailable |
-| Apply one Harmony patch class | `mod.Patch(typeof(MyPatch))` |
-| Inspect Harmony owners | `ModDiagnostics.PatchOwners(method)`, `ModDiagnostics.SharedTargets()` |
+| `Awake` | Call `Mods.Register(this, start: Setup)` once. BepInEx may still be loading other plugins. |
+| `Setup(ModContext mod)` | Register commands, events and content after profile checks on Unity's main thread. The API also calls it if your plugin loads late. |
+| `Campaign.MapReady` | Read fleet and cargo. This fires again when the player returns to the map. Use `Campaign.Started` for a new fleet only. |
+| `Api.MissionLoaded` | Set starting conditions for a new boarding attempt. Live rooms and drones are available. |
+| `Api.MissionStarted` | Start mission timers or create overlays. Wait until here for actions that require play to have started. |
+| `Api.MissionUnloaded` | Clear your lists and release mission resources. Keep snapshots if you need a history. |
+| `OnDestroy` | Call `mod?.Dispose()`. This removes the plugin's registrations. |
 
-Dispose handles to unregister early. Context disposal runs the stop callback
-and releases owned resources in reverse order. DuskersAPI also checks for
-destroyed plugin components and releases all remaining contexts at shutdown.
-Use the start callback for setup that must work even when `Api.Ready` has
-already fired.
+Use `Setup` for startup work. `Api.Ready` fires once after the initial plugins
+start. A plugin loaded later would miss that event.
 
-## Dispatch work
+A **snapshot** is a copy you can keep. Read `Mission.Current` on the game
+thread. It returns null between missions. A **handle** lets you change a
+live object. After a delay, check `IsCurrent` or look it up again with
+`World.Resolve(snapshot)`. A restart creates a new mission ID.
 
-`var pending = mod.Post(() => ...);` queues a main-thread callback from
-any thread. Call `pending.Dispose()` to cancel before execution. Up to
-128 queued tasks run per frame. Work posted during dispatch waits until
-the next frame. Disposed owners cannot receive work.
+For example, in [Run](starters.md#how-to-use-the-examples) you can check the
+selected drone and show the reason if the game refuses to stop it.
+
+```csharp
+var drone = World.SelectedDrone;
+if (drone == null) { command.Alert("Select a drone first."); return; }
+var result = drone.CancelMovement();
+if (result.Succeeded) command.Reply(drone.Name + " stopped");
+else command.Alert(result.Reason);
+```
+
+A successful request may start a longer action. For example, wait for
+[DroneArrived](drone-control.md#events) before reporting that a route finished.
+
+## Clean up after your plugin
+
+`Subscribe(mod, …)` and `mod.Command(…)` return handles you can dispose early.
+Use `mod.Own(resource)` for other disposable objects or `mod.OnDispose(cleanup)`
+for a callback. When the mod stops, the API calls its stop callback and
+releases resources in reverse order. A failed start also releases registrations.
+The API checks for destroyed plugins and cleans up remaining contexts at shutdown.
+
+## Get back to the game thread
+
+If you read a file in the background, call `mod.Post(() => …)` to apply the
+result on Unity's main thread. Look up game objects inside that callback.
+Dispose the returned handle to cancel pending work. Each frame runs up to
+128 queued tasks. Work posted during dispatch waits until the next frame.
+Disposed owners receive no further callbacks.
 
 ## Intercept actions
 
+To find out why a mod action was blocked, listen to `GameActions.After`.
+This example in `Setup` creates a test action and deliberately cancels it.
+Look for `Wait for repairs.` in the log. The action body never runs.
+
 ```csharp
+string actionName = mod.ContentIdFor("depart");
 GameActions.Before.Subscribe(mod, action =>
 {
-    if (action.Name == "example.fleet:depart") action.Cancel("Wait for repairs.");
+    if (action.Name == actionName) action.Cancel("Wait for repairs.");
 }, priority: 10);
-
-ActionResult result = GameActions.Run("example.fleet:depart", null, () =>
+GameActions.After.Subscribe(mod, action =>
 {
-    // Validate and perform the action here.
-    return ActionResult.Success;
+    if (action.Name == actionName) Logger.LogInfo(action.Result.Reason);
 });
-if (!result.Succeeded) Logger.LogWarning(result.Reason);
+GameActions.Run(actionName, null, () => ActionResult.Success);
 ```
 
 Higher priorities run first. Ties follow registration order. The first
-cancellation reason wins. Later subscribers still receive the event.
-`GameActions.After` sees the result even on cancellation. Recursive calls
-to the same action and off-thread calls return `Unavailable`. This covers
-actions routed through `GameActions`. Native game calls need the relevant
-game hook.
+cancellation reason wins. Later handlers still see the event. Calling the
+same action recursively or from a worker thread returns `Unavailable`.
+This only covers calls routed through `GameActions`. For native actions
+use the relevant game event.
 
 ## Diagnose a mod
 
-`ModDiagnostics.Plugins()` reports component load order, metadata,
-dependencies and detected conflicts. `UsesApi` detects registered contexts
-and assemblies referencing DuskersAPI. Independent BepInEx plugins still
-appear in the saved manifest. This cannot detect arbitrary code loaded
-outside BepInEx. Shared Harmony targets merit inspection and may be compatible.
+Start with **F3 → D** and `BepInEx/LogOutput.log`. To narrow the search,
+inspect the following values in a debugger or write them to the log.
 
-Enable `Api.TraceEvents` for the last 128 deliveries or `Api.MeasureHandlers`
-for cumulative callback time in `mod.HandlerMilliseconds`. Both default to
-off. `Api.Errors` retains the last 64 API failures. `ModDiagnostics.Report()`
-combines plugin, patch, dependency, handler and trace information.
+| Question | Where to look |
+| --- | --- |
+| Is the required hook installed? | [Check the build](compatibility.md) and `Api.Supports("terminal")`. |
+| Which plugin failed? | `mod.LastError`, `mod.Errors` or the last 64 failures in `Api.Errors`. |
+| Was my handler called? | Enable `Api.TraceEvents` and read the last 128 deliveries in `Api.RecentEvents`. |
+| Is it slow? | Enable `Api.MeasureHandlers` and compare `mod.HandlerMilliseconds` over time. Both diagnostic switches default to off. |
+| Do two Harmony patches overlap? | `ModDiagnostics.PatchOwners(method)` and `SharedTargets()` show which patches to inspect. A shared target can work correctly. |
+| Which plugins loaded? | `ModDiagnostics.Plugins()` lists BepInEx components, order, dependencies and conflicts. `ModDiagnostics.Report()` combines these with patch and handler details. |
+| Why is a plugin marked independent? | `ModInfo.UsesApi` is false when the API finds neither a registration nor an assembly reference to DuskersAPI. |
+
+## Work with another plugin
+
+Both plugins need the same interface assembly. For example, a provider
+can call `Services.Provide<IFleet>(mod, "fleet", service)`. If its ID is
+`example.fleet`, the consumer calls `Services.Find<IFleet>("example.fleet:fleet")`.
+Handle null when the provider is missing or incompatible. `mod.Patch(typeof(MyPatch))`
+applies a Harmony patch class and removes its patches on disposal.
+
+[Lifecycle and action reference](reference/plugins.md) · [Guide index](README.md)

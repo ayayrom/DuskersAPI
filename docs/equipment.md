@@ -1,98 +1,115 @@
-# Campaign items and upgrades
+# Build a two-charge repair upgrade
 
-Register definitions once on your `ModContext`. This example adds a
-two-charge drone upgrade. Its effect repairs the carrier on activation.
-Call `Activate` from your own command or key binding.
+This example adds a welder to a **test campaign**. The first use gives
+the selected drone a free welder in custom slot 0. Later uses spend its
+charges. It stays in the campaign save. You'll use `shipnotes` to operate
+it because the game's equipment screen only manages native upgrades.
+
+## Define the welder
+
+Add this in [ShipNotes → Setup](starters.md#how-to-use-the-examples).
+Buying the welder with `Buy` costs eight scrap. The example gives you one
+for free. It has two charges and a five-second cooldown. Set `capacity: 0`
+for unlimited uses.
 
 ```csharp
-string id = mod.ContentIdFor("welder");
 Equipment.Items.Register(mod, "welder",
     new ItemSpec("Welder", ItemKind.DroneUpgrade, price: 8, salvage: 2,
         upgrade: new UpgradeSpec(capacity: 2, cooldown: 5,
             wearPerUse: 0.1f, repairPrice: 3, chargePrice: 1)));
-
-Equipment.Activating.Subscribe(mod, use =>
-{
-    if (use.Item.Id == id && World.FindDroneById(use.Item.HostId) == null)
-        use.Cancel("Deploy the carrier first.");
-});
-Equipment.Changed.Subscribe(mod, change =>
-{
-    if (change.Operation == ItemOperation.Activated && change.Item.Id == id)
-        World.FindDroneById(change.Item.HostId)?.Repair(5);
-});
 ```
 
 ## Acquire and install
 
-`Equipment.Current` is the current campaign's `Loadout`. It is null during
-training or before a universe exists. Store the returned item's unique
-`Key` if you need to find it later. Reacquire the loadout after changing
-campaigns. Always check `ActionResult.Succeeded` and `Reason`.
+Put this inside **Run**. Select a damaged, working drone in a
+campaign mission and enter `shipnotes`. The welder restores up to five
+health. The reply shows the remaining charges.
 
 ```csharp
 var bag = Equipment.Current;
-var drone = World.FindDrone(1);
-if (bag == null || drone == null) return;
-if (!bag.Buy(id).Succeeded) return;
-var item = Array.Find(bag.Items, x => x.Id == id && !x.IsInstalled);
-if (bag.Install(item, drone.PersistentId, 0).Succeeded)
-    bag.Activate(item);
+var drone = World.SelectedDrone;
+if (bag == null || drone == null || drone.PersistentId <= 0)
+{
+    command.Alert("Select a fleet drone in a campaign.");
+    return;
+}
+if (drone.Health >= drone.MaxHealth) { command.Alert("Already repaired."); return; }
+
+var id = mod.ContentIdFor("welder");
+var item = bag.First(id);
+if (item == null)
+{
+    var grant = bag.Grant(id);
+    if (!grant.Succeeded) { command.Alert(grant.Reason); return; }
+    item = bag.First(id);
+}
+if (!item.IsInstalled)
+{
+    var install = bag.Install(item, drone.PersistentId, 0);
+    if (!install.Succeeded) { command.Alert(install.Reason); return; }
+}
+if (item.HostId != drone.PersistentId) { command.Alert("Select the welder's carrier."); return; }
+
+var use = bag.Activate(item);
+if (!use.Succeeded) { command.Alert(use.Reason); return; }
+var repair = drone.Repair(5);
+if (repair.Succeeded) command.Reply("Welder charges left: " + item.Charges);
+else command.Alert(repair.Reason);
 ```
 
-Custom equipment uses separate API slots. Use a drone's persistent ID
-or the mothership's `DungeonInfo.InternalId`. The drone and ship racks
-each follow the carrier's native upgrade slot count. Permanent systems
-use their own ship rack with at least one slot. Index from zero.
-The game continues to manage native upgrades through its own panels.
-Mods supply their own controls for these slots. No custom enum values
-are written into native equipment lists.
+### What if it doesn't work?
 
-- `Install(item, host, slot, swap: true)` trades places with an occupied
-  slot. `Remove` returns an item to cargo. Permanent systems stay attached.
-- `Arm(item)` and `Arm(item, false)` change the arming state. `Activate`
-  accepts an optional target. `Cancel` ends a timed effect. A capacity of
-  zero means unlimited uses. Zero duration means an instantaneous effect.
-- Subscribe to `Equipment.Changed` for activation, expiry, power, wear,
-  breakage and maintenance. Clean up effects on cancellation or loss of
-  power. Timers use simulated seconds and stop when the game pauses.
-- Each use counts toward `Uses` and the last 32 entries of `UsageHistory`.
-  `TravelDays` tracks days installed. Wear reaches failure at one. A failed
-  probability roll consumes a use, breaks the item and returns a failure.
-  Use `Repair` or `Recharge(item, amount)` to spend scrap.
-- `SetData` persists a string per item. Use `ContentState.Serialize()`
-  for structured payloads.
+| Symptom | Check |
+| --- | --- |
+| No loadout | `Equipment.Current` needs a campaign. Reacquire it after changing campaigns. |
+| Slot occupied | `bag.At(ItemKind.DroneUpgrade, drone.PersistentId, 0)` tells you what's there. Use `Remove` to store it or explicitly request `swap: true`. |
+| Cooling down | Wait five simulation seconds. Pausing stops the clock. |
+| Out of charges | `bag.Recharge(item, 1)` spends scrap to refill one charge. `bag.Repair(item)` repairs the tool itself. |
+| Charged but no repair | Activation and healing are separate operations. If another mod blocks the repair, activation has already spent a charge. |
+
+Custom slots start at zero and follow the carrier's native slot count.
+For ship upgrades use the mothership's `InternalId`. Permanent systems have
+a separate rack with at least one slot and stay with the hull. Save the
+item's `Key` and use `bag.Find(key)` to distinguish two identical welders.
+Check `item.Uses` for the total and `item.UsageHistory` for the last 32 uses.
 
 ## Materials and recipes
 
+Add this below the welder definition in **Setup**. It registers a recipe
+and a modification. Neither spends anything until the player uses it.
+
 ```csharp
+var welder = mod.ContentIdFor("welder");
 Equipment.Items.Register(mod, "wire", new ItemSpec("Wire", weight: 0.25f));
 var wire = new Ingredient(mod.ContentIdFor("wire"), 2);
 Equipment.Recipes.Register(mod, "assemble",
-    new Recipe(new[] { wire }, new[] { new Ingredient(id) }, price: 3));
+    new Recipe(new[] { wire }, new[] { new Ingredient(welder) }, price: 3));
 Equipment.Modifications.Register(mod, "cell", new ModificationSpec("Cell",
-    x => x.Id == id, maxStacks: 2, extraCharges: 1, ingredients: new[] { wire }));
+    item => item.Id == welder, maxStacks: 2, extraCharges: 1, ingredients: new[] { wire }));
 ```
 
-`Grant` adds items without payment. `Spend` consumes materials. `Craft`
-takes a full recipe ID and optional repetition count. `Modify` checks
-eligibility, the stack limit, ingredients and price. `Dismantle` returns
-the item's salvage value. The `Crafted` event has a recipe ID and no
-single item. One acquisition can produce several `Added` events.
-`TotalWeight` is available to mods that want a mass limit. An optional
-availability callback restricts new acquisitions.
+- `bag.Craft(mod.ContentIdFor("assemble"))` spends two wire and three scrap
+  for a welder. Use `bag.Grant(mod.ContentIdFor("wire"), 2)` for test supplies.
+- `bag.Modify(item, mod.ContentIdFor("cell"))` trades two wire for an extra
+  charge of capacity. The cell stacks twice. `Dismantle` returns salvage.
+- `Equipment.Activating` lets you reject a use before charging. Watch
+  `Equipment.Changed` for activation, wear, breakage, expiry and power
+  changes. End lasting effects on cancellation or power loss. A failed
+  reliability roll consumes a use and breaks the item.
 
 ## Save recovery
 
-The API stores up to 4096 separate item records per campaign, subject to
-the [storage size limit](storage.md). Materials stack. Loads retain keys,
-placements and data from missing plugins. Missing equipment is inert,
-can be removed to cargo, and resolves again when its provider returns.
-Missing modifications retain their IDs without applying bonuses. Active
-effects end on scene exit. Cooldowns are checkpointed every 15 seconds
-and on exit. If the item record cannot be read, `Equipment.LoadFailed`
-is true and the API keeps the record intact for recovery.
+Materials stack. Each campaign can hold 4,096 item records within the
+[storage size limit](storage.md#storage-limits-and-recovery).
 
-The item file and native scrap file are separate. A failed item write
-refunds the scrap in process. Use a [profile backup](modded-runs.md)
-if the game stops between the two file writes.
+Missing items keep their IDs, data and placements but remain inactive until
+their provider returns. Missing modifications stop giving bonuses. Active
+effects end on scene exit. Cooldowns save every 15 seconds and on exit.
+
+If `Equipment.LoadFailed` is true, the API has preserved an unreadable
+record. Check the log and [restore a backup](modded-runs.md#restore-a-backup)
+if necessary. Items and native scrap save separately. A failed item write
+refunds scrap while the game is running. A crash between writes can require
+a restore.
+
+[Equipment methods](reference/equipment.md) · [Save custom data](content.md#save-custom-state) · [Guide index](README.md)

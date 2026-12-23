@@ -1,22 +1,11 @@
-# Boarding
-
-Select your current dock before calling `Boarding.Open()`. Check
-`Boarding.Preparing` before changing the roster or pressing Ready.
-
-```csharp
-var target = Boarding.Target;
-var report = Derelicts.Inspect(target);
-if (report == null || !report.HasEquipment) return;
-if (!Boarding.Open().Succeeded) return;
-var members = Fleet.Members;
-if (members.Length > 2) Boarding.Assign(members[2], 5);
-```
-
-Slots 1 through 4 deploy. Slots 5 through 7 stay on the ship.
-Assigning an occupied slot swaps the two drones. Read `Boarding.Roster`
-in slot order and use [Cargo.Equip](cargo.md) for native upgrades.
+# Check a boarding party before departure
 
 ## Checks and warnings
+
+Add this to [ShipNotes → Setup](starters.md#how-to-use-the-examples).
+On a test campaign's boarding screen, leave one drone in a deployment
+slot and press **Ready**. You'll see `Two drones required.` Move a second
+drone into the crew to pass the check.
 
 ```csharp
 Boarding.Checking.Subscribe(mod, check =>
@@ -26,27 +15,50 @@ Boarding.Checking.Subscribe(mod, check =>
 });
 ```
 
-The game shows warnings on its Ready button. API calls to `Boarding.Ready()`
-return a cancelled result with the text. After player confirmation, call
-`Boarding.Ready(acknowledgeWarnings: true)`. This reruns checks and honors
-hard refusals. The API also checks equipment, quarantine, visits and
-whether at least one selected drone can operate.
+`Cancel` stops departure. `Warn` lets the player decide. Remove the first
+line of the handler if you only want the hull warning. Otherwise a player
+with one drone left can't board.
 
-Use `Boarding.Deploying` to adjust initial positions. Inside the callback,
-`deployment.Place(drone, room, heading: 90)` finds a safe position using
-the native room. Heading is optional and in degrees. The deployment
-object expires when the callback returns.
+When your mod calls `Boarding.Ready()`, a warning returns a cancelled
+result with the message. Show it to the player. If they agree, call
+`Boarding.Ready(acknowledgeWarnings: true)`. The game reruns the checks,
+including equipment, quarantine, previous visits and a working drone.
+A hard refusal still blocks departure.
+
+## Check the target before opening the roster
+
+Add this to **Setup**. On the system map, select the derelict you're
+docked at and press **Shift+F8**. You should see its name and hull condition.
+
+```csharp
+Controls.Bind(mod, "hull", KeyCode.F8, key =>
+{
+    var report = Derelicts.Inspect(Boarding.Target);
+    Screens.Notify(mod, report == null
+        ? "Select the derelict you're docked at."
+        : report.Name + " | Hull: " + report.Hull);
+}, InputLayer.Map, KeyModifiers.Shift);
+```
+
+Use `Boarding.Open()` to open the preparation screen. Once `Boarding.Preparing`
+is true, `Boarding.Assign(member, 5)` moves a member of `Fleet.Members` to
+reserve. An occupied slot swaps the drones. **Slots 1–4 deploy. Slots 5–7
+stay aboard.** `Boarding.Roster` returns the deploying drones in slot order.
+Use [Cargo.Equip](cargo.md#move-equipment) for their upgrades.
 
 ## Survey and changes
 
-`Derelicts.Inspect(ship)` snapshots name, design, class, age, hull, quarantine,
-transport requirements and infestation count. For generated ships it
-reports base scrap and salvage drone ranges and the additional scrap
-ratio per room. Placement, early-game and difficulty rules can change
-the totals. Ranges are null for authored boards.
+- `Derelicts.Inspect(ship)` also reports age, class, quarantine, transporter
+  requirements and infestations. Generated ships have estimated scrap and
+  wreck ranges. Difficulty and placement can change the totals. Handmade
+  ships return null for these ranges.
+- `Derelicts.Configure` saves changes to a ship's name, age, hull or
+  quarantine status for that galaxy and ship ID. Omit fields you want to
+  keep. Choose a [native ship class](generation.md#use-native-generation)
+  before boarding.
+- To customize initial drone positions, subscribe to `Boarding.Deploying`.
+  Call `deployment.Place(drone, room, heading: 90)` inside that callback.
+  Heading is optional and measured in degrees. The deployment object expires
+  when the callback returns.
 
-`Derelicts.Configure(ship, "Half Light", 428, HullIntegrity.Poor, true)`
-changes the name, age, hull and quarantine status. Omit arguments to leave
-fields unchanged. The changes reload with the same galaxy and ship ID.
-Use [ShipGeneration.UseClass](generation.md) before boarding for a native
-design and class. See [docking](rooms-and-doors.md) for airlock selection.
+[Boarding methods](reference/boarding.md) · [Change airlocks](rooms-and-doors.md#doors-and-airlocks) · [Guide index](README.md)

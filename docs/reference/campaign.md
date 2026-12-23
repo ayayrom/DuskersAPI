@@ -1,6 +1,10 @@
 # Campaigns, maps and travel
 
-[API reference](../api-reference.md) · [Campaigns and difficulty](../campaign.md) · [Maps](../maps.md) · [Fleet notes, flight history and travel](../fleet-and-travel.md)
+[All systems](../api-reference.md) · [Guide index](../README.md)
+
+**Examples** · [Customize a campaign](../campaign.md) · [Mark a star system on the map](../maps.md) · [Remember a drone between missions](../fleet-and-travel.md)
+
+[`Campaign`](#campaign) · [`CampaignDecision`](#campaigndecision) · [`CampaignOutcome`](#campaignoutcome) · [`CampaignReset`](#campaignreset) · [`ResetRequest`](#resetrequest) · [`GalaxyLayout`](#galaxylayout) · [`Maps`](#maps) · [`MapCanvas`](#mapcanvas) · [`Fleet`](#fleet) · [`FleetRepair`](#fleetrepair) · [`FlightKind`](#flightkind) · [`FlightRecord`](#flightrecord) · [`DroneNoteChange`](#dronenotechange) · [`Travel`](#travel) · [`TravelPlan`](#travelplan)
 
 ## Campaign
 

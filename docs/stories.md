@@ -1,56 +1,104 @@
-# Stories and transmissions
+# Write a story with a player choice
 
-Register the definition when your mod starts. Start it once the campaign exists,
-for example from `Campaign.MapReady`. Each step names its outgoing branches.
-A finished step with branches waits for `Stories.Choose(id, key)`, even with
-one branch. A step with no branches finishes the story.
+In a test campaign, the crew finds a broken relay. Typing `shipnotes`
+activates it. The player can then choose whether to share the data.
+The campaign remembers the choice.
+
+## Register the story
+
+Add this to [ShipNotes → Setup](starters.md#how-to-use-the-examples).
+The definition loads once. The map callback starts the story only if it
+has no saved progress.
 
 ```csharp
 var id = mod.ContentIdFor("signal");
 Stories.Arcs.Register(mod, "signal", new StoryArc("Broken relay",
-    new StoryObjective("scan", "Locate", "Gather scrap twice.", 2, "share", "keep"),
-    new StoryObjective("share", "Transmit", "Send a message."),
-    new StoryObjective("keep", "Collect", "Keep the data.")));
-Campaign.MapReady.Subscribe(mod, _ => {
-    if (Stories.Get(id) == null) Stories.Start(id);
+    new StoryObjective("relay", "Relay", "Activate the relay.", 1, "share", "keep"),
+    new StoryObjective("share", "Transmit", "Send the data."),
+    new StoryObjective("keep", "Archive", "Keep the data.")));
+Campaign.MapReady.Subscribe(mod, player =>
+{
+    if (Stories.Get(id) != null) return;
+    var result = Stories.Start(id);
+    if (!result.Succeeded) Logger.LogWarning(result.Reason);
 });
-Stories.Count(mod, Cargo.Changed, id, "scan",
-    e => e.Resource == Supply.Scrap && e.Current > e.Previous);
-Stories.Changing.Subscribe(mod, e => {
-    if (e.Proposed.Id == id && e.Entering && e.Proposed.Key == "share" &&
-        Cargo.Get(Supply.Jump) == 0) e.Cancel("Need jump fuel.");
-});
-Stories.Completed.Subscribe(mod, e => {
-    if (e.Id == id && e.Finished("share")) Cargo.Add(Supply.Scrap, 3);
+Stories.Completed.Subscribe(mod, story =>
+{
+    if (story.Id == id) Logger.LogInfo("Relay finished: " + story.Key);
 });
 ```
 
-Present `Stories.Get(id).Choices` through your own UI or command. Check the
-result of `Stories.Choose(id, "share")` before calling `Stories.Advance(id)`
-when the player transmits. `ObjectiveCompleted` and `Completed` fire after
-saving, never on restore. Check reward capacity first if the reward is required.
-The native journal shows the chosen path, counts and choices. Missing definitions
-leave campaign progress inert. Keep step keys stable across releases.
+## Let the player choose
+
+Put this inside **Run**. Start a mission in that campaign and try
+the commands below.
+
+```csharp
+var id = mod.ContentIdFor("signal");
+var story = Stories.Get(id);
+if (story == null) { command.Alert("Load a campaign first."); return; }
+if (story.IsComplete) { command.Reply("Saved choice: " + story.Key); return; }
+
+if (story.AwaitingChoice)
+{
+    if (command.Arguments.Count != 1) { command.Alert("Choose share or keep."); return; }
+    var choice = Stories.Choose(id, command.Arguments[0]);
+    if (!choice.Succeeded) { command.Alert(choice.Reason); return; }
+}
+var step = Stories.Advance(id);
+if (!step.Succeeded) { command.Alert(step.Reason); return; }
+story = Stories.Get(id);
+command.Reply(story.IsComplete ? "Saved choice: " + story.Key
+    : "Relay online. Enter shipnotes share or shipnotes keep.");
+```
+
+| In the terminal | What you should see |
+| --- | --- |
+| `shipnotes` | A prompt to share or keep the data. |
+| `shipnotes share` | `Saved choice: share`. Choose `keep` instead for the other ending. |
+| `shipnotes` after reloading | The same saved choice. The completion event runs only when the story finishes. |
+
+`Choose` moves to a new objective. `Advance` completes work on it. Even a
+single outgoing branch needs a choice. An objective with no branches ends
+the story when its goal is met.
+
+For a longer story, use `Stories.Count` to advance an objective when a game
+event matches your filter. `Stories.Changing` can reject a branch before
+the save. Grant rewards from `ObjectiveCompleted` or `Completed` after
+saving and check cargo capacity. Keep the step keys stable across updates.
+Missing definitions leave saved progress inactive until the mod returns.
 
 ## Send and recover a log
 
+For a separate example, replace the code inside **Run**. Enter
+`shipnotes` in a campaign mission. Close the reader, then repeat twice.
+Each repeat recovers another fragment until the whole message is readable.
+
 ```csharp
-var message = mod.ContentIdFor("distress");
-var fields = LogBook.Fields();
-fields["cargo"] = "ice";
-var template = new LogTemplate("Dispatch", MessageKind.Transmission,
-    "{ship} requests {cargo}.", "{ship} has lost its {cargo}.");
-LogBook.Enqueue(message, template, seed: 17, fields: fields, fragments: 3);
+var id = mod.ContentIdFor("distress");
+var entry = LogBook.Get(id);
+if (entry == null)
+{
+    var fields = LogBook.Fields();
+    fields["cargo"] = "ice";
+    var text = new LogTemplate("Dispatch", MessageKind.Transmission,
+        "{ship} requests {cargo}. Send supplies before the next jump.");
+    var queued = LogBook.Enqueue(id, text, fields: fields, fragments: 3);
+    if (!queued.Succeeded) { command.Alert(queued.Reason); return; }
+}
+else if (entry.Corrupted)
+{
+    var found = LogBook.Discover(id, entry.Found + 1);
+    if (!found.Succeeded) { command.Alert(found.Reason); return; }
+}
+var shown = LogBook.Show(id);
+if (!shown.Succeeded) command.Alert(shown.Reason);
 ```
 
-Use a single text variant for a scripted message. `LogBook.Describing` can set
-`Name`, `Directive` and `Cargo` on generated ship headers and default fields.
-Substitutions run once when queued. A message ID is unique per campaign.
-The first fragment is included. Call `LogBook.Discover(message, 2)` and then
-`LogBook.Discover(message, 3)` to remove the remaining corruption.
+The first fragment is included. This example discovers the rest in order.
+Each ID is unique per campaign. Field substitutions happen once at enqueue.
+Closing the reader triggers `LogBook.Read`. New fragments put the message
+back in the queue. `ShowNext()` opens the oldest pending entry.
+`History` lists recent reads first. Saved text survives provider removal.
 
-`LogBook.ShowNext()` opens the oldest pending message in the game reader.
-Retry later if the reader is busy. Closing it raises `LogBook.Read` and records
-the read count. Discovering another fragment returns the message to the queue.
-`LogBook.History` lists previously read entries, most recently read first.
-Use `LogBook.Show(message)` to reread one. Saved text survives provider removal.
+[Story and log methods](reference/stories.md) · [Guide index](README.md)

@@ -1,31 +1,29 @@
-# DuskersAPI | Checklist
+# DuskersAPI feature checklist
 
-The [0.2.1 validation report](../tests/Validation.md) covers the released
-mission snapshots and events. The development build adds
-[terminal commands](terminal-commands.md), [automatic modded profiles
-and F3 management](modded-runs.md) and the features marked below.
+Checked items are available in the **development build**. To try one,
+follow the link under its heading. If you're just getting started,
+[build a working mod](starters.md) or [browse the guides by task](README.md).
 
-[Mod storage](storage.md) covers profile, campaign and mission data.
-See [custom equipment](equipment.md) for upgrades, recipes and missing content.
-See [drone controls](drone-control.md) for live handles, routing and events.
-See [rooms and doors](rooms-and-doors.md) for power, airlocks and redocking.
-See [enemies and salvage](enemies.md) for AI, variants, persistence and loot.
-Run the [isolated game checks](../tests/Integration/README.md) against a local installation.
+| Looking for | Go to |
+| --- | --- |
+| Plugin startup, events, content and saves | [API foundations](#api-foundations) |
+| Commands, drones, rooms, enemies, hazards and F3 | [Roadmap areas](#roadmap-areas) |
+| Missions, navigation, devices, combat and cargo | [Additional gameplay hooks](#additional-gameplay-hooks) |
+| Maps, travel, boarding, custom ships and stories | [Campaign and scenarios](#campaign-and-scenarios) |
+| Controls, screens, graphics and audio | [Interface and assets](#interface-and-assets) |
+| Examples, diagnostics and tests | [Developer support](#developer-support) |
 
-- [API foundations](#api-foundations) cover shared needs across mods.
-- [Roadmap areas](#roadmap-areas) break planned systems into candidate features.
-- Optional extensions cover [gameplay](#additional-gameplay-hooks),
-  [campaigns](#campaign-and-scenarios) and [presentation](#interface-and-assets).
-- [Developer support](#developer-support) covers tooling, examples and tests.
-
-Checked boxes indicate support in the development build. A shared hook can cover several
-items. For example, one upgrade registry can support many different abilities.
+See [which build to install](compatibility.md#choose-the-right-build)
+before using these features. The [original 0.2.1 report](../tests/Validation.md)
+covers an earlier build. [Verification](verification.md) explains which
+checks use an installed game.
 
 ## API foundations
 
 ### Compatibility and lifecycle
 
 See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
+
 - [x] Game and API version checks
 - [x] Feature detection
 - [x] Mod initialization and shutdown
@@ -36,6 +34,9 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Harmony patch compatibility
 
 ### Objects and actions
+
+[Choose a snapshot or a live object](plugin-lifecycle.md#when-to-use-game-objects).
+
 - [x] Persistent IDs and lookups
 - [x] Stale reference checks
 - [x] Mission and campaign identifiers
@@ -46,6 +47,9 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Results and failure reasons
 
 ### Events
+
+[Log a mission start](plugin-lifecycle.md#log-the-start-and-end-of-a-mission) or [cancel an action](plugin-lifecycle.md#intercept-actions).
+
 - [x] Before and after hooks
 - [x] Cancellable events
 - [x] Handler priorities
@@ -56,6 +60,7 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 ### Content registration
 
 [Load definitions, C# behaviors and custom save data](content.md).
+
 - [x] Namespaced IDs
 - [x] Data files and schemas
 - [x] C# behavior registration
@@ -67,6 +72,9 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Per-mod random seeds
 
 ### Save safety
+
+[Restore a campaign](modded-runs.md#restore-a-backup) or [store data for a mod](storage.md).
+
 - [x] Keep campaign, daily and weekly saves in `Duskers-Modded`
 - [x] Keep settings, aliases, boards and local statistics separate from vanilla files
 - [x] Block access to the vanilla profile if modded folder creation fails
@@ -85,6 +93,9 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Restore backups in game
 
 ### Competitive safeguards
+
+[Check which saves and Steam writes are affected](modded-runs.md).
+
 - [x] Start a modded run whenever DuskersAPI loads, even as the only plugin
 - [x] Automatic detection of mods that bypass the API
 - [x] Block Steam leaderboard submissions during modded runs
@@ -93,6 +104,9 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 ## Roadmap areas
 
 ### Terminal commands
+
+[Register a command and read drone targets](terminal-commands.md#register-the-command).
+
 - [x] Native console adapter
 - [x] Registration and disposal
 - [x] Reattachment across missions
@@ -106,6 +120,9 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Handler error isolation
 
 ### Drone control
+
+[Send a drone back to the ship](drone-control.md).
+
 - [x] Selection controls and events
 - [x] Movement, turning and braking
 - [x] Room and coordinate navigation
@@ -117,6 +134,9 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Health, speed and upgrade slots
 
 ### Rooms and power
+
+[Read a room’s power state and find its source](rooms-and-doors.md).
+
 - [x] Room geometry and coordinates
 - [x] Corridors and adjacency
 - [x] Occupants, items and devices
@@ -131,6 +151,9 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Immediate room transition events
 
 ### Doors and airlocks
+
+[Open a door or change docks](rooms-and-doors.md#doors-and-airlocks).
+
 - [x] Door and airlock lookup
 - [x] Room connections
 - [x] Position, power and health
@@ -146,6 +169,7 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 ### Resource access and modification
 
 [Cargo and fuel](cargo.md) covers ship storage, supplies and drone gathering.
+
 - [x] Scrap
 - [x] Propulsion fuel and reserves
 - [x] Jump fuel
@@ -157,6 +181,9 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Fuel extraction
 
 ### Upgrades and modifications
+
+[Create a repair upgrade and a crafting recipe](equipment.md).
+
 - [x] Custom drone upgrades
 - [x] Custom ship upgrades
 - [x] Permanent ship systems
@@ -174,6 +201,9 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Modification eligibility and stacking
 
 ### Enemies and AI
+
+[Create a guard that starts patrolling after three seconds](enemies.md#register-a-variant).
+
 - [x] Custom enemy types and attributes
 - [x] Enemy locations and condition
 - [x] Spawning, relocation and removal
@@ -189,6 +219,7 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 ### Hazards and timed events
 
 See [hazards](hazards.md) for the mission clock, pressure and radiation.
+
 - [x] Custom environmental events
 - [x] Timing, probability and cooldowns
 - [x] Pressure loss and recovery
@@ -205,6 +236,7 @@ See [hazards](hazards.md) for the mission clock, pressure and radiation.
 
 See [generation](generation.md) for native rules and seeds, and
 [ship layouts and scenarios](boards.md) for board design, validation and boarding.
+
 - [x] Custom generation rules
 - [x] Ship classes and templates
 - [x] Layout and salvage seeds
@@ -220,6 +252,9 @@ See [generation](generation.md) for native rules and seeds, and
 - [x] Handcrafted ship layouts
 
 ### F3 mod management
+
+[Change settings or select a plugin list](modded-runs.md#use-the-f3-menu).
+
 - [x] Show the isolated profile on the main menu and explain Steam restrictions in F3
 - [x] Show a backup warning and identify the backup folder in F3
 - [x] Searchable mod list
@@ -234,6 +269,7 @@ See [generation](generation.md) for native rules and seeds, and
 ### Mission control
 
 [Mission control](mission-control.md) covers extraction, clock controls and summaries.
+
 - [x] Scenes and starting conditions
 - [x] Start, pause and resume
 - [x] Timer and simulation speed controls
@@ -247,6 +283,7 @@ See [generation](generation.md) for native rules and seeds, and
 ### Fleet and recovery
 
 See [fleet and travel](fleet-and-travel.md) for notes and flight history.
+
 - [x] Engine and handling traits
 - [x] Drone notes
 - [x] Mission and travel history
@@ -257,6 +294,9 @@ See [fleet and travel](fleet-and-travel.md) for notes and flight history.
 - [x] Damage, destruction and recovery events
 
 ### Navigation
+
+[Plan a route and check for arrival](drone-control.md#events).
+
 - [x] Position, heading and velocity
 - [x] Waypoints and reachability
 - [x] Pathfinding costs
@@ -269,6 +309,7 @@ See [fleet and travel](fleet-and-travel.md) for notes and flight history.
 ### Shipboard devices
 
 See [ship systems and devices](ship-systems.md) for terminal links and device control.
+
 - [x] Terminal capabilities and connections
 - [x] Surveys and ship scans
 - [x] Automated defenses
@@ -299,6 +340,7 @@ See [drone abilities and deployables](drone-abilities.md).
 ### Ship abilities
 
 See [ship systems and devices](ship-systems.md) for native upgrade actions and targeting.
+
 - [x] Surveys and radiation detection
 - [x] Remote power
 - [x] Transporters
@@ -310,6 +352,9 @@ See [ship systems and devices](ship-systems.md) for native upgrade actions and t
 - [x] Soder door controls
 
 ### Enemy behaviors
+
+[Choose orders for a brute, patrol bot, slime or swarm](enemies.md#orders).
+
 - [x] Sightings and last known positions
 - [x] Swarm coordination and vent spawning
 - [x] Brute charges and impacts
@@ -321,6 +366,7 @@ See [ship systems and devices](ship-systems.md) for native upgrade actions and t
 ### Combat
 
 [Damage and projectiles](combat.md) includes a custom launcher example.
+
 - [x] Custom weapons and projectiles
 - [x] Trajectories, collisions and impacts
 - [x] Range, accuracy and cooldowns
@@ -333,6 +379,9 @@ See [ship systems and devices](ship-systems.md) for native upgrade actions and t
 - [x] Enemy salvage drops
 
 ### Loot and crafting
+
+[Deliver a bonus with scrap](enemies.md#loot) or [craft an item](equipment.md#materials-and-recipes).
+
 - [x] Custom items and resources
 - [x] Loot visibility and contents
 - [x] Salvage placement and loot tables
@@ -384,6 +433,7 @@ See [maps, system generation and overlays](maps.md).
 ### Travel
 
 See [fleet and travel](fleet-and-travel.md) for destinations, costs, repairs and events.
+
 - [x] Reachable destinations and distances
 - [x] Fuel consumption and recharge
 - [x] Travel time and costs
@@ -422,6 +472,7 @@ See [commandeering](takeover.md).
 ### Board editor
 
 See [ship layouts and scenarios](boards.md) for XML, brushes and campaign encounters.
+
 - [x] Board import and export
 - [x] Editor tools and brushes
 - [x] Tiles, walls and corridors
@@ -433,6 +484,7 @@ See [ship layouts and scenarios](boards.md) for XML, brushes and campaign encoun
 ### Story and logs
 
 See [stories and transmissions](stories.md) for branches, rewards and recovery.
+
 - [x] Custom storylines and branching objectives
 - [x] Objective progress
 - [x] Story prerequisites and rewards
@@ -446,6 +498,7 @@ See [stories and transmissions](stories.md) for branches, rewards and recovery.
 ### Tutorials and difficulty
 
 See [training and help](training.md) for lessons, hints and warning prompts.
+
 - [x] Training missions and tutorial steps
 - [x] Contextual hints
 - [x] Warning prompts and suppression
@@ -457,6 +510,7 @@ See [training and help](training.md) for lessons, hints and warning prompts.
 ### Challenges and records
 
 See [challenges and records](challenges.md) for seeded runs, scoring and profile awards.
+
 - [x] Daily and weekly challenge rules
 - [x] Custom challenges and scoring
 - [x] Challenge progress and completion
@@ -470,6 +524,7 @@ See [challenges and records](challenges.md) for seeded runs, scoring and profile
 ### Console extensions
 
 See [terminal commands](terminal-commands.md) for registration, execution and interception.
+
 - [x] Built-in command execution
 - [x] Command interception
 - [x] Sequences and confirmations
@@ -481,6 +536,7 @@ See [terminal commands](terminal-commands.md) for registration, execution and in
 ### Input and menus
 
 See [input and menus](input-and-menus.md) for bindings, layers and UI extensions.
+
 - [x] Keyboard and controller bindings
 - [x] Input focus and shortcut conflicts
 - [x] Boot screens and loading transitions
@@ -494,6 +550,7 @@ See [input and menus](input-and-menus.md) for bindings, layers and UI extensions
 ### Schematic and drone views
 
 See [schematic and drone views](views.md) for cameras, overlays and timed outages.
+
 - [x] Camera switching and view events
 - [x] Position, zoom and tracking
 - [x] Schematic icons and routes
@@ -508,6 +565,7 @@ See [schematic and drone views](views.md) for cameras, overlays and timed outage
 
 See [visual assets](assets.md) for asset lifetimes, models and appearance.
 See [sound and microphones](sound.md) for custom clips, native cues and faults.
+
 - [x] Models, sprites and textures
 - [x] Materials, shaders and visual effects
 - [x] Drone skins and interface themes
@@ -522,6 +580,7 @@ See [sound and microphones](sound.md) for custom clips, native cues and faults.
 ### Mod integration
 
 See [load profiles](modded-runs.md#choose-which-plugins-load) to manage named plugin selections from F3.
+
 - [x] Shared services between mods
 - [x] Mod load profiles
 - [x] Content and subscription diagnostics

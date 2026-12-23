@@ -1,12 +1,25 @@
-# Verifying a development build
+# Test a development build
 
-Run commands from the DuskersAPI repository with .NET SDK 10.
+Run these commands from the directory containing `DuskersAPI.csproj`
+with the .NET 10 SDK. Pick the smallest check that covers your change.
+
+| I changed… | Run |
+| --- | --- |
+| Commands, events, saves or other API behavior | `dotnet run --project tests/MissionTests.csproj -c Release`. Look for `Mission checks passed.` |
+| A plugin's save data or upgrade behavior | [Portable campaign](#portable-campaign-on-windows-and-linux). This simulates removing, restoring and upgrading a plugin. |
+| A public method or type | [API compatibility check](compatibility.md#verify-an-api-change). It also checks the generated reference. |
+| A starter project or game hook | [Launch an isolated copy of Duskers](#installed-game). Choose a scenario below. |
+| The loader or package contents | [Build and verify the ZIPs](packaging.md#check-the-installation). |
+| Code that runs every frame | [Memory checks](#memory-checks). |
 
 ## Portable campaign on Windows and Linux
 
 ```sh
 dotnet run --project tests/MissionTests.csproj -c Release -- --gameplay
 ```
+
+Look for `Portable campaign passed across five launches`. If a phase fails,
+use the table below to see what changed on that launch.
 
 [Mission tests](../.github/workflows/mission-tests.yml) runs this on both
 Windows and Ubuntu. Five separate processes share a temporary profile. In
@@ -32,8 +45,28 @@ it also starts a local shell fixture from a directory with spaces.
 Use a local Duskers 1.205 installation with BepInEx 5.4.23.6. Set
 `DUSKERS_GAME_DIR` to the game directory if discovery picks the wrong copy.
 The [isolated runner](../tests/Integration/Runner/Program.cs) builds the API,
-copies the game, redirects the copy to a scratch profile, then checks the
-vanilla test save after every launch. Keep the game files and logs local.
+copies the game and points that copy at a temporary save folder. It checks
+an original test save after every launch. Keep game files and logs local.
+
+### Try one mission
+
+For a first check, build and play the three starter mods in a disposable
+copy. This uses the example projects in the repository. It leaves the
+plugins in your regular game folder alone.
+
+```sh
+dotnet run --project tests/Integration/Runner -c Release -- --examples
+```
+
+On Windows, look for `whereis returned two native console replies`,
+`Shift+F7 cancelled the pilot route`, `example cleanup passed` and
+`1/1 Windows scenarios passed.`
+
+### Choose a different test
+
+Replace `--examples` with `--list` to see valid combinations. Use `--suite`
+for all 28 scenarios or choose one. For example, the last command below
+tests a campaign with a generated ship and a backup restore.
 
 ```sh
 dotnet run --project tests/Integration/Runner -c Release -- --list
@@ -41,17 +74,18 @@ dotnet run --project tests/Integration/Runner -c Release -- --suite
 dotnet run --project tests/Integration/Runner -c Release -- --campaign-only --generated --restore-campaign
 ```
 
-The suite runs 28 scenarios in separate directories. A failure keeps its
-fixture under `obj/validation`, prints the last log lines and causes a nonzero
-exit after the remaining scenarios run. Use `--keep` to preserve a successful
-fixture too. The camera and asset scenarios enable graphics automatically.
+**If a test fails**, find the directory printed after `Isolated game in`
+under `obj/validation`. Read `game/probe.log` for the last action,
+`game/BepInEx/LogOutput.log` for plugin errors and `game/unity.log` for game
+errors. A suite finishes the remaining scenarios before returning a nonzero
+exit code. Use `--keep` to preserve a successful run too. Camera and asset
+tests enable graphics automatically.
 
 | Run one scenario | What to check |
 | --- | --- |
-| No arguments | Tutorial, commands, movement, doors, mission restart, profile reload and restore |
+| No arguments | Tutorial, commands, movement, doors, mission restart, profile reload and restore. Use `--tutorial-only` for just the first launch. |
 | `--api-only` or `--blocked` | Automatic protection and blocked-folder handling. Repeat with `--no-patcher`. |
 | `--profiles` | Load selections, dependency rules and recovery from a damaged selection |
-| `--examples` | Generate and compile the three starter mods and exercise them in a mission |
 | `--packages` | Separately verify the [five local ZIPs](packaging.md) on a clean 32-bit Windows game copy |
 | `--campaign-only --restore-campaign` | Board, extract, remove the supplier DLL, continue, restore and reactivate equipment |
 
@@ -127,3 +161,5 @@ Unity's bundled Mono reports approximate heap growth through
 32 KiB growth per steady batch and 512 bytes per retained refresh on average.
 The zero readings mean that the counter detected no growth. These measurements
 exclude rendering and native allocations.
+
+[Guide index](README.md) · [Integration test details](../tests/Integration/README.md)

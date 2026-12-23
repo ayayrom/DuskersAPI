@@ -1,6 +1,10 @@
 # Resources, loot and trading
 
-[API reference](../api-reference.md) · [Cargo and fuel](../cargo.md) · [Trading](../trading.md) · [Enemies and salvage](../enemies.md)
+[All systems](../api-reference.md) · [Guide index](../README.md)
+
+**Examples** · [Track scrap, fuel and equipment](../cargo.md) · [Offer a fuel trade](../trading.md) · [Show visible enemies and create a guard](../enemies.md)
+
+[`Cargo`](#cargo) · [`Supply`](#supply) · [`CargoChange`](#cargochange) · [`Loot`](#loot) · [`LootHandle`](#loothandle) · [`LootEntry`](#lootentry) · [`LootTable`](#loottable) · [`Trading`](#trading) · [`TradeGoods`](#tradegoods) · [`TradeOffer`](#tradeoffer) · [`TradePrice`](#tradeprice) · [`TradeRequest`](#traderequest)
 
 ## Cargo
 

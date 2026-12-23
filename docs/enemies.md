@@ -1,17 +1,36 @@
-# Enemies and salvage
+# Show visible enemies and create a guard
 
-Read `Enemies.All` or `room.EnemyHandles` on the main thread. They include
-unseen enemies. Use `IsKnown`, `LastSeen` and `Enemies.Sighted` for player
-intel. A handle exposes position, room, current target, condition, state
-and the native brain. Discard it when `IsCurrent` becomes false.
+## Report only enemies the player can see
+
+Put this in [ShipNotes → Run](starters.md#how-to-use-the-examples).
+Enter `shipnotes` while a drone has a view of an enemy. You'll see its
+type and room. Move out of sight and check again.
+
+```csharp
+int seen = 0;
+foreach (var enemy in Enemies.All)
+{
+    if (!enemy.IsKnown || enemy.IsDead) continue;
+    command.Reply(enemy.Kind + " in " + enemy.Room.Label);
+    seen++;
+}
+if (seen == 0) command.Reply("No visible contacts.");
+```
+
+`Enemies.All` and `room.EnemyHandles` include unseen enemies.
+`IsKnown` filters out hidden contacts. To remember a sighting, use
+`Enemies.Sighted` and `LastSeen`. Check `IsCurrent` before reusing a handle.
 
 ## Register a variant
 
+In **Setup**, register a slower brute that waits three seconds before
+patrolling. The loot table gives a three-in-four chance of two circuits
+and a one-in-four chance of ordinary scrap alone.
+
 ```csharp
-var part = mod.ContentIdFor("part");
 Equipment.Items.Register(mod, "part", new ItemSpec("Circuit"));
 Loot.Tables.Register(mod, "parts", new LootTable(
-    new LootEntry(new Ingredient(part, 2), 3),
+    new LootEntry(new Ingredient(mod.ContentIdFor("part"), 2), 3),
     new LootEntry(null, 1)));
 
 Enemies.RegisterState(mod, "watch", tick =>
@@ -23,52 +42,51 @@ Enemies.Types.Register(mod, "guard", new EnemySpec(EnemyKind.Brute,
     startState: mod.ContentIdFor("watch"), lootTable: mod.ContentIdFor("parts")));
 ```
 
-Call `Enemies.Spawn(mod.ContentIdFor("guard"), room, out var guard)`.
-The game initializes the native brain on the next frame. Subscribe to
-`Enemies.Spawned` to give orders once it is ready. Custom types use
-native enemy prefabs. `EnemySpec.Behaviors` can replace the native flag
-mask, including lure, probe, stealth and door responses. Leave it null
-to keep defaults. `Populate` tests each supplied room with a seeded
-probability up to a placement limit. A swarm counts as one placement.
+Registration alone leaves the ship unchanged. To **spawn a hostile guard**,
+use a disposable mission. Discover `r2`, move the drones out, then use the
+following in **Run** in place of the contact list. Enter `shipnotes` twice.
+Choose a different label in the code if needed.
+
+```csharp
+var room = World.FindRoom("r2");
+if (room == null || !room.IsDiscovered || room.IsBoardingVessel ||
+    room.Occupants.Length > 0 || room.EnemyHandles.Length > 0)
+{
+    command.Alert("Choose a discovered, empty room on the derelict.");
+    return;
+}
+if (!command.Confirm("Repeat to spawn a hostile guard in " + room.Label)) return;
+var result = Enemies.Spawn(mod.ContentIdFor("guard"), room, out var guard);
+if (!result.Succeeded) command.Alert(result.Reason);
+else command.Reply("Guard placed in " + room.Label);
+```
+
+The game starts the enemy's AI on the next frame. Wait for `Enemies.Spawned`
+before giving orders. `Enemies.Populate` rolls a seeded chance per room up to
+a placement limit. A swarm counts as one placement.
 
 ## Orders
 
-- Use `Transition(id)` to enter a registered state. Its callbacks receive
-  elapsed seconds, an enemy handle and a per-state `Data` field. Failed
-  updates or removed states fall back to the native brain.
-- `SelectTarget()` asks the game for a target. Subscribe to
-  `Enemies.ChoosingTarget` to change the selection. Use `Detects`,
-  `Investigate`, `Pursue`, `Attack`, `Patrol`, `MoveTo`, `Access` and
-  `Retreat` for common behavior. Unsupported orders return a reason.
-- `Charge` directs a brute. Observe `Charging` and `Impact`.
-  `Scan` starts a patrol bot scan. Subscribe to `Scanning` to detect it.
-  Slime supports `Hibernate` and `Replicate`. Sleeping slime can wake
-  even though the native game uses its dead flag for hibernation.
-- Use `DirectSwarm` to coordinate a group. Removing the alpha removes
-  the group. `room.Vents` exposes native release counts and countdowns.
-  `SetActive` schedules or suppresses a vent. `Release` forces a group
-  within the native limit of 20. Observe `Enemies.Outbreak`.
-- `Relocate` immediately moves to the main waypoint. `IsBoarding` detects
-  invaders. `Rescue` brings the companion into the drone bay for the
-  game's return check. `Moved` and `Died` report transitions and deaths.
+| If you want to… | Use |
+| --- | --- |
+| Switch custom behavior | `Transition(id)`. Store per-state values in `Data`. Missing or failed states fall back to native AI. |
+| Change pursuit | `ChoosingTarget` to adjust the target, then `Investigate`, `Pursue`, `Attack`, `Patrol` or `Retreat` for orders. Check refusals in `Reason`. |
+| Use an enemy's special ability | `Charge` for a brute, `Scan` for a patrol bot, `Hibernate` or `Replicate` for slime. Sleeping slime can wake. |
+| Control a swarm | `DirectSwarm` guides the group. Removing its alpha removes the group. `room.Vents` exposes release counts and timers. |
+| Keep an enemy for a revisit | `Persist()` saves type, health and room. Use the alpha for a swarm. `Persist(false)` forgets it. |
 
-Use `Persist()` to save a custom enemy or swarm alpha for later visits.
-This records its type, health and room when requested and on departure.
-Undiscovered rooms are identified by board index. Changing the layout
-can move a returning enemy. Unavailable definitions remain dormant.
-`Persist(false)` forgets it. The game still controls whether a revisit
-is allowed.
+Changed layouts can move returning enemies because an undiscovered room uses
+its board index. Missing definitions stay dormant. The game decides whether
+a ship can be revisited.
 
 ## Loot
 
-`Loot.Place(room, position, out var pile, hidden: true, table: id, seed: 42)`
-places native scrap. A weighted table adds an optional bonus. Null
-contents give ordinary scrap. `Loot.All` lists remaining piles.
-`Hidden` describes the default. `Visible` includes room scan results.
-`SetHidden` and `SetBonus` edit a pile.
+A pile's `Hidden` flag describes its starting state. `Visible` accounts for
+scans. For standalone scrap, use `Loot.Place` with the full table ID and
+an optional seed. `Loot.Dropped` reports placement.
 
-`drone.Gather(pile)` collects discovered scrap immediately in the same
-room. A working gatherer is required. The game's normal gather command
-also works. `Loot.Dropped` reports placement. The returning drone's
-gatherer delivers its bonus during extraction, raising `Loot.Delivered`.
-An abandoned pile or drone grants no bonus.
+Use the native gather command or `drone.Gather(pile)` with a working
+gatherer in the same room. **Bring the drone back.** The bonus arrives on
+extraction through `Loot.Delivered`. Losing the drone loses the bonus.
+
+[Enemy methods](reference/enemies.md) · [Loot methods](reference/cargo.md#loot) · [Guide index](README.md)

@@ -1,6 +1,10 @@
 # Custom content
 
-[API reference](../api-reference.md) · [Register content](../content.md)
+[All systems](../api-reference.md) · [Guide index](../README.md)
+
+**Examples** · [Load item definitions from a file](../content.md)
+
+[`ContentId`](#contentid) · [`ContentRef`](#contentref) · [`ContentRegistry`](#contentregistry) · [`ContentRow`](#contentrow) · [`ContentSchema`](#contentschema) · [`ContentState`](#contentstate)
 
 ## ContentId
 

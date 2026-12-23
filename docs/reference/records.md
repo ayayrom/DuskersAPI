@@ -1,6 +1,10 @@
 # Challenges and records
 
-[API reference](../api-reference.md) · [Challenges and records](../challenges.md)
+[All systems](../api-reference.md) · [Guide index](../README.md)
+
+**Examples** · [Create a daily challenge](../challenges.md)
+
+[`Challenges`](#challenges) · [`ChallengeOutcome`](#challengeoutcome) · [`ChallengePeriod`](#challengeperiod) · [`ChallengeRules`](#challengerules) · [`ChallengeRun`](#challengerun) · [`ChallengeScoring`](#challengescoring) · [`ChallengeWindow`](#challengewindow) · [`Statistics`](#statistics) · [`SurvivalStats`](#survivalstats) · [`CounterChange`](#counterchange) · [`Achievements`](#achievements) · [`AchievementSpec`](#achievementspec) · [`AchievementUnlock`](#achievementunlock)
 
 ## Challenges
 

@@ -1,6 +1,10 @@
 # Rooms, doors and docking
 
-[API reference](../api-reference.md) · [Ship controls](../rooms-and-doors.md)
+[All systems](../api-reference.md) · [Guide index](../README.md)
+
+**Examples** · [Inspect rooms and operate doors](../rooms-and-doors.md)
+
+[`RoomHandle`](#roomhandle) · [`PowerInletHandle`](#powerinlethandle) · [`RoomField`](#roomfield) · [`RoomChange`](#roomchange) · [`DoorHandle`](#doorhandle) · [`DoorStatus`](#doorstatus) · [`DoorChange`](#doorchange) · [`NativeSignal`](#nativesignal)
 
 ## RoomHandle
 

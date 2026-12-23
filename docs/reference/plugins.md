@@ -1,6 +1,10 @@
 # Plugin lifecycle and actions
 
-[API reference](../api-reference.md) · [Plugin lifecycle](../plugin-lifecycle.md)
+[All systems](../api-reference.md) · [Guide index](../README.md)
+
+**Examples** · [Run code when a mission starts or ends](../plugin-lifecycle.md)
+
+[`Api`](#api) · [`Plugin`](#plugin) · [`Mods`](#mods) · [`ModContext`](#modcontext) · [`GameThread`](#gamethread) · [`GameEvent`](#gameevent) · [`Change`](#change) · [`GameActions`](#gameactions) · [`ActionResult`](#actionresult) · [`ActionStatus`](#actionstatus) · [`ActionRequest`](#actionrequest) · [`Cancellable`](#cancellable) · [`Services`](#services)
 
 ## Api
 

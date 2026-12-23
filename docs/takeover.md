@@ -1,11 +1,28 @@
-# Commandeering
+# Check whether a ship is worth taking
 
-Call `Takeover.Inspect()` during an active campaign mission. A null result
-means no takeover target is available. `Eligible` and `Reason` cover the
-native restrictions. Check `Explored`, `EnemiesCleared`, `RadiationContained`,
-`RadiationLimited` and `AirlocksClosed` for individual requirements.
-`ExcessScrap` estimates the amount over the new hold's limit.
-`SlotChange` is the change in upgrade slot count.
+## Preview the swap
+
+Put this in [ShipNotes → Run](starters.md#how-to-use-the-examples).
+Enter `shipnotes` during a campaign mission. You'll see whether you can
+commandeer the derelict, how the upgrade slot count would change and how
+much scrap might no longer fit. This only reads the comparison.
+
+```csharp
+var check = Takeover.Inspect();
+if (check == null) { command.Alert("No takeover target."); return; }
+command.Reply(check.Eligible ? "Ready to commandeer" : check.Reason);
+command.Reply("Slot change: " + check.SlotChange + " | Excess scrap: " + check.ExcessScrap);
+```
+
+If the ship is ineligible, check `Explored`, `EnemiesCleared`,
+`RadiationContained`, `RadiationLimited` and `AirlocksClosed`.
+Resolve the problem, then run the same command again.
+
+## Protect excess scrap
+
+To **block transfers that would exceed capacity**, add this to **Setup**.
+The comparison stays open when you decline the swap. On success the log
+shows the previous ship, the new ship and the actual scrap change.
 
 ```csharp
 Takeover.Confirming.Subscribe(mod, request =>
@@ -20,18 +37,20 @@ Takeover.Transferred.Subscribe(mod, swap =>
 });
 ```
 
-`Review()` opens Duskers' comparison window. Wait for the player to choose,
-or call `Cancel()` or `Confirm()` while `Reviewing` is true. `Opened` and
-`Cancelled` also cover the native buttons. Both `Confirming` and
-`MissionControl.ExitRequested` run before the native transfer. A veto
-keeps the comparison open. Confirmation rechecks eligibility.
+`Takeover.Review()` opens the game's comparison window. Let the player
+choose. If you provide your own controls, use `Cancel()` or `Confirm()`
+only while `Reviewing` is true. Confirmation checks eligibility again.
+Both `Confirming` and [ExitRequested](mission-control.md) can stop a swap.
 
-The game transfers the fleet, cargo and native upgrades. When the map
-loads, removable mod upgrades go into available slots on the new hull
-or return to cargo. A permanent system stays with the previous hull.
-`Takeover.Last` holds the completed transfer. Inspect `ModEquipment`
-for the result of saving custom item placements.
+## Account for equipment after the swap
 
-Compare the two manifests' `DroneIds`, `CargoKeys`, `InstalledKeys` and
-`Stock(resource)` for the final accounting. Changes include recovered
-loot and fuel. `MissionControl.Last.Outcome` records `Commandeered`.
+The game moves the fleet, cargo and native upgrades. On map load, removable
+mod upgrades occupy available slots or return to cargo. Permanent systems
+stay with the old hull. Inspect `Takeover.Last.ModEquipment` for the
+placement result once the transfer completes.
+
+Compare `DroneIds`, `CargoKeys`, `InstalledKeys` and `Stock(resource)` on
+the two manifests. Totals include recovered loot and fuel.
+`MissionControl.Last.Outcome` records `Commandeered`.
+
+[Takeover checks](reference/boarding.md#takeovercheck) · [Guide index](README.md)

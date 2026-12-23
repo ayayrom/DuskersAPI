@@ -1,49 +1,75 @@
-# Cargo and fuel
+# Track scrap, fuel and equipment
 
-Use `Cargo` on the game thread. Check `Cargo.Available` before reading
-quantities. Training and the title screen have no campaign inventory.
+## See what made it back to the ship
+
+Put this in [ShipNotes → Run](starters.md#how-to-use-the-examples).
+In a campaign, select a drone that picked up scrap and type `shipnotes`.
+Compare the amount on the drone with the amount already in storage.
 
 ```csharp
-if (Cargo.Available)
-{
-    var result = Cargo.Add(Supply.Scrap, -3);
-    if (!result.Succeeded) return result.Reason;
-}
+if (!Cargo.Available) { command.Alert("Start a campaign first."); return; }
+var drone = World.SelectedDrone;
+if (drone != null) command.Reply(drone.Name + " carries " + drone.Scrap);
+command.Reply("Ship scrap: " + Cargo.Get(Supply.Scrap) + "/" + Cargo.Limit(Supply.Scrap));
 ```
 
-`Set` replaces a quantity. `Add` takes a signed change. Both reject
-underflow, overflow and quantities above the current ship's limits.
-`Supply.Propulsion` is rechargeable fuel. `Supply.Reserve` is the
-extra stock that travel consumes after the charge runs out. `Supply.Jump`
-is jump fuel. The game uses scrap for the old ration trade in 1.205.
-`Supply.Rations` gives mods an independent campaign counter starting at
-zero. Mods decide when to spend it. `RationsToNextDerelict` reads the
-game's estimate of travel days.
+Bring the drone home to deliver what it's carrying. To see the final change
+after extraction, use the [mission debrief](mission-control.md#read-the-debrief).
+Training and the title screen have no campaign inventory. `Cargo.Get` throws
+if you call it there.
+
+## Spend or award supplies
+
+`Cargo.Add(Supply.Scrap, -3)` spends three scrap. A positive amount adds
+to the balance. `Cargo.Set(Supply.Scrap, 3)` replaces the total with three.
+Check `result.Succeeded` before awarding a purchase. Invalid amounts and
+balances over capacity are rejected. Show `result.Reason` to the player.
+
+| Supply | Meaning |
+| --- | --- |
+| `Propulsion` | Rechargeable fuel. |
+| `Reserve` | Extra fuel used once propulsion runs out. |
+| `Jump` | Fuel for system jumps. |
+| `Rations` | Separate counter for mods, initially zero. Version 1.205 uses scrap for the old ration trade. |
+
+`Cargo.RationsToNextDerelict` estimates travel days. A working gatherer
+can take fuel from a pump in the same room. Find it with
+`room.ItemsOfType<FuelAccess>()`. `drone.Extract(pump, 2, 1)` transfers
+two units of reserve and one jump cell to the drone.
 
 ## Move equipment
 
-`Cargo.Items` lists the native inventory items. Use `Cargo.Count(category)`
-to see how many slots a category occupies. `Resize(n)` saves the per-category
-capacity. Downsizing requires enough free space. `Discard(item)` removes
-a specific cargo item permanently.
+For a test campaign, this **changes the starting loadout**. Add it in
+**Setup**, start a fresh normal run and check slot one of the first drone.
+It receives a scanner if the game can create and equip one.
 
-On the galaxy map, pass the current player's `IDrone` and a zero-based
-slot to `Cargo.Unequip(drone, slot)`. Use `Cargo.Equip(drone, slot, item)`
-with a `BaseDroneUpgrade` from cargo. If the slot is occupied the other
-upgrade goes into storage. A stale drone or a missing item fails the action.
+```csharp
+Campaign.Started.Subscribe(mod, player =>
+{
+    if (Campaign.Mode != GameModeEnum.Normal || player.Drones.Count == 0) return;
+    var added = DroneAbilities.Grant(DroneUpgradeType.Scanner, out var scanner);
+    if (!added.Succeeded) { Logger.LogWarning(added.Reason); return; }
+    var equipped = Cargo.Equip(player.Drones[0], 0, scanner);
+    if (!equipped.Succeeded) Logger.LogWarning(equipped.Reason);
+});
+```
 
-## During a mission
+Slots start at **0**. An occupied slot sends its previous upgrade to cargo.
+If equipping fails after a grant, check cargo for the new scanner. On the
+map use `Cargo.Unequip(drone, slot)` to put an upgrade back into storage.
+During a mission inspect `drone.Equipment`, which includes empty slots.
 
-`DroneHandle.Equipment` includes empty slots. `Scrap`, `PropulsionFuel` and
-`JumpFuel` show what each drone carries. `drone.Extract(pump, 2, 1)`
-immediately moves two days of reserve and one cell from a `FuelAccess` in
-the same room into a working gatherer. The drone still has to return home.
-Find pumps with `room.ItemsOfType<FuelAccess>()`.
+`Cargo.Count(category)` reports occupied slots. `Resize(n)` sets capacity
+per category and requires enough free space to shrink. `Discard(item)`
+permanently removes an item.
 
-Subscribe with `Cargo.Changed.Subscribe(mod, change => ...)` to observe
-native inventory refreshes and supply changes. Filter on
-`change.Inventory == Cargo.Native` for personal cargo. A null
-`change.Resource` indicates a list or capacity change. `Cargo.Collected`
-reports a scrap pickup and `Cargo.FuelCollected` reports each increase in
-either gatherer fuel counter. Defer further changes until the current
-operation finishes.
+## Watch changes
+
+Subscribe to `Cargo.Changed` and filter by `change.Inventory == Cargo.Native`
+to watch the player's cargo. A null `change.Resource` signals a list or
+capacity change. Defer further changes until the operation finishes.
+`Cargo.Collected` reports scrap pickups. `Cargo.FuelCollected` fires as a
+gatherer's fuel counters increase.
+
+[Cargo methods](reference/cargo.md#cargo) · [Trade goods](trading.md) ·
+[Custom equipment](equipment.md) · [Guide index](README.md)

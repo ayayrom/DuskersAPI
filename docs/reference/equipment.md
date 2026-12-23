@@ -1,6 +1,10 @@
 # Equipment and crafting
 
-[API reference](../api-reference.md) · [Campaign items and upgrades](../equipment.md)
+[All systems](../api-reference.md) · [Guide index](../README.md)
+
+**Examples** · [Build a two-charge repair upgrade](../equipment.md)
+
+[`Equipment`](#equipment) · [`ItemKind`](#itemkind) · [`ItemSpec`](#itemspec) · [`UpgradeSpec`](#upgradespec) · [`ModificationSpec`](#modificationspec) · [`Ingredient`](#ingredient) · [`Recipe`](#recipe) · [`Loadout`](#loadout) · [`ModItem`](#moditem) · [`ActivationRequest`](#activationrequest) · [`ItemChange`](#itemchange) · [`ItemOperation`](#itemoperation)
 
 ## Equipment
 

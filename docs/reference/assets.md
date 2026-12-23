@@ -1,6 +1,10 @@
 # Assets and sound
 
-[API reference](../api-reference.md) · [Visual assets](../assets.md) · [Sound and drone microphones](../sound.md)
+[All systems](../api-reference.md) · [Guide index](../README.md)
+
+**Examples** · [Give a drone a custom image](../assets.md) · [Play a sound in a mission](../sound.md)
+
+[`AssetScope`](#assetscope) · [`Sounds`](#sounds) · [`SoundChannel`](#soundchannel) · [`SoundTrack`](#soundtrack) · [`InterferenceRequest`](#interferencerequest)
 
 ## AssetScope
 

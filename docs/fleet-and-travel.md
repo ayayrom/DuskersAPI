@@ -1,45 +1,72 @@
-# Fleet notes, flight history and travel
+# Remember a drone between missions
 
-Use `Fleet.Members` on the campaign map. An `IDrone.InternalID` and a
-mission `DroneHandle.PersistentId` identify the same drone across scenes.
-Names and selection numbers can change. The game uses its own drone note
-field for a display name. The API stores free text in the campaign profile.
+## Attach a note to the selected drone
+
+Put this in [ShipNotes → Run](starters.md#how-to-use-the-examples).
+In a campaign mission, select a drone and type `shipnotes` to read its
+note. Enter `shipnotes tag` to save the example reminder. This replaces
+any existing API note for that drone.
 
 ```csharp
-Fleet.SetNote(id, "Leave the spare sensor on this drone");
-string note = Fleet.Note(id);
-FlightRecord[] flights = Fleet.History(id);
+var drone = World.SelectedDrone;
+if (drone == null || drone.PersistentId <= 0 || Campaign.Id == null)
+{
+    command.Alert("Select a fleet drone in a campaign.");
+    return;
+}
+if (!command.CheckArgumentCount(0, 1)) return;
+if (command.Arguments.Count == 1)
+{
+    if (command.Arguments[0] != "tag") { command.Alert("Use shipnotes tag"); return; }
+    var saved = drone.SetNote("Keep the spare sensor here");
+    if (!saved.Succeeded) { command.Alert(saved.Reason); return; }
+}
+command.Reply(drone.Name + " | " + (string.IsNullOrEmpty(drone.Note) ? "No note" : drone.Note));
 ```
 
-Null or empty text clears the note. Subscribe to `Fleet.NoteChanged` and
-`Fleet.Recorded`. On a live drone, use `Note`, `SetNote`, `History`,
-`DaysDisabled` and `MissionSeconds`. `Fleet.History()` returns all records
-in chronological order, including mission restarts. Filter by `Kind` and
-`Outcome` before counting successes. The journal starts when the API loads
-the campaign. A failed journal read preserves the stored record.
+On the next mission, select the same drone and enter `shipnotes` again.
+The note follows the drone even if you rename or renumber it. Clear it
+with `drone.SetNote("")`. The game's own name field is separate.
+
+On the campaign map, a member of `Fleet.Members` has an `InternalID`.
+In a mission, the matching drone calls it `PersistentId`. Use that ID with
+`Fleet.Note(id)` or `Fleet.History(id)` across scenes. The journal starts
+when the API loads the campaign. Filter by `Kind` and `Outcome` before
+counting successes because restarts are recorded too.
 
 ## Travel
 
-- `Travel.Routes(systems: false, reachableOnly: true)` lists destinations in
-  the current system. Use `systems: true` for star systems. Read `Distance`,
-  `Days`, `Fuel`, `Reachable`, `Destination` and `System` on a plan.
-- Call `Travel.Visit(ship)` on the local map or `Travel.Jump(system)` on
-  the star map. The game can ask for confirmation. A pending confirmation
-  returns an unavailable result. `Travel.RequestGate()` opens the game's
-  gate flow when docked at a stargate.
-- `Travel.Departing` runs before charges. Cancel the plan or adjust its
-  `Days` to change both fuel and time. Local travel costs one propulsion
-  unit per day. A system jump costs one jump unit per 15 days rounded up
-  and recharges propulsion. The link between two visited gates costs no
-  fuel or elapsed days. The game still runs its repair step.
-- `Departed` means the game accepted the trip. `Arrived` fires after
-  movement ends. Read `DaysSpent` and `FuelSpent` on the returned plan.
-  `Interrupted` covers cancellations, pending confirmation and abandoned
-  transitions. Only arrivals add a travel record.
-- `Travel.Recharge()` invokes native propulsion recharge. `Travel.Repair(days)`
-  applies the native daily repair process without moving. That process
-  restores repairable disabled drones, recharges eligible upgrades and
-  clears video loss. `Travel.Repairing` can change its duration or cancel it.
+To list destinations you can afford, add this to **Setup**. On map load
+look in `BepInEx/LogOutput.log` for the destination, time and fuel cost.
+After a trip, compare the estimate with the arrival record.
 
-Run the isolated game checks with `--campaign-only --travel` for trips or
-`--campaign-only --restore-campaign` for note and history restoration.
+```csharp
+Campaign.MapReady.Subscribe(mod, player =>
+{
+    var routes = Travel.Routes(systems: false, reachableOnly: true);
+    Logger.LogInfo("Reachable stops: " + routes.Length);
+    foreach (var route in routes)
+        Logger.LogInfo(route.Destination.Name + " | days " + route.Days + " | fuel " + route.Fuel);
+});
+Travel.Arrived.Subscribe(mod, trip =>
+    Logger.LogInfo("Travelled " + trip.DaysSpent + " days, spent " + trip.FuelSpent + " fuel"));
+```
+
+| Where to go | Request | Cost |
+| --- | --- | --- |
+| Ship in this system | `Travel.Visit(ship)` on the local map | One propulsion per day. |
+| Another star system | `Travel.Jump(system)` on the star map. Use `Routes(systems: true)` to plan. | One jump cell per 15 days, rounded up. Recharges propulsion. |
+| Connected gates | `Travel.RequestGate()` when docked at a gate | A link between two visited gates costs no fuel or days. The repair step still runs. |
+
+`Departing` runs before charging. A handler can cancel or change `Days`,
+which affects both time and fuel. `Departed` means the game accepted
+the trip. Only `Arrived` adds a travel record. If the game asks for
+confirmation, wait for the player's choice. `Interrupted` includes pending
+prompts, cancellations and abandoned transitions.
+
+`Travel.Recharge()` invokes a propulsion recharge. `Travel.Repair(days)`
+runs daily repairs without moving. It can restore repairable drones,
+recharge upgrades and clear video loss. `Repairing` lets you adjust or
+cancel the duration.
+
+[Fleet methods](reference/campaign.md#fleet) · [Maps](maps.md) · [Guide index](README.md)

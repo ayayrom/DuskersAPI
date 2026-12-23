@@ -1,6 +1,10 @@
 # Enemies and combat
 
-[API reference](../api-reference.md) · [Enemies and salvage](../enemies.md) · [Damage and projectiles](../combat.md)
+[All systems](../api-reference.md) · [Guide index](../README.md)
+
+**Examples** · [Show visible enemies and create a guard](../enemies.md) · [See how much damage a hit actually caused](../combat.md)
+
+[`Enemies`](#enemies) · [`EnemyHandle`](#enemyhandle) · [`EnemyKind`](#enemykind) · [`EnemySpec`](#enemyspec) · [`EnemyMovement`](#enemymovement) · [`EnemyThinking`](#enemythinking) · [`TargetChoice`](#targetchoice) · [`VentHandle`](#venthandle) · [`Combat`](#combat) · [`DamageHit`](#damagehit) · [`DamageSpec`](#damagespec) · [`WeaponSpec`](#weaponspec) · [`Shot`](#shot) · [`ShotResult`](#shotresult)
 
 ## Enemies
 

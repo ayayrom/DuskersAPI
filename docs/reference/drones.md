@@ -1,6 +1,10 @@
 # Live drones and navigation
 
-[API reference](../api-reference.md) · [Drone controls](../drone-control.md)
+[All systems](../api-reference.md) · [Guide index](../README.md)
+
+**Examples** · [Send a drone back to the boarding ship](../drone-control.md)
+
+[`World`](#world) · [`MissionObject`](#missionobject) · [`DroneHandle`](#dronehandle) · [`DroneTransition`](#dronetransition) · [`Navigation`](#navigation) · [`RouteStop`](#routestop) · [`RouteCost`](#routecost) · [`DroneCollision`](#dronecollision)
 
 ## World
 

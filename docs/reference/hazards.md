@@ -1,6 +1,10 @@
 # Environmental hazards
 
-[API reference](../api-reference.md) · [Hazards](../hazards.md)
+[All systems](../api-reference.md) · [Guide index](../README.md)
+
+**Examples** · [Warn the player about radiation](../hazards.md)
+
+[`Hazards`](#hazards) · [`HazardChange`](#hazardchange) · [`HazardTimer`](#hazardtimer) · [`RoomHazard`](#roomhazard) · [`RadiationRequest`](#radiationrequest)
 
 ## Hazards
 

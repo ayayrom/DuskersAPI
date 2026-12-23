@@ -1,6 +1,10 @@
 # Saves and plugin management
 
-[API reference](../api-reference.md) · [Modded runs](../modded-runs.md) · [Mod storage](../storage.md)
+[All systems](../api-reference.md) · [Guide index](../README.md)
+
+**Examples** · [Modded runs](../modded-runs.md) · [Save data for your mod](../storage.md)
+
+[`ModdedRun`](#moddedrun) · [`ModProfiles`](#modprofiles) · [`ModInfo`](#modinfo) · [`ModSettings`](#modsettings) · [`ModDiagnostics`](#moddiagnostics) · [`ModStorage`](#modstorage) · [`SaveScope`](#savescope) · [`SaveEvent`](#saveevent)
 
 ## ModdedRun
 

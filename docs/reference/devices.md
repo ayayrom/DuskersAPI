@@ -1,6 +1,10 @@
 # Devices, drones and ship abilities
 
-[API reference](../api-reference.md) · [Ship systems and derelict devices](../ship-systems.md) · [Drone abilities](../drone-abilities.md)
+[All systems](../api-reference.md) · [Guide index](../README.md)
+
+**Examples** · [Scan a derelict from a terminal](../ship-systems.md) · [Use a drone's upgrades](../drone-abilities.md)
+
+[`Devices`](#devices) · [`DeviceHandle`](#devicehandle) · [`RoomScan`](#roomscan) · [`TerminalFeatures`](#terminalfeatures) · [`DroneAbilities`](#droneabilities) · [`MotionReading`](#motionreading) · [`Deployables`](#deployables) · [`DeployableHandle`](#deployablehandle) · [`Turrets`](#turrets) · [`TurretAim`](#turretaim) · [`ShipSystems`](#shipsystems) · [`RecoveryRoll`](#recoveryroll)
 
 ## Devices
 

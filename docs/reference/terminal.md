@@ -1,6 +1,10 @@
 # Terminal commands
 
-[API reference](../api-reference.md) · [Add a terminal command](../terminal-commands.md)
+[All systems](../api-reference.md) · [Guide index](../README.md)
+
+**Examples** · [Add a terminal command](../terminal-commands.md)
+
+[`Terminal`](#terminal) · [`CommandContext`](#commandcontext) · [`CommandExecution`](#commandexecution) · [`CommandLine`](#commandline) · [`Aliases`](#aliases) · [`CommandAlias`](#commandalias) · [`Prediction`](#prediction)
 
 ## Terminal
 

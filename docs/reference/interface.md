@@ -1,6 +1,10 @@
 # Input, menus and screens
 
-[API reference](../api-reference.md) · [Input, menus and translated panels](../input-and-menus.md)
+[All systems](../api-reference.md) · [Guide index](../README.md)
+
+**Examples** · [Show scrap on a key press or in a menu](../input-and-menus.md)
+
+[`Controls`](#controls) · [`InputLayer`](#inputlayer) · [`KeyModifiers`](#keymodifiers) · [`Shortcut`](#shortcut) · [`GameMenus`](#gamemenus) · [`MenuKind`](#menukind) · [`MenuOpening`](#menuopening) · [`Dialogs`](#dialogs) · [`DialogAnswer`](#dialoganswer) · [`DialogRequest`](#dialogrequest) · [`LoadingProgress`](#loadingprogress) · [`Screens`](#screens) · [`PanelStyle`](#panelstyle) · [`ScreenMarker`](#screenmarker) · [`ScreenPanel`](#screenpanel) · [`WindowAction`](#windowaction) · [`Localization`](#localization)
 
 ## Controls
 

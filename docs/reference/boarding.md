@@ -1,6 +1,10 @@
 # Boarding and commandeering
 
-[API reference](../api-reference.md) · [Boarding](../boarding.md) · [Commandeering](../takeover.md)
+[All systems](../api-reference.md) · [Guide index](../README.md)
+
+**Examples** · [Check a boarding party before departure](../boarding.md) · [Check whether a ship is worth taking](../takeover.md)
+
+[`Boarding`](#boarding) · [`BoardingCheck`](#boardingcheck) · [`Deployment`](#deployment) · [`Derelicts`](#derelicts) · [`ShipReport`](#shipreport) · [`Takeover`](#takeover) · [`TakeoverCheck`](#takeovercheck) · [`TakeoverRequest`](#takeoverrequest) · [`ShipManifest`](#shipmanifest) · [`ShipTransfer`](#shiptransfer)
 
 ## Boarding
 

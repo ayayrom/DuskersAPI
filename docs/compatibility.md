@@ -1,4 +1,15 @@
-# Compatibility guide
+# Fix a plugin that won't load
+
+If **F3** opens but your plugin is missing, press **D** and search
+`BepInEx/LogOutput.log` for the plugin ID. If F3 itself is missing, check
+the [loader configuration](../README.md#building-from-source) first.
+
+| Symptom | Try this |
+| --- | --- |
+| Missing method or type, even though the version says 0.2.1 | Close the game. Install the development build you compiled against. Check for older copies of `DuskersAPI.dll` under `BepInEx/plugins`. |
+| Plugin is installed but absent from F3 | Check **F3 → L**. Enable it in the active list and restart. Check its required plugins and versions. |
+| F3 reports a missing profile patcher | Put `DuskersAPI.Profiles.dll` in `BepInEx/patchers/DuskersAPI`. The main DLL stays in `BepInEx/plugins/DuskersAPI`. |
+| The plugin appears but its command doesn't | Start a mission and [check the command name and availability](terminal-commands.md#my-command-is-missing). |
 
 ## Choose the right build
 
@@ -23,7 +34,7 @@ plugin and its assets separately from the game and API.
 ## Update an existing plugin
 
 - Keep `[BepInDependency(DuskersAPI.Plugin.PluginId)]`. Use
-  `Mods.Register(this, start: StartMod)` in `Awake` and dispose the context
+  `Mods.Register(this, start: Setup)` in `Awake` and dispose the context
   in `OnDestroy`. Read game state in the start callback or later. If your
   plugin already uses the original snapshot events, they remain available.
 - Loading the development API automatically isolates saves. You can remove
@@ -44,23 +55,20 @@ plugin and its assets separately from the game and API.
 
 ## Handle a missing feature
 
-Read `Api.Features` after startup. A feature indicates installed hooks.
-The mission, target and menu still have to be ready. For example, defer a
-camera extension when the view hooks could not be installed.
+Add this to [ShipNotes → Setup](starters.md#how-to-use-the-examples).
+Switch cameras in a mission. Check the log for the new view or a warning
+that the camera hooks are unavailable.
 
 ```csharp
-private void StartMod(ModContext owner)
+if (Api.Supports("views"))
 {
-    if (!Api.Supports("views"))
-    {
-        Logger.LogWarning("Camera controls unavailable for Duskers " + Api.GameVersion);
-        return;
-    }
-    Views.Changed.Subscribe(owner, change => Logger.LogInfo(change.After));
+    Views.Changed.Subscribe(mod, change => Logger.LogInfo("View: " + change.After));
 }
+else Logger.LogWarning("Camera controls unavailable for Duskers " + Api.GameVersion);
 ```
 
-The example itself requires the development DLL. A plugin intended to load
+`Api.Features` lists installed hooks. The mission, target and menu still
+have to be ready. This example requires the development DLL. A plugin intended to load
 on the original 0.2.1 release must keep new types out of its startup path.
 Check `typeof(DuskersAPI.Plugin).Assembly.GetType("DuskersAPI.Mods")`
 before loading a separate extension that references those types.
@@ -88,11 +96,14 @@ The checker reads metadata without executing the DLL. It compares exported
 types, method signatures, property and event accessors, constants, parameter
 names and defaults against historical builds from `2aab2ab` (0.2.1) and
 `c388eb3`. It permits additional members. The portable CI check runs the
-same baselines against shared source compiled with stand-ins. Neither check
-proves that a given mod still behaves the same in a mission.
+same baselines against shared source compiled with stand-ins. Look for
+`public entries ... are compatible` for each build and a verified type
+count. Then [test the behavior in a mission](verification.md#installed-game).
 
 When adding a public type, place it under a topic in
 `tools/ApiChecks/topics.txt`. Run
 `dotnet run --project tools/ApiChecks -c Release -- --write` to regenerate
 the reference pages. Review the documentation changes and rerun the
 assembly check. Preserve the historical contracts in `tests/contracts`.
+
+[Guide index](README.md) · [Plugin setup and diagnostics](plugin-lifecycle.md)

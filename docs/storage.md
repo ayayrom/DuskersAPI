@@ -1,58 +1,78 @@
-# Mod storage
+# Save data for your mod
 
-Open storage from `Start` or later on Unity’s main thread. Use your
-BepInEx plugin GUID. Two plugins can use the same key independently.
+## Remember how often the player used a command
+
+Put this in [ShipNotes → Run](starters.md#how-to-use-the-examples).
+Enter `shipnotes` twice in a fresh mission. The second reply should say
+`Uses this mission: 2`. Restart the mission and try again. The count
+starts over.
 
 ```csharp
-var settings = ModStorage.Open("example.salvage", SaveScope.Profile);
-var units = settings.Read("units") ?? "metric";
-settings.Write("units", "metric");
-
-if (Campaign.Id != null)
-{
-    var run = ModStorage.Open("example.salvage", SaveScope.Campaign);
-    run.Write("last-ship", shipName);
-}
+var store = mod.Storage(SaveScope.Mission);
+int.TryParse(store.Read("calls"), out int calls);
+calls++;
+store.Write("calls", calls.ToString());
+command.Reply("Uses this mission: " + calls);
 ```
 
-| Scope | Lifetime |
-| --- | --- |
-| Profile | Persists across campaigns and game modes. |
-| Campaign | Persists with one seeded universe. Null campaign ID during training or before generation. |
-| Mission | In memory from `Mission.Loaded` until unload. A restart gets an empty store. |
+## Pick how long the value should last
 
-A new campaign gets a new `DUSKERSAPI_CAMPAIGN` ID in the modded
-universe save, even if it reuses the seed. Backups include the ID and
-the `ModData` records. A restored campaign can find its records again.
-Check `store.IsCurrent` before reusing a handle. Reads and writes on
-expired handles throw. Save anything needed after mission exit earlier
-or use the ID on the final snapshot.
+| I need to remember… | Scope | When to open it |
+| --- | --- | --- |
+| A setting across campaigns and modes | `SaveScope.Profile` | In `Setup` or later. |
+| A quest or drone in this universe | `SaveScope.Campaign` | Once `Campaign.Id` is available. Training has no campaign. |
+| A counter for this boarding attempt | `SaveScope.Mission` | From mission load until unload. This store lives in memory. |
+
+Try changing `Mission` to `Profile` and update the reply text. The count
+now survives a game restart. Keys belong to the plugin ID, so two mods can
+both use `calls`. Keep the ID stable between releases.
+
+Open storage on Unity's main thread. For a cached store, check `IsCurrent`
+before using it again. Reads and writes on expired handles throw. Save
+mission data you want to keep before unloading.
+
+A new universe receives its own campaign ID even if it reuses a seed.
+[Profile backups](modded-runs.md#restore-a-backup) include both that ID and
+the `ModData` folder, so a restored campaign can find its records.
 
 ## Change a record format
 
-Use one key per record. Store up to 4 MiB of UTF-8 text per key, for
-example a serialized item with a namespaced type ID. Missing keys return
-`null`. Empty strings round-trip. Call `Remove(key)` to forget a value.
+Suppose version 1 wrote `12` and version 2 needs `12 kg`. Use the following
+in `Run` to read either format. For a new key, the example writes `0 kg`.
 
 ```csharp
-// Version 1 stored the cargo count alone. Version 2 adds the unit.
-string cargo = run.Read("cargo", 2, (oldVersion, text) => text + " kg");
-run.Write("cargo", "12 kg", 2);
+var store = mod.Storage(SaveScope.Profile);
+var cargo = store.Read("cargo", 2, (oldVersion, text) => text + " kg");
+if (cargo == null) store.Write("cargo", "0 kg", 2);
+command.Reply(store.Read("cargo", 2));
 ```
 
-The migration runs once per version step. Only the final value is
-committed. A failed migration leaves the previous record intact. A newer
-schema cannot be read or overwritten by an older writer.
+The callback runs once per version step. Only the final result is saved.
+A failed migration leaves the old record intact. An older plugin cannot
+read or overwrite a newer format.
 
-The API checks each disk record before loading it. An interrupted write
-can recover from the last valid generation or a complete pending file.
-If all committed copies are corrupt, restore a [profile backup](modded-runs.md#restore-a-backup).
-Keep backups of the whole folder. File names encode the owner, scope and key.
+## Storage limits and recovery
+
+- Each key holds up to 4 MiB of UTF-8 text. A missing key returns `null`.
+  An empty string stays empty. Use `store.Remove("cargo")` to forget it.
+- After an interrupted write, the API tries the last valid copy or a
+  complete pending file. If all copies are corrupt, restore the whole profile.
+  The filenames encode the mod, scope and key.
 
 ## Observe native saves
 
-`Campaign.Loaded` and `Campaign.Saved` receive a `SaveEvent` with
-`Kind` and `Path` after successful game, universe and galaxy file operations.
-They run on the calling thread. Creating a new file can cause both events.
-Nested notifications are suppressed. Avoid saving the game in these callbacks.
-Mod storage writes commit independently of native saves.
+To log where Duskers wrote a file, add this to `Setup` and play through
+a normal save. Look for the file type and path in `BepInEx/LogOutput.log`.
+
+```csharp
+Action<SaveEvent> logSave = save => Logger.LogInfo(save.Kind + " " + save.Path);
+Campaign.Saved += logSave;
+mod.OnDispose(() => Campaign.Saved -= logSave);
+```
+
+`Campaign.Loaded` and `Campaign.Saved` report successful game, universe
+and galaxy file operations on the thread that performed them. Creating
+a file can trigger both. Avoid saving again in the callback. Nested
+notifications are suppressed. Mod records save independently.
+
+[Storage methods](reference/profiles.md#modstorage) · [Custom items](equipment.md) · [Guide index](README.md)

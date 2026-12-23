@@ -1,62 +1,163 @@
 # Start a Duskers mod
 
-These templates target the development build of DuskersAPI, BepInEx 5 and
-the .NET 3.5 runtime bundled with Duskers. Use the .NET 10 SDK to build.
-The released 0.2.1 library lacks the registration and gameplay hooks.
+Want to see a mod work first? [Try Locator](#try-a-working-mod).
+Ready to write code? [Create ShipNotes](#generate-a-project), a plugin that
+counts deployed drones in the mission terminal.
+
+Both paths use the [development build](../README.md#building-from-source),
+BepInEx 5 and the .NET 10 SDK. Install the API first. Close the game before
+installing or replacing a plugin. Loading the API starts a
+[separate modded profile](modded-runs.md).
 
 ## Try a working mod
 
-From the DuskersAPI repository, build one example and copy only its DLL
-from `bin/Release/net35` under that project into `BepInEx/plugins/<ModName>`.
-Install the development API in `BepInEx/plugins/DuskersAPI` first. Close
-the game before replacing plugins. Loading DuskersAPI starts a modded run
-and uses separate saves.
+Open a terminal in the folder containing `DuskersAPI.csproj`. Run **one**
+of these commands. Each installs a separate plugin in `BepInEx/plugins`.
 
-| Build command | What to try in a mission |
+| Build and install | What to try after restarting |
 | --- | --- |
-| `dotnet build examples/Locator -c Release` | Run `whereis 1 2` to see each drone's room. Omit the numbers for the selected drone. |
-| `dotnet build examples/HazardWatch -c Release` | Watch the schematic for yellow outlines and a notice when a discovered room becomes radioactive. |
-| `dotnet build examples/HoldPosition -c Release` | Select a moving drone and press Shift+F7 outside the command line to cancel its route. |
+| `dotnet build examples/Locator -c Release -p:InstallMod=true` | In a mission, enter `whereis 1 2`. You'll see one location per drone. |
+| `dotnet build examples/HazardWatch -c Release -p:InstallMod=true` | When radiation reaches a discovered room, look for a notice and a yellow outline on the schematic. |
+| `dotnet build examples/HoldPosition -c Release -p:InstallMod=true` | Select a moving drone. Leave the command line and press **Shift+F7**. The drone stops following its route. |
 
-All three are separate plugins. Removing Locator removes `whereis`.
-DuskersAPI itself registers no gameplay commands. Give a fork its own
-plugin ID and rename the command or shortcut if you run both versions.
+Check **F3** at the main menu. If you use a [named load profile](modded-runs.md#choose-which-plugins-load),
+enable the new plugin in **F3 → L** and restart. The API supplies the hooks.
+Removing Locator removes `whereis`.
 
 ## Generate a project
 
-Build the local template package from the repository, then install it into
-your .NET CLI template list.
+Already installed the templates? Skip to step 2. If you're reading this in
+the package, [open this guide on GitHub](https://github.com/ayayrom/DuskersAPI/blob/main/docs/starters.md)
+for links to the source and other guides.
+
+**1. Install the project templates.** Run these commands once from the
+DuskersAPI repository root.
 
 ```sh
 dotnet pack examples/DuskersAPI.Templates.csproj -c Release -o obj/templates
 dotnet new install ./obj/templates/DuskersAPI.Templates.1.0.0.nupkg
 ```
 
-In your own workspace, choose a template. Supply a C# class name for
-`-n` and a unique BepInEx plugin ID with letters, digits, dots, dashes or
-underscores for `--id`.
+**2. Create ShipNotes.** Open a terminal in a folder where you keep your own
+projects, outside the game and the API repository. Run the following command.
 
 ```sh
-dotnet new duskers-command -n FleetLocator --id org.example.fleetlocator
+dotnet new duskers-command -n ShipNotes --id org.example.shipnotes
+```
+
+You should now have `ShipNotes/ShipNotes.csproj` and `ShipNotes/ShipNotes.cs`.
+The template starts as a copy of Locator. Replace the C# file in the next
+step so it registers its own command.
+
+## Write your first command
+
+**3. Replace all of `ShipNotes/ShipNotes.cs`** with this code.
+
+```csharp
+using System;
+using System.IO;
+using BepInEx;
+using DuskersAPI;
+using UnityEngine;
+
+[BepInPlugin("org.example.shipnotes", "ShipNotes", "1.0.0")]
+[BepInDependency(DuskersAPI.Plugin.PluginId)]
+public sealed class ShipNotes : BaseUnityPlugin
+{
+    private ModContext mod;
+
+    private void Awake()
+    {
+        mod = Mods.Register(this, start: Setup);
+    }
+
+    private void Setup(ModContext mod)
+    {
+        mod.Command("shipnotes", "Count deployed drones", "shipnotes", Run,
+            mission => mission.HasStarted && !mission.IsExiting);
+    }
+
+    private void Run(CommandContext command)
+    {
+        command.Reply("Drones on mission: " + command.Mission.Drones.Count);
+    }
+
+    private void OnDestroy() => mod?.Dispose();
+}
+```
+
+## Install and test a change
+
+**4. Build and install.** From the folder that contains the `ShipNotes`
+directory, run the command below with the game closed.
+
+```sh
+dotnet build ShipNotes -c Release -p:InstallMod=true
+```
+
+Check for `BepInEx/plugins/ShipNotes/ShipNotes.dll` in your game folder.
+Start the game, check **F3** for ShipNotes, start a mission and enter
+`shipnotes` in the terminal. With three drones you'll see this reply.
+
+```text
+> shipnotes
+Drones on mission: 3
+```
+
+**5. Make it yours.** Change the text inside `command.Reply`, rebuild with
+the same command and restart. The new text should appear the next time you
+enter `shipnotes`. Use `help shipnotes` to check the description and usage.
+
+## How to use the examples
+
+Each [guide](README.md) tells you which part of ShipNotes to edit.
+Try one example at a time. Several use the same **Shift+F8** shortcut.
+Rebuild and restart after every edit.
+
+- **Setup** runs once when the API is ready. Add code inside `Setup`, after
+  `mod.Command(…);`. Use it to register events, keys and content. The map and
+  mission may not exist yet.
+- **Run** runs each time you enter `shipnotes` during a mission. Replace the
+  line containing `command.Reply` with the example. Keep the method and its
+  braces. Use `command.Reply` for normal output and `command.Alert` for problems.
+- **Log output** goes to `BepInEx/LogOutput.log`. Search for `ShipNotes`
+  when an example uses `Logger.LogInfo` or `Logger.LogWarning`.
+
+When you change what `shipnotes` does, update the description and usage in
+`mod.Command` too. The player sees them in `help shipnotes`.
+
+For a first change, [print a drone's location](terminal-commands.md#register-the-command)
+or [add a shortcut](input-and-menus.md#bind-a-button).
+
+To uninstall the example, close Duskers and move `BepInEx/plugins/ShipNotes`
+outside the game folder. On the next launch, a [mods-changed warning](modded-runs.md#what-happens-when-mods-change)
+means the game backed up your modded profile.
+
+## Build problems
+
+| Symptom | Fix |
+| --- | --- |
+| `duskers-command` is missing | Run `dotnet new list duskers`. If the three templates are absent, repeat step 1 from the API repository. |
+| Game assemblies or BepInEx missing | Set `DUSKERS_GAME_DIR` to the folder containing `Duskers_Data` and `BepInEx` in the terminal where you build. |
+| `DuskersAPI.dll` missing | Install the development API in `BepInEx/plugins/DuskersAPI`. For a separate build, set `DUSKERS_API_PATH` to the full DLL path. |
+| The build succeeds but the command is missing | [Check the loaded plugin, mission and command name](terminal-commands.md#my-command-is-missing). |
+
+For a one-time override, add `-p:GameDir="D:\Games\Duskers"` or
+`-p:DuskersApiPath="D:\Builds\DuskersAPI.dll"` to the build command.
+Omit `-p:InstallMod=true` to build only. The output is under
+`ShipNotes/bin/Release/net35`. Distribute your own plugin and assets only.
+
+## Start from a different mod
+
+Use a C# class name for `-n` and a unique, stable plugin ID for `--id`
+(letters, digits, dots, dashes and underscores). When adapting a template,
+give the command or shortcut its own name or key if the original is installed.
+
+```sh
 dotnet new duskers-hazards -n RadiationWatch --id org.example.radiationwatch
 dotnet new duskers-controls -n BrakeKey --id org.example.brakekey
-dotnet build FleetLocator -c Release
 ```
 
-Projects look for the installed game's libraries and for
-`BepInEx/plugins/DuskersAPI/DuskersAPI.dll`. Override paths for a custom
-installation or an API build outside the game folder.
-
-```sh
-dotnet build FleetLocator -c Release -p:GameDir="/path/to/Duskers" -p:DuskersApiPath="/path/to/DuskersAPI.dll"
-```
-
-Alternatively set `DUSKERS_GAME_DIR` and `DUSKERS_API_PATH`. Add
-`-p:InstallMod=true` to copy only the example DLL into its own plugin
-folder. Restart Duskers and check F3 for the new ID. If a named load
-profile is active, enable the plugin there and restart.
-
-Keep the BepInEx dependency attribute. Register handlers during `Awake`,
-wait for a mission event to read live rooms and release the mod context
-in `OnDestroy`. The examples show how to check action failures, avoid
-revealing unexplored hazards and release per-mission displays.
+Read the source for [Locator](../examples/Locator/Locator.cs),
+[HazardWatch](../examples/HazardWatch/HazardWatch.cs) or
+[HoldPosition](../examples/HoldPosition/HoldPosition.cs) to see a complete mod.

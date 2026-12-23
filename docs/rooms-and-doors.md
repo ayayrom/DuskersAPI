@@ -1,67 +1,73 @@
-# Ship controls
+# Inspect rooms and operate doors
 
-Use live handles from the Unity thread. A lookup returns null if the
-object is absent. Check `result.Succeeded` and log `result.Reason` on failure.
+## Check the exits from your current room
+
+Put this in [ShipNotes → Run](starters.md#how-to-use-the-examples).
+Select a drone and enter `shipnotes`. You'll see the room's power
+state and a line for each door. Try it again after moving the drone.
 
 ```csharp
-var room = World.FindRoom("r2");
-if (room == null) return;
+var room = World.SelectedDrone?.Room;
+if (room == null) { command.Alert("Select a drone inside a room."); return; }
+command.Reply(room.Label + (room.IsPowered ? " powered" : " unpowered"));
 foreach (var door in room.Doors)
-    Logger.LogInfo(door.Label + " " + door.State);
-
-var source = room.Inlet;
-if (source != null && !source.IsPowered)
-{
-    var result = source.SetPower(true);
-    if (!result.Succeeded) Logger.LogWarning(result.Reason);
-}
+    command.Reply(door.Label + " " + door.State +
+        (door.ExposesVacuum ? " - opens to space" : ""));
 ```
+
+To check a specific room, replace the first line with
+`var room = World.FindRoom("r2");`. Use a label on your schematic.
+`World.Rooms` and `World.Doors` can include places the player hasn't
+discovered. Check `room.IsDiscovered` before showing hidden information.
 
 ## Rooms
 
-| Need | API |
+| Goal | What to use |
 | --- | --- |
-| Locate | `World.Rooms`, `World.RoomAt(point)`, `World.BoardingRoom`, `room.Bounds`, `room.Center` |
-| Inspect routes | `room.Adjacent`, `Corridors`, `Doors`, `Waypoints` |
-| Inspect contents | `room.Occupants` includes salvage. `Enemies`, `Items` and `ItemsOfType<FuelAccess>()` expose native objects. |
-| Change the schematic | `Relabel(number)`, `Discover()`, `SetExplored(bool)`, `SetVisible(bool)`, `Scan()` |
-| Manage sensors | `SetSensorOutage(scannerBroken, motionBroken)`, `Scan(false)` for a remote scan |
-| Power a room | `room.SetPower(bool)` is a direct override. A later native power change can replace it. |
-| Route power | Inspect `Sources` and `PossibleSources`. Use `inlet.SetPower(true)`, then `inlet.Route(destination, true)` along a connected route. |
-| Operate a generator | `drone.Generator(true)` uses the drone's installed upgrade, including native approach behavior. |
+| Find a path | `room.Adjacent` lists neighbors. Check `Doors`, `Corridors` and `Waypoints` for the route. |
+| Find contents | `room.Occupants` includes wrecks. `room.ItemsOfType<FuelAccess>()` finds fuel pumps. |
+| Reveal a room | `Discover()`, `SetExplored(true)` and `SetVisible(true)` affect different schematic states. |
+| Check a sensor | `Scan()` uses the local scanner. `Scan(false)` requests a remote scan. Check the result for an outage. |
+| Track a change | Subscribe to `World.RoomChanged`. Compare `Before` and `After` for the reported `RoomField`. |
 
-Subscribe to `World.RoomChanged` for discovery, exploration, power, scan
-and hazard changes. Each event names the `RoomField` and its old and new
-values. `World.DroneMoved` reports transfers between rooms and transit.
+### Why did the power go out again?
+
+`room.SetPower(true)` overrides the room directly. The next native power
+change can replace that value. For a lasting route, inspect `room.PossibleSources`,
+turn on a connected inlet with `inlet.SetPower(true)` and call
+`inlet.Route(room, true)`. Check both results and inspect `room.Sources`.
+To use an installed generator with normal approach behavior, call
+`drone.Generator(true)`.
 
 ## Doors and airlocks
 
+To try opening an interior door, use this **instead of** the first example
+in **Run**. Replace `d1` with a door you just inspected. Opening a passage
+can let enemies through. Repeat the command only when you're ready.
+
 ```csharp
-var door = World.FindDoor("a2");
-if (door == null || door.ExposesVacuum || door.IsObstructed) return;
+var door = World.FindDoor("d1");
+if (door == null) { command.Alert("No door with that label."); return; }
+if (door.IsAirlock || door.ExposesVacuum || door.IsObstructed)
+{
+    command.Alert("Choose a clear interior door away from vacuum.");
+    return;
+}
+if (!command.Confirm("Repeat to open " + door.Label + ".")) return;
 var result = door.Open();
+if (result.Succeeded) command.Reply("Opening " + door.Label);
+else command.Alert(result.Reason);
 ```
 
-Use `World.Doors` to include unknown doors. Inspect `Rooms`, `Position`,
-`Health`, `State`, `IsPowered`, `IsAirlock` and `IsDocked` before acting.
+- **No movement?** Check power, welds and stuns. `Open()` and `Close()`
+  require power. Duskers may retry an obstructed close. Watch
+  `World.DoorChanged` for the actual state.
+- **Airlock exposed to space?** Opening, prying, lethal damage and seal
+  failure require explicit `allowVacuum: true` when the API detects risk.
+  `World.VacuumWarning` reports it. Native commands use the game's rules.
+- **Changing docks?** Call `door.Dock()` and watch `World.Undocking`,
+  `World.Docked` and `World.DockedAirlock`. Use `confirmBlockedDeparture: true`
+  only after confirming the blocked departure with the player.
 
-- `Open()` and `Close()` require power. An obstructed close can start
-  a native retry. `MovePartway(seconds)` moves the panels briefly while
-  preserving the logical seal. `Pry()` invokes the native opening sequence.
-- `Disconnect()` starts the game's disconnection animation. `Reconnect()`
-  restores the connection and recalculates corridor power.
-- `Weld()` requires a clear closed door. `Damage(amount, type)` uses
-  native damage. `Repair(amount)` can restore a welded or destroyed door.
-  `Stun(seconds)` blocks normal opening and closing for the specified
-  simulation time. Zero clears an API stun.
-- `FailSeal(seconds, allowVacuum: true)` schedules an undocked airlock
-  failure. `CancelSealFailure()` cancels an API timer. Docking there
-  prevents the scheduled damage.
-- `door.Dock()` submits a native redock request. Check `World.DockedAirlock`
-  and listen to `World.Undocking` and `World.Docked`. Pass
-  `confirmBlockedDeparture: true` only after confirming a blocked departure.
-
-`World.DoorChanged` reports old and new states. `World.VacuumWarning`
-fires when API actions risk opening a room to space. `Open`, `Pry`,
-lethal door damage and seal failure require explicit `allowVacuum: true`
-when that risk is detected. Native commands follow the game's own rules.
+[Door actions](reference/rooms.md#doorhandle) · [Hazards](hazards.md) ·
+[Ship systems](ship-systems.md) · [Guide index](README.md)

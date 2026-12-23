@@ -1,48 +1,70 @@
-# Visual assets
+# Give a drone a custom image
 
-Create an `AssetScope` on the game thread after API startup. Keep the scope
-while its assets are in use. The default scope ends when the active scene
-changes, even on a reload with the same name. Use `new AssetScope(mod, true)`
-for shared resources. Both scopes end on mod disposal. Call `Dispose()` to
-release a group early. Unity finishes destroying objects at frame end.
+## Change drone 1 on the schematic
+
+1. Pick a small PNG. You can use the [Locator icon](../tools/Thunderstore/icons/Locator.png)
+   for a quick test.
+2. Copy it beside `ShipNotes.dll` as `BepInEx/plugins/ShipNotes/pilot.png`.
+   The build copies the DLL only, so include the image yourself.
+3. Add this to [ShipNotes → Setup](starters.md#how-to-use-the-examples).
+   Rebuild, restart and open the schematic in a mission.
 
 ```csharp
-var art = new AssetScope(mod);
-var icon = art.LoadTexture(File.ReadAllBytes(path));
-var sprite = art.CreateSprite(icon, pixelsPerUnit: 32);
-var pilot = World.FindDrone(1);
-if (pilot != null)
+Api.MissionStarted.Subscribe(mod, mission =>
 {
-    art.Skin(pilot, icon, CameraMode.Schematic);
-    var shader = Shader.Find("UI/Default");
-    if (shader != null && shader.isSupported)
-    {
-        var paint = art.CreateMaterial(shader, icon, Color.yellow);
-        art.Burst(pilot.Position, paint, Color.yellow, count: 8, seconds: 2);
-    }
+    var drone = World.FindDrone(1);
+    if (drone == null) { Logger.LogWarning("Drone 1 is missing."); return; }
+    var path = Path.Combine(Path.GetDirectoryName(Info.Location), "pilot.png");
+    if (!File.Exists(path)) { Logger.LogWarning("Missing " + path); return; }
+
+    var art = new AssetScope(mod);
+    var icon = art.LoadTexture(File.ReadAllBytes(path));
+    art.Skin(drone, icon, CameraMode.Schematic);
+    Logger.LogInfo("Applied pilot.png to " + drone.Name);
+});
+```
+
+Check drone 1 in both views. Only its healthy schematic image changes.
+Omit `CameraMode.Schematic` to change both views. Duskers still supplies
+the images for disabled, stunned and destroyed drones.
+
+If the image is missing, look for the full path or an image decoding
+error in `BepInEx/LogOutput.log`. `LoadTexture` accepts PNG or JPEG.
+Use a transparent PNG to avoid a solid box around the drone.
+
+## Add a short flash
+
+For a burst at mission start, add this **inside the same callback** after
+`art.Skin`. The eight particles last up to two seconds.
+
+```csharp
+var shader = Shader.Find("UI/Default");
+if (shader != null && shader.isSupported)
+{
+    var paint = art.CreateMaterial(shader, icon, Color.yellow);
+    art.Burst(drone.Position, paint, Color.yellow, count: 8, seconds: 2);
 }
 ```
 
-Use PNG or JPEG for textures. Sprites cover the full texture with a centered
-pivot. A material needs `_MainTex` to accept a texture and `_Color` to accept
-a tint. Bursts are one-shot effects. Their objects expire after the particles.
+A shader needs `_MainTex` for the texture and `_Color` for the tint.
+If the game lacks that shader, the example skips the flash.
 
-- `art.Model(vertices, triangles, material, uv)` builds a mesh and a rendered
-  object. Supply 3 to 65,535 vertices, zero-based triangle indices in groups
-  of three, and optionally one UV per vertex. Normals and bounds are calculated.
-- `art.LoadBundle(path)` reads a local Unity asset bundle. Build for the
-  game's Unity version and target platform. Load a prefab with
-  `bundle.LoadAsset<GameObject>(name)`, then use
-  `art.Spawn(prefab, position, Quaternion.identity)`. A bundle can also supply
-  shaders, materials and fonts. Keep the bundle's scope alive while using
-  any of its contents. The scope unloads it on disposal.
-- `Skin` changes the drone's healthy image. Omit the view to affect both.
-  Damage, stun and death graphics remain under game control.
-- `art.Theme(root, PanelStyle.HighContrast, background)` sets the color,
-  size and optional font of Unity UI text under a chosen GameObject. Pass
-  a background graphic to tint it too. Layout and scale stay unchanged.
-  Skins and themes restore the previous values when released. Multiple mods
-  can remove layers in either order. An intervening game edit is preserved.
+## When to release assets
 
-Keep borrowed textures, materials and fonts alive at least as long as the
-objects using them. Scopes destroy only what they create or load.
+An `AssetScope` owns the objects it creates or loads. The default scope
+ends on the next scene change, including a reload. Keep it alive while
+you use the image. To restore the previous appearance early, call
+`art.Dispose()`. Unity finishes destruction at the end of the frame.
+
+Use `new AssetScope(mod, keepAcrossScenes: true)` for shared assets.
+Both scopes end with the mod. Keep borrowed textures, fonts and materials
+alive yourself.
+
+| Goal | How |
+| --- | --- |
+| Turn an image into a sprite | `art.CreateSprite(icon, pixelsPerUnit: 32)` uses the whole texture and a centered pivot. |
+| Build a mesh | `art.Model(vertices, triangles, material, uv)` accepts 3–65,535 vertices. Use zero-based triangle indices in groups of three and one UV per vertex if supplied. |
+| Spawn a prefab | `art.LoadBundle(path)` loads a local bundle built for the game's Unity version and platform. Use `bundle.LoadAsset<GameObject>(name)` and `art.Spawn(prefab, position, Quaternion.identity)`. |
+| Restyle a panel | `art.Theme(root, PanelStyle.HighContrast, background)` changes UI text and the optional background while preserving layout. |
+
+[Asset methods](reference/assets.md#assetscope) · [Add sound](sound.md) · [Guide index](README.md)

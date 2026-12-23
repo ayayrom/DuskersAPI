@@ -40,25 +40,40 @@ internal static class ReferenceGuide
         if (binaryTypes != null) Compare(types.Keys, binaryTypes, "compiled assembly");
         var index = new StringBuilder();
         index.AppendLine("# API reference").AppendLine();
-        index.AppendLine("Use the `DuskersAPI` namespace. [Build a starter mod](starters.md) or check the");
-        index.AppendLine("[compatibility guide](compatibility.md) before updating an existing plugin.").AppendLine();
-        index.AppendLine("Find a type by name in this table. Each page lists its public declarations,");
-        index.AppendLine("including overloads, optional arguments and settable properties. Inherited");
-        index.AppendLine("members appear under their base type. Native game types require local game libraries.").AppendLine();
-        index.AppendLine("| System | Types |").AppendLine("| --- | --- |");
+        index.AppendLine("[Guide index](README.md) · [Build your first mod](starters.md) · [Find a type](#find-a-type) · [Fix a missing method](compatibility.md)").AppendLine();
+        index.AppendLine("Choose a system for method signatures or an example for code you can run.");
+        index.AppendLine("For instance, [CommandContext](reference/terminal.md#commandcontext) lists the arguments a handler receives.");
+        index.AppendLine("[Add a terminal command](terminal-commands.md) shows how to use them to find a drone.").AppendLine();
+        index.AppendLine("| System | Working examples |").AppendLine("| --- | --- |");
+        var destinations = new SortedDictionary<string, string>(StringComparer.Ordinal);
         foreach (var topic in topics)
         {
             var path = "reference/" + topic.Name + ".md";
-            var links = topic.Types.Select(name => $"[`{name}`]({path}#{name.ToLowerInvariant()})");
-            index.AppendLine($"| [{topic.Title}]({path}) | {string.Join(", ", links)} |");
+            var guides = topic.Guides.Select(name =>
+                (Name: name, Title: File.ReadLines($"docs/{name}.md").First().TrimStart('#', ' '))).ToArray();
+            string Guides(string prefix) => string.Join(" · ", guides.Select(guide => $"[{guide.Title}]({prefix}{guide.Name}.md)"));
+            index.AppendLine($"| [{topic.Title}]({path}) | {Guides("")} |");
             var page = new StringBuilder();
             page.AppendLine("# " + topic.Title).AppendLine();
-            var guides = topic.Guides.Select(page =>
-                $"[{File.ReadLines("docs/" + page + ".md").First().TrimStart('#', ' ')}](../{page}.md)");
-            page.AppendLine("[API reference](../api-reference.md) · " + string.Join(" · ", guides));
+            page.AppendLine("[All systems](../api-reference.md) · [Guide index](../README.md)").AppendLine();
+            page.AppendLine("**Examples** · " + Guides("../")).AppendLine();
+            page.AppendLine(string.Join(" · ", topic.Types.Select(name => $"[`{name}`](#{name.ToLowerInvariant()})")));
             foreach (string name in topic.Types)
+            {
+                destinations.Add(name, $"{path}#{name.ToLowerInvariant()}");
                 Describe(page, name, types[name], source);
+            }
             Output("docs/" + path, page, write);
+        }
+        index.AppendLine().AppendLine("## Find a type").AppendLine();
+        index.AppendLine("Use `using DuskersAPI;` in your plugin. Select a type for its overloads,");
+        index.AppendLine("defaults and writable properties. Look under the base type for inherited");
+        index.AppendLine("members. Native game types require the [game libraries](../README.md#building-from-source).").AppendLine();
+        index.AppendLine("| Initial | Types |").AppendLine("| --- | --- |");
+        foreach (var group in destinations.GroupBy(pair => pair.Key[0]))
+        {
+            var links = group.Select(pair => $"[`{pair.Key}`]({pair.Value})");
+            index.AppendLine($"| **{group.Key}** | {string.Join(", ", links)} |");
         }
         Output("docs/api-reference.md", index, write);
         Console.WriteLine($"Verified the reference for {types.Count} public types in {topics.Length} topics.");
