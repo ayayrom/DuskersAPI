@@ -14,15 +14,15 @@ namespace DuskersAPI
         public bool IsDisabled { get; }
         public string RoomLabel { get; }
 
-        internal bool Matches(Drone drone)
+        internal bool Matches(Drone drone, string missionId)
         {
             var room = drone.CurrentRoom;
-            return MissionId == Mission.Id && InstanceId == drone.GetInstanceID() &&
+            return MissionId == missionId && InstanceId == drone.GetInstanceID() &&
                 PersistentId == drone.InternalID && Number == drone.DroneNumber &&
                 Name == drone.DroneName && Health == drone.CurrentHitPoints &&
                 MaxHealth == drone.TotalHitpoints && IsDead == drone.IsDead &&
                 IsDisabled == drone.IsDisabledButAlive &&
-                RoomLabel == (room == null ? null : RoomInfo.ReadLabel(room));
+                RoomInfo.SameLabel(RoomLabel, room == null ? null : room.LabelSimple);
         }
 
         internal DroneInfo(Drone drone)

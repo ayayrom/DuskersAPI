@@ -6,6 +6,9 @@ namespace DuskersAPI
     public static partial class Campaign
     {
         private const string Marker = "DUSKERSAPI_CAMPAIGN";
+        private static GameModeEnum lastMode;
+        private static string lastMarker;
+        private static string lastId;
 
         // Normal campaigns share the DEFAULT slot. Even the same seed can
         // be reused after a reset. Let the game erase/clone the ID with the universe.
@@ -26,7 +29,15 @@ namespace DuskersAPI
                 var universe = UniverseSaveFile.Instance;
                 if (game == null || universe == null || GlobalSettings.IsTutorial) return null;
                 string marker = universe.GetSetting(Marker, "");
-                return string.IsNullOrEmpty(marker) ? null : game.CurrentMode + "/" + marker;
+                if (string.IsNullOrEmpty(marker)) return null;
+                var mode = game.CurrentMode;
+                if (mode != lastMode || marker != lastMarker)
+                {
+                    lastId = mode + "/" + marker;
+                    lastMarker = marker;
+                    lastMode = mode;
+                }
+                return lastId;
             }
         }
 

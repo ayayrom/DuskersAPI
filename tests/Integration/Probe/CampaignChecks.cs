@@ -159,6 +159,12 @@ public sealed partial class Probe
                 if (Mission.Current == null || !Mission.Current.HasStarted || frames < 250) return;
                 Log("boarded " + Mission.Current.Rooms.Count + " rooms " + Mission.Current.Drones.Count + " drones");
                 CheckMission();
+                if (scenario == "campaign-allocations")
+                {
+                    CheckAllocations();
+                    Finish("PASS");
+                    return;
+                }
                 if (scenario == "campaign-examples")
                 {
                     StartExamples();

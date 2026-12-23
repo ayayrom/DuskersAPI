@@ -9,10 +9,11 @@ using UnityEngine;
 
 // Simulate game file caches and the patch installation boundary. The game and
 // Steam client are not loaded by the portable tests.
+enum GameModeEnum { Normal, WeeklyChallenge, DailyChallenge }
 class GameSaveFile
 {
     public static GameSaveFile Instance;
-    public string CurrentMode = "Normal";
+    public GameModeEnum CurrentMode;
 }
 class UniverseSaveFile
 {

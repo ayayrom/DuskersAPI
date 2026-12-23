@@ -16,7 +16,8 @@ namespace DuskersAPI
         public ReadOnlyCollection<RoomInfo> Rooms { get; }
         public DroneInfo SelectedDrone { get; }
 
-        internal MissionSnapshot(DungeonManager dungeon, DroneManager fleet, ReadOnlyCollection<DroneInfo> previous)
+        internal MissionSnapshot(DungeonManager dungeon, DroneManager fleet, ReadOnlyCollection<DroneInfo> drones,
+            ReadOnlyCollection<RoomInfo> previousRooms)
         {
             Id = Mission.Id;
             CampaignId = Campaign.Id;
@@ -24,13 +25,17 @@ namespace DuskersAPI
             IsExiting = dungeon.IsExiting;
             ElapsedSeconds = GlobalSettings.MissionTime;
 
-            Drones = CaptureDrones(fleet, previous, out var selected);
+            Drones = CaptureDrones(fleet, drones, out var selected);
             SelectedDrone = selected;
 
-            var rooms = new List<RoomInfo>(dungeon.rooms.Length);
+            var rooms = new SnapshotList<RoomInfo>(previousRooms, dungeon.rooms.Length);
             foreach (var room in dungeon.rooms)
-                if (room != null) rooms.Add(new RoomInfo(room));
-            Rooms = rooms.AsReadOnly();
+            {
+                if (room == null) continue;
+                var prior = rooms.Next;
+                rooms.Add(prior != null && prior.Matches(room, Id) ? prior : new RoomInfo(room));
+            }
+            Rooms = rooms.Finish();
         }
 
         internal static ReadOnlyCollection<DroneInfo> CaptureDrones(DroneManager fleet,
@@ -38,30 +43,61 @@ namespace DuskersAPI
         {
             selected = null;
             var current = fleet.CurrentDrone;
-            // A room listener may already have sampled the fleet. Reuse only
-            // immutable data that still matches, including order and identity.
-            if (previous != null && previous.Count == fleet.dronesList.Count)
+            string id = Mission.Id;
+            var drones = new SnapshotList<DroneInfo>(previous, fleet.dronesList.Count);
+            for (int i = 0; i < fleet.dronesList.Count; i++)
             {
-                int i = 0;
-                for (; i < previous.Count; i++)
-                {
-                    var drone = fleet.dronesList[i];
-                    if (drone == null || !previous[i].Matches(drone)) break;
-                    if (drone == current) selected = previous[i];
-                }
-                if (i == previous.Count) return previous;
-                selected = null;
-            }
-
-            var drones = new List<DroneInfo>(fleet.dronesList.Count);
-            foreach (var drone in fleet.dronesList)
-            {
+                var drone = fleet.dronesList[i];
                 if (drone == null) continue;
-                var info = new DroneInfo(drone);
+                var prior = drones.Next;
+                var info = prior != null && prior.Matches(drone, id) ? prior : new DroneInfo(drone);
                 drones.Add(info);
                 if (drone == current) selected = info;
             }
-            return drones.AsReadOnly();
+            return drones.Finish();
+        }
+
+        // Copy the matching prefix only on the first change. Null or destroyed
+        // components are skipped before comparing positions in the published list.
+        private struct SnapshotList<T> where T : class
+        {
+            private readonly ReadOnlyCollection<T> previous;
+            private readonly int capacity;
+            private List<T> changed;
+            private int count;
+
+            internal SnapshotList(ReadOnlyCollection<T> previous, int capacity)
+            {
+                this.previous = previous;
+                this.capacity = capacity;
+                changed = null;
+                count = 0;
+            }
+
+            internal T Next => previous != null && count < previous.Count ? previous[count] : null;
+
+            private void CopyPrefix()
+            {
+                changed = new List<T>(capacity);
+                for (int i = 0; i < count; i++) changed.Add(previous[i]);
+            }
+
+            internal void Add(T item)
+            {
+                if (changed == null && !ReferenceEquals(item, Next)) CopyPrefix();
+                changed?.Add(item);
+                count++;
+            }
+
+            internal ReadOnlyCollection<T> Finish()
+            {
+                if (changed == null)
+                {
+                    if (previous != null && previous.Count == count) return previous;
+                    CopyPrefix();
+                }
+                return changed.AsReadOnly();
+            }
         }
 
         /// <summary>Find a fleet drone by its in-game number. Returns null if absent.</summary>

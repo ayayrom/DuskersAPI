@@ -543,6 +543,9 @@ Build the [starter projects](starters.md) or open their source directly.
 The `whereis` example belongs to a mod. DuskersAPI adds no gameplay commands.
 
 ### Verification
+
+See [memory checks](verification.md#memory-checks) for the commands, budgets and measured results.
+
 - [x] Public API compatibility tests
 - [x] Automate isolated game integration tests
 - [x] Verify automatic isolation with DuskersAPI as the only plugin
@@ -552,5 +555,5 @@ The `whereis` example belongs to a mod. DuskersAPI adds no gameplay commands.
 - [x] Steam leaderboard isolation tests with simulated writes
 - [x] Multi-mod command name conflict tests
 - [x] Multi-mod conflict tests for other systems
-- [ ] In-game allocation checks
+- [x] In-game allocation checks
 - [ ] Automated gameplay checks across platforms

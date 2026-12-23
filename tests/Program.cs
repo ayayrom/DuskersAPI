@@ -191,6 +191,7 @@ class Program
             return;
         }
         CheckDemand();
+        SnapshotTests.Run();
         CheckRestart();
         CommandTests.Run();
         WaveTests.Run();

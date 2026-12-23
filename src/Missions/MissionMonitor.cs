@@ -15,6 +15,7 @@ namespace DuskersAPI
         private bool started;
         private bool exiting;
         private MissionSnapshot cached;
+        private MissionSnapshot lastRead;
 
         internal void MarkClosing() => closing = dungeon;
 
@@ -37,12 +38,17 @@ namespace DuskersAPI
             // A mod can run before LateUpdate during a scene change.
             if (!IsCurrent) return null;
 
-            return cached ?? (cached = new MissionSnapshot(dungeon, fleet, previous));
+            if (cached == null)
+            {
+                cached = new MissionSnapshot(dungeon, fleet, previous ?? lastRead?.Drones, lastRead?.Rooms);
+                lastRead = cached;
+            }
+            return cached;
         }
 
         internal ReadOnlyCollection<DroneInfo> ReadDrones(ReadOnlyCollection<DroneInfo> previous)
         {
-            return cached?.Drones ?? MissionSnapshot.CaptureDrones(fleet, previous, out _);
+            return cached?.Drones ?? MissionSnapshot.CaptureDrones(fleet, previous ?? lastRead?.Drones, out _);
         }
 
         internal void Update(float now)
@@ -95,6 +101,7 @@ namespace DuskersAPI
             Terminal.Detach();
             var last = cached;
             cached = null;
+            lastRead = null;
             dungeon = null;
             fleet = null;
             started = false;

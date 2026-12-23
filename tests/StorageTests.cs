@@ -61,10 +61,10 @@ static class StorageTests
         Campaign.Identify(universe);
         var campaign = Open(SaveScope.Campaign);
         campaign.Write(key, "pilot");
-        game.CurrentMode = "WeeklyChallenge";
+        game.CurrentMode = GameModeEnum.WeeklyChallenge;
         Reject<InvalidOperationException>(() => campaign.Write(key, "previous"));
         Check(Open(SaveScope.Campaign).Read(key) == null, "Shared campaign modes");
-        game.CurrentMode = "Normal";
+        game.CurrentMode = GameModeEnum.Normal;
         UniverseSaveFile.Instance = new UniverseSaveFile();
         UniverseSaveFile.Instance.SaveSetting("UNIVERSE_SEED", "42");
         Campaign.Identify(UniverseSaveFile.Instance);

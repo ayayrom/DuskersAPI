@@ -200,7 +200,7 @@ try
         string removed = Path.Combine(scratch, "Supplier.disabled");
         File.Copy(Path.Combine(AppContext.BaseDirectory, "validation", "Supplier.dll"), supplier);
         if (args.Contains("--examples")) StarterProjects.Generate(Metadata("Root"), game, scratch, plugins);
-        Run(args.Contains("--examples") ? "campaign-examples" :
+        Run(args.Contains("--allocations") ? "campaign-allocations" : args.Contains("--examples") ? "campaign-examples" :
             args.Contains("--assets") ? "campaign-assets" : args.Contains("--views") ? "campaign-views" :
             args.Contains("--screens") ? "campaign-screens" : args.Contains("--records") ? "campaign-records" :
             args.Contains("--story") ? "campaign-story" : args.Contains("--takeover") ? "campaign-takeover" :
