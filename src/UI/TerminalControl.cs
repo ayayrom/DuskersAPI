@@ -88,6 +88,7 @@ namespace DuskersAPI
             if (Window == null || !Read<bool>("isInConfirmState")) return ActionResult.Reject("No pending confirmation.");
             Field("isInConfirmState").SetValue(Window, false);
             Field("confirmCommandText").SetValue(Window, "");
+            adapter?.CancelConfirmation();
             pending = null;
             return ActionResult.Success;
         });

@@ -81,6 +81,59 @@ static class CommandTests
         Console.WriteLine("Alias edits, collision handling, expansion and loop guards passed.");
     }
 
+    private static void CheckConfirmations(ICommandable provider)
+    {
+        var fleet = DroneManager.Instance;
+        var first = fleet.dronesList[0];
+        var second = fleet.dronesList[1];
+        int accepted = 0;
+        bool fail = false;
+        IDisposable Register() => Terminal.Register("two", "review", "", "", context =>
+        {
+            if (context.Confirm("Confirm this target?")) accepted++;
+            if (fail) throw new Exception("Request failed");
+        });
+        ExecutedCommand Submit(bool repeated, bool sequence = false, params int[] targets)
+        {
+            var definition = provider.QueryAvailableCommands().Single(c => c.CommandName == "review");
+            var command = new ExecutedCommand(definition)
+            {
+                RequestConfirmed = repeated, RawCommandLine = targets.Length == 0 ? "review" : "review 1",
+                DroneNumbers = new(targets)
+            };
+            provider.ExecuteCommand(command, sequence);
+            Check(command.Handled, "Review command missing");
+            return command;
+        }
+        using (Register())
+        {
+            Check(Submit(false).RequestConfirmation, "Missing prompt");
+            // No monitor tick between commands. The selected drone changes within the cache interval.
+            fleet.CurrentDrone = second;
+            Check(Submit(true).RequestConfirmation && accepted == 0, "Implicit target changed during confirmation");
+            Check(Submit(true).RequestConfirmed && accepted == 1, "Same implicit target rejected");
+            Submit(false, false, 1);
+            fleet.CurrentDrone = first;
+            Check(Submit(true, false, 1).RequestConfirmed && accepted == 2, "Explicit target changed with selection");
+            Submit(false, false, 1);
+            fleet.dronesList[0] = new Drone { Id = 93, DroneNumber = 1 };
+            Check(Submit(true, false, 1).RequestConfirmation && accepted == 2, "Replacement inherited confirmation");
+            fleet.dronesList[0] = first;
+            Submit(false, false, 1);
+            Check(Submit(true, false, 2).RequestConfirmation && accepted == 2, "Changed parsed target accepted");
+            Check(!Submit(true, true, 2).RequestConfirmation && accepted == 2, "Confirmed in sequence");
+            Submit(false);
+        }
+        using (Register())
+        {
+            Check(Submit(true).RequestConfirmation && accepted == 2, "Replaced handler inherited confirmation");
+            fail = true;
+            Check(!Submit(false).RequestConfirmation, "Failed handler left a pending confirmation");
+            fail = false;
+            Check(Submit(true).RequestConfirmation && accepted == 2, "Accepted a failed request");
+        }
+    }
+
     public static void Run()
     {
         var errors = new List<Exception>();
@@ -182,6 +235,7 @@ static class CommandTests
         once = Terminal.Register("two", "once", "", "", _ => { }, _ => { once.Dispose(); return true; });
         Check(provider.QueryAvailableCommands().Count == 2, "Disposed command leaked from visibility check");
 
+        CheckConfirmations(provider);
         DroneManager.Instance.CurrentDrone = null;
         monitor.Update(2.5f);
         using (Terminal.Register("one", "selected", "", "", context =>

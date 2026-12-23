@@ -30,7 +30,7 @@ namespace DuskersAPI
             ReferenceEquals(dungeon, DungeonManager.Instance) &&
             ReferenceEquals(fleet, DroneManager.Instance) && Ready(dungeon, fleet);
 
-        internal MissionSnapshot Read(ReadOnlyCollection<DroneInfo> previous)
+        internal MissionSnapshot Read(ReadOnlyCollection<DroneInfo> previous, bool refresh = false)
         {
             if (Thread.CurrentThread != mainThread)
                 throw new InvalidOperationException("Read Mission.Current on Unity's main thread.");
@@ -38,7 +38,7 @@ namespace DuskersAPI
             // A mod can run before LateUpdate during a scene change.
             if (!IsCurrent) return null;
 
-            if (cached == null)
+            if (cached == null || refresh)
             {
                 cached = new MissionSnapshot(dungeon, fleet, previous ?? lastRead?.Drones, lastRead?.Rooms);
                 lastRead = cached;

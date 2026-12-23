@@ -169,7 +169,7 @@ public sealed partial class Probe : BaseUnityPlugin
                 ConsoleWindow3.Instance.InjectCommandText("apiprobe");
                 break;
             case 3:
-                if (frames < 100 || !RoutesComplete() || !DoorsComplete()) return;
+                if (frames < 100 || !LessonFinished() || !RoutesComplete() || !DoorsComplete()) return;
                 Check(commands == 1, "native terminal call");
                 Check(Terminal.Available, "terminal restored after editor input cooldown");
                 CheckPauseMenu();

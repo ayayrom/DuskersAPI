@@ -9,7 +9,50 @@ namespace DuskersAPI
         private readonly ConsoleWindow3 console;
         private readonly HashSet<string> builtIns;
         private readonly List<CommandDefinition> available = new List<CommandDefinition>();
-        private string pending;
+        private Confirmation pending;
+
+        // Native confirmation identifies a command by name. A drone can be selected,
+        // replaced or renumbered without changing the line that the player repeats.
+        private sealed class Confirmation
+        {
+            private readonly CommandDefinition definition;
+            private readonly string text;
+            private readonly string[] arguments;
+            private readonly int[] targets;
+            private readonly MissionSnapshot mission;
+
+            internal Confirmation(ExecutedCommand command, MissionSnapshot mission)
+            {
+                definition = command.Command;
+                text = command.RawCommandLine;
+                arguments = command.Arguments.ToArray();
+                targets = command.DroneNumbers.ToArray();
+                this.mission = mission;
+            }
+
+            private static bool SameDrone(DroneInfo before, DroneInfo after) =>
+                before == after || before != null && after != null && before.InstanceId == after.InstanceId &&
+                before.PersistentId == after.PersistentId && before.Number == after.Number;
+
+            internal bool Matches(ExecutedCommand command, MissionSnapshot current)
+            {
+                if (!ReferenceEquals(definition, command.Command) || string.IsNullOrEmpty(text) ||
+                    text != command.RawCommandLine || mission.Id != current.Id ||
+                    arguments.Length != command.Arguments.Count || targets.Length != command.DroneNumbers.Count) return false;
+                for (int i = 0; i < arguments.Length; i++)
+                    if (arguments[i] != command.Arguments[i]) return false;
+                if (targets.Length == 0) return SameDrone(mission.SelectedDrone, current.SelectedDrone);
+                for (int i = 0; i < targets.Length; i++)
+                {
+                    int number = targets[i];
+                    if (number != command.DroneNumbers[i] ||
+                        !SameDrone(mission.GetDrone(number), current.GetDrone(number))) return false;
+                }
+                return true;
+            }
+        }
+
+        internal void CancelConfirmation() => pending = null;
 
         internal TerminalAdapter(ConsoleWindow3 console)
         {
@@ -88,21 +131,28 @@ namespace DuskersAPI
             // Duskers broadcasts commands to providers. Never claim another provider's definition.
             if (command.Handled || !Terminal.Commands.TryGetValue(command.Command.CommandName, out var entry) ||
                 !ReferenceEquals(entry.Definition, command.Command) || !Terminal.IsActive(this)) return;
-            var mission = Mission.Current;
+            var request = pending;
+            pending = null;
+            var mission = Mission.ForCommand();
             if (mission == null || !CanRun(entry, mission)) return;
 
             command.Handled = true;
-            bool confirmed = command.RequestConfirmed && !partOfMultiCommand && !string.IsNullOrEmpty(pending) &&
-                string.Equals(pending, command.RawCommandLine, StringComparison.Ordinal);
-            pending = null;
+            bool confirmed = command.RequestConfirmed && !partOfMultiCommand && request != null &&
+                request.Matches(command, mission);
             command.RequestConfirmed = confirmed;
+            command.RequestConfirmation = false;
             var context = new CommandContext(console, command, partOfMultiCommand, mission, confirmed);
+            bool completed = false;
             try
             {
                 var owner = Mods.Find(entry.Owner);
                 if (owner == null) entry.Handler(context);
                 else if (!owner.Invoke("command " + context.Name, entry.Handler, context))
+                {
                     ConsoleWindow3.SendConsoleResponse(entry.Owner + ": command failed.", ConsoleMessageType.Error);
+                    return;
+                }
+                completed = true;
             }
             catch (Exception error)
             {
@@ -112,8 +162,9 @@ namespace DuskersAPI
             }
             finally
             {
-                if (command.RequestConfirmation) pending = command.RawCommandLine;
                 context.Close();
+                if (!completed || !entry.IsRegistered || partOfMultiCommand) command.RequestConfirmation = false;
+                if (command.RequestConfirmation) pending = new Confirmation(command, mission);
             }
         }
     }

@@ -6,6 +6,7 @@ public sealed partial class Probe
 {
     private int trainingStarts, inserted, lessonsDone, hints;
     private bool exitLesson;
+    private float lessonRequestedAt;
     private TrainingPlan closedPlan;
     private IDisposable page;
 
@@ -79,5 +80,17 @@ public sealed partial class Probe
         page.Dispose();
         Check(manual.FindHelpText("apiprobe") != "Probe help", "help cleanup");
         exitLesson = true;
+        lessonRequestedAt = UnityEngine.Time.realtimeSinceStartup;
+    }
+
+    private bool LessonFinished()
+    {
+        // Duskers delays the next step in simulation time. Batch mode can run
+        // hundreds of frames before the native timer reaches zero.
+        float elapsed = UnityEngine.Time.realtimeSinceStartup - lessonRequestedAt;
+        if (lessonsDone == 0 && elapsed < 8) return false;
+        Check(lessonsDone == 1, "lesson completions " + lessonsDone + " after " + elapsed +
+            "s, current lesson " + Training.Current?.DisplayText);
+        return true;
     }
 }

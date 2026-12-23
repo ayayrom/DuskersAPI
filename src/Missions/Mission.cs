@@ -13,6 +13,8 @@ namespace DuskersAPI
 
         /// <summary>Read on the main thread. Null outside a loaded mission.</summary>
         public static MissionSnapshot Current => active?.Read(previousDrones);
+        // A command can follow a drone switch or renumbering in the same frame.
+        internal static MissionSnapshot ForCommand() => active?.Read(previousDrones, true);
         /// <summary>Unique to this mission attempt. Null between missions.</summary>
         // A new scene can be observable in Update before this monitor's LateUpdate.
         public static string Id => IsCurrent ? attemptId : null;

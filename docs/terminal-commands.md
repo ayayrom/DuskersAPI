@@ -80,11 +80,21 @@ Terminal.Executing.Subscribe(mod, e => {
 `e.Text` or call `e.Cancel(reason)`. `Terminal.Executing` runs before each
 parsed command. A veto skips only that command.
 
-In a command handler put `if (!command.Confirm("Repeat to proceed.")) return;`
-before the action. Repeating the same command with the same arguments confirms
-it. A changed target requires another confirmation. Mod commands in sequences
-cannot confirm. `Terminal.PendingConfirmation`, `Confirm()` and
-`CancelConfirmation()` expose the native prompt to UI mods.
+For an action that needs confirmation, resolve the targets first.
+
+```csharp
+if (!command.TryGetDrones(out var targets)) return;
+if (!command.Confirm("Repeat to proceed with " + targets.Count + " drone(s).")) return;
+// Apply the action to targets here.
+```
+
+The API refreshes the fleet at execution. Repeating the same line confirms
+only the same command, arguments and drone identities. Switching the selected
+drone prompts again when you omitted the drone number. An explicit `1`
+keeps targeting drone 1 if the selection changes, but a replacement drone
+with that number needs a new prompt. Failed handlers and sequences cannot
+leave a confirmation pending. UI mods can use `Terminal.PendingConfirmation`,
+`Terminal.Confirm()` and `Terminal.CancelConfirmation()`.
 
 ## Aliases and prediction
 

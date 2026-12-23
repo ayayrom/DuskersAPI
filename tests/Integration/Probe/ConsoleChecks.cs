@@ -10,6 +10,7 @@ public sealed partial class Probe
             "' visible " + ConsoleWindow3.Instance.IsVisible + " disabled " + ConsoleWindow3.Instance.IsDisabled);
         Check(Api.Supports("console") && Terminal.Available, "console hooks");
         int calls = 0, confirmed = 0, sequences = 0, cancelled = 0;
+        int confirmedTarget = 0;
         string last = null;
         mod.Command("reporttest", "Test", "reporttest", c =>
         {
@@ -19,7 +20,11 @@ public sealed partial class Probe
         });
         mod.Command("checktest", "Test", "checktest", c =>
         {
-            if (c.Confirm("Repeat the same line")) confirmed++;
+            if (c.TryGetDrones(out var targets) && c.Confirm("Repeat the same line"))
+            {
+                confirmed++;
+                confirmedTarget = targets[0].Number;
+            }
         });
         using (Terminal.Executed.Subscribe(mod, e =>
         {
@@ -44,11 +49,22 @@ public sealed partial class Probe
             Ok(Terminal.Execute("checktest 2"), "different argument");
             Check(confirmed == 0 && Terminal.PendingConfirmation == "checktest 2", "target changed");
             Ok(Terminal.Confirm(), "explicit confirm");
-            Check(confirmed == 1 && Terminal.PendingConfirmation == null && Terminal.Uses("checktest") == 1,
+            Check(confirmed == 1 && confirmedTarget == 2 && Terminal.PendingConfirmation == null && Terminal.Uses("checktest") == 1,
                 "confirmation only once");
             Ok(Terminal.Execute("checktest 1"), "request again");
             Ok(Terminal.CancelConfirmation(), "cancel confirm");
             Check(!Terminal.Confirm().Succeeded, "stale confirmation");
+            Ok(World.FindDrone(1).Select(), "select first target");
+            Ok(Terminal.Execute("checktest"), "prompt for selected drone");
+            Ok(World.FindDrone(2).Select(), "switch selected target");
+            Ok(Terminal.Execute("checktest"), "repeat after switch");
+            Check(confirmed == 1 && Terminal.PendingConfirmation == "checktest" && Terminal.Uses("checktest") == 1,
+                "same-frame selection inherited confirmation");
+            Ok(Terminal.Confirm(), "confirm new selection");
+            Check(confirmed == 2 && confirmedTarget == 2 && Terminal.PendingConfirmation == null &&
+                Terminal.Uses("checktest") == 2, "new selection did not confirm");
+            Ok(World.FindDrone(1).Select(), "restore first drone");
+            Log("changed selection required a fresh confirmation");
 
             using (var alias = Aliases.Register(mod, "fastreport", "reporttest $1"))
             {
