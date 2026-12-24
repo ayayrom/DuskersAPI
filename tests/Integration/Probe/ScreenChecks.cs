@@ -18,7 +18,7 @@ public sealed partial class Probe
         {
             if (page.Kind == MenuKind.Main)
             {
-                page.Add(mod, "[F7] Probe", KeyCode.F7, () => mainActions++);
+                page.Add(mod, "[F7] Probe integration settings and controls", KeyCode.F7, () => mainActions++);
                 try { page.Add(mod, "Duplicate", KeyCode.F7, () => mainActions++); throw new Exception("duplicate key"); }
                 catch (ArgumentException) { }
             }
@@ -32,6 +32,7 @@ public sealed partial class Probe
         Log("menus " + GameMenus.Kind + " focus " + Controls.Focus + " boots " + boots + "/" + bootDone + " loading " + loading);
         Check(Api.Supports("menus") && GameMenus.Kind == MenuKind.Main && Controls.Focus == InputLayer.MainMenu, "main menu");
         Check(boots == 1 && bootDone == 1, "boot events");
+        CheckLabelFits("[F7] Probe integration settings and controls");
         Select(KeyCode.F7);
         Check(mainActions == 1, "main menu action");
         int first = 0, other = 0;

@@ -34,15 +34,19 @@ namespace DuskersAPI
             {
                 if (entry == null || value == null || Array.IndexOf(Entries(pluginId), entry) < 0)
                     return ActionResult.Reject("Unknown setting or owner.");
+                // BepInEx accepts commas as thousands separators even in values like "0,1".
+                var type = entry.SettingType;
+                if ((type == typeof(float) || type == typeof(double) || type == typeof(decimal)) &&
+                    value.IndexOf(',') >= 0)
+                    return ActionResult.Reject("Use a decimal point and omit thousands separators.");
                 object parsed;
-                try { parsed = TomlTypeConverter.ConvertToValue(value, entry.SettingType); }
+                try { parsed = TomlTypeConverter.ConvertToValue(value, type); }
                 catch (Exception error) { return ActionResult.Reject(error.Message); }
                 var limits = entry.Description.AcceptableValues;
                 if (limits != null && !limits.IsValid(parsed))
                     return ActionResult.Reject(limits.ToDescriptionString());
-                if (entry.SettingType.IsEnum && !Enum.IsDefined(entry.SettingType, parsed) &&
-                    !entry.SettingType.IsDefined(typeof(FlagsAttribute), false))
-                    return ActionResult.Reject("Choose one of " + string.Join(", ", Enum.GetNames(entry.SettingType)));
+                if (type.IsEnum && !Enum.IsDefined(type, parsed) && !type.IsDefined(typeof(FlagsAttribute), false))
+                    return ActionResult.Reject("Choose one of " + string.Join(", ", Enum.GetNames(type)));
                 if ((parsed is float f && (float.IsNaN(f) || float.IsInfinity(f))) ||
                     (parsed is double d && (double.IsNaN(d) || double.IsInfinity(d))))
                     return ActionResult.Reject("Enter a finite number.");

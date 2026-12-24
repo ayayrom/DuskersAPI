@@ -46,10 +46,13 @@ namespace DuskersAPI
             if (!Ready(title, message)) return World.Blocked("Supply a title and message while the dialog is free.");
             if (owner == null || owner.IsDisposed || callback == null || kind < ModalWindowType.OK || kind > ModalWindowType.YesNoCancel)
                 return ActionResult.Reject("Supply a live owner, callback and standard dialog type.");
-            DialogUI.Instance.ShowDialog(title, message, kind, (result, input) =>
+            var dialog = DialogUI.Instance;
+            dialog.ShowDialog(title, message, kind, (result, _) =>
             {
-                if (!owner.IsDisposed)
-                    owner.Invoke("dialog.result", callback, new DialogAnswer(result, kind == ModalWindowType.OKCancelInput ? input : null));
+                if (owner.IsDisposed) return;
+                // The native callback supplies the display label, which can be scrolled.
+                string input = kind == ModalWindowType.OKCancelInput ? dialog.inputBox.inputField.text : null;
+                owner.Invoke("dialog.result", callback, new DialogAnswer(result, input));
             }, 0, initial ?? "");
             return ActionResult.Success;
         });

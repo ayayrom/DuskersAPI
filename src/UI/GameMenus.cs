@@ -31,7 +31,7 @@ namespace DuskersAPI
             {
                 if (!owner.IsDisposed) owner.Invoke("menu.select", GameMenus.Run, action);
             }, rows.Count, false) { Description = detail ?? "" };
-            MenuPanelUI.Instance.AddMenuItem(item);
+            GameMenus.FitLabel(MenuPanelUI.Instance.AddMenuItem(item));
             return item;
         }
     }
@@ -44,6 +44,15 @@ namespace DuskersAPI
         public static GameEvent<MenuOpening> Opening { get; } = new GameEvent<MenuOpening>("menu.opening");
         public static GameEvent<MenuScreenClass> Opened { get; } = new GameEvent<MenuScreenClass>("menu.opened");
         internal static void Run(Action callback) => callback();
+
+        internal static void FitLabel(MenuPanelUI.UITextWithValue row)
+        {
+            // The game gives each row a fixed height and clips wrapped text.
+            var label = row.Text.label;
+            label.resizeTextMaxSize = label.fontSize;
+            label.resizeTextMinSize = 10;
+            label.resizeTextForBestFit = true;
+        }
 
         public static MenuScreenClass Current
         {

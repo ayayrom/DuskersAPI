@@ -27,6 +27,7 @@ static class RestoreTests
             string backup = ProfileMods.Check(root, plugins, out _);
             string name = Path.GetFileName(backup);
             Directory.CreateDirectory(backup + ".partial");
+            Directory.CreateDirectory(Path.Combine(root + "-Backups", "20000101-000000-00000000"));
             Check(ProfileRestore.List(root).Single() == name, "Listed an incomplete backup");
             foreach (string invalid in new[] { "../other", name + ".partial", backup, name + "\n" })
             {

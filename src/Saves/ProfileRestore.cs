@@ -37,8 +37,12 @@ namespace DuskersAPI
             foreach (var path in Directory.GetDirectories(root))
             {
                 string name = Path.GetFileName(path);
-                if (Complete.IsMatch(name) && (File.GetAttributes(path) & FileAttributes.ReparsePoint) == 0)
-                    names.Add(name);
+                if (!Complete.IsMatch(name)) continue;
+                // One empty, inaccessible or removed backup must not hide the others.
+                try { Source(root, name); }
+                catch (IOException) { continue; }
+                catch (UnauthorizedAccessException) { continue; }
+                names.Add(name);
             }
             names.Sort(StringComparer.Ordinal);
             names.Reverse();

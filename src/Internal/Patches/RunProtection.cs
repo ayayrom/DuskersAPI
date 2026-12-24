@@ -14,7 +14,10 @@ namespace DuskersAPI
             if (harmony.Patch(root, prefix: new HarmonyMethod(typeof(RunProtection), nameof(UseProfile))) == null)
                 throw new InvalidOperationException("Could not redirect the Duskers profile.");
 
-            var stats = Type.GetType("Steamworks.SteamUserStats, Assembly-CSharp-firstpass", true);
+            // Some storefront builds omit Steamworks entirely. Keep the profile
+            // redirect above and still fail closed for incompatible Steam bindings.
+            var stats = Type.GetType("Steamworks.SteamUserStats, Assembly-CSharp-firstpass", false);
+            if (stats == null) return;
             var guard = new HarmonyMethod(typeof(SteamWrites), nameof(SteamWrites.Allow));
             foreach (var method in SteamWrites.Find(stats))
                 if (harmony.Patch(method, prefix: guard) == null)

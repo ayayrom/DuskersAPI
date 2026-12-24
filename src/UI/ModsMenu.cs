@@ -41,7 +41,11 @@ namespace DuskersAPI
         protected void Row(string title, KeyCode key = KeyCode.None, Action action = null, string detail = null)
         {
             title = title.Replace('\n', ' ').Replace('\r', ' ');
-            if (title.Length > 56) title = title.Substring(0, 53) + "...";
+            if (title.Length > 56)
+            {
+                if (detail == null) detail = title;
+                title = title.Substring(0, 53) + "...";
+            }
             DuskersMenuItem.MenuItemSelection select = null;
             if (action != null)
                 select = item =>
@@ -50,7 +54,7 @@ namespace DuskersAPI
                     catch (Exception error) { Message("Mods", error.Message); }
                 };
             var row = new DuskersMenuItem(title, key, select, index++, action == null) { Description = detail ?? "" };
-            MenuPanelUI.Instance.AddMenuItem(row);
+            GameMenus.FitLabel(MenuPanelUI.Instance.AddMenuItem(row));
         }
 
         protected void Page<T>(IList<T> list, Func<T, string> title, Action<T> select, int size = 6)

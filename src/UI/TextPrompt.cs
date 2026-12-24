@@ -28,10 +28,13 @@ namespace DuskersAPI
             }
         }
 
-        private void Done(ModalWindowResult result, string text)
+        private void Done(ModalWindowResult result, string _)
         {
-            dialog.inputBox.inputField.characterLimit = originalLimit;
-            if (result == ModalWindowResult.OK) accept(text);
+            // Duskers passes only the visible part of a horizontally scrolled field.
+            var input = dialog.inputBox.inputField;
+            string value = input.text;
+            input.characterLimit = originalLimit;
+            if (result == ModalWindowResult.OK) accept(value);
         }
 
         // The stock name editor rejects spaces, decimal points and signs.
