@@ -31,11 +31,19 @@ The documented [public API](api-reference.md) in 1.0.0 is the baseline for
 1.x. Mods built against that API should keep working without a rebuild on
 later 1.x releases on the supported Windows x86 setup.
 
-| Release | What can change |
-| --- | --- |
-| Patch, such as 1.0.1 | Bug fixes, documentation and performance improvements that preserve documented behavior. |
-| Minor, such as 1.1.0 | Backward-compatible additions such as new hooks, types or overloads. |
-| Major, such as 2.0.0 | Breaking changes such as removing a member, renaming a parameter, changing a default or changing an event's documented meaning. |
+Updates that only change Markdown (`.md`) files keep the current version.
+For other updates, choose the bump based on the largest change outside
+Markdown files.
+
+| Release | When to use it | Example |
+| --- | --- | --- |
+| Patch | Bug fixes, corrections to existing features and other small changes | 1.1.0 → 1.1.1 |
+| Minor | New features such as new hooks, types or overloads | 1.1.1 → 1.2.0 |
+| Major | Reserved for big features | 1.2.3 → 2.0.0 |
+
+Patch and minor releases preserve the documented API. Breaking changes
+such as removing a member, renaming a parameter or changing an event's
+meaning must wait for a major release.
 
 This covers DuskersAPI's public contracts. Game internals reached through
 `Native`, reflection or Harmony patches can change independently. Use
