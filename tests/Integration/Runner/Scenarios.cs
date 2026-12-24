@@ -14,7 +14,7 @@ internal sealed record Scenario(string Name, bool Restore = false, bool Graphics
     private static readonly string[] Features =
     {
         "generated", "board", "travel", "trade", "progression", "maps", "boarding", "takeover",
-        "story", "records", "screens", "views", "assets", "drops", "abilities", "allocations"
+        "story", "records", "screens", "views", "assets", "drops", "abilities", "allocations", "cooperation"
     };
     private static readonly string[] Systems = { "cannon", "soder", "overload", "collector" };
 

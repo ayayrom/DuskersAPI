@@ -47,6 +47,16 @@ namespace DuskersAPI
             listeners = next;
         }
 
+        // Authority decisions must fail closed if a listener cannot decide.
+        internal bool RaiseGuarded(T value)
+        {
+            bool ok = true;
+            foreach (var item in listeners)
+                if (item.Handler != null && !item.Owner.IsDisposed)
+                    ok &= item.Owner.Invoke(Name, item.Handler, value);
+            return ok;
+        }
+
         // Copy on subscription, never on dispatch. Disposals during delivery take effect immediately.
         internal void Raise(T value)
         {

@@ -10,7 +10,7 @@ static class EquipmentTests
         public bool Current { get; set; } = true;
         public bool Power = true;
         public bool Fail;
-        public string MissionId => "unit";
+        public string MissionId { get; set; } = "unit";
         public string Payload;
         public int Balance = 100;
         public bool CanMount(ItemKind kind, int id, int slot) =>
@@ -42,6 +42,35 @@ static class EquipmentTests
             var gear = hold.Items;
             Check(hold.Install(gear[0], 1, 0).Succeeded && hold.Install(gear[1], 1, 1).Succeeded &&
                 hold.Install(gear[2], 1, 0).Succeeded, "Prepare transfer");
+            carrier.MissionId = "00112233445566778899aabbccddeeff";
+            gear[0].Row.LastMission = carrier.MissionId;
+            gear[0].Row.Data = "private";
+            gear[0].Row.Cooldown = 7;
+            gear[0].Row.History.Add(carrier.MissionId + " activated");
+            var other = new Host { MissionId = "ffeeddccbbaa99887766554433221100" };
+            var replica = new Loadout(other, null);
+            using (var data = new MemoryStream())
+            {
+                using var writer = new BinaryWriter(data);
+                Loadout.WriteShared(writer, hold);
+                Loadout.WriteClocks(writer, hold);
+                Check(!System.Text.Encoding.UTF8.GetString(data.ToArray()).Contains("private"), "Private data transmitted");
+                data.Position = 0;
+                using var reader = new BinaryReader(data);
+                var restore = Loadout.PrepareShared(reader, replica);
+                Check(replica.Items.Length == 0, "Early mutation of shared inventory");
+                restore();
+                var remote = replica.Find(gear[0].Key);
+                Check(remote.Data == null && remote.LastMission == other.MissionId &&
+                    remote.UsageHistory[0] == other.MissionId + " activated", "Wrong local attempt");
+                Loadout.PrepareClocks(reader, replica)();
+                Check(remote.Cooldown == 7, "Missing shared cooldown");
+                remote.Row.Data = "local only";
+                data.Position = 0;
+                Loadout.PrepareShared(reader, replica)();
+                Check(replica.Find(remote.Key) == remote && remote.Data == "local only" && remote.Cooldown == 7,
+                    "Shared inventory replaced local data or handle");
+            }
             carrier.Fail = true;
             Check(!hold.TransferShip(1, 2, 1).Succeeded && gear[0].HostId == 1 && gear[1].HostId == 1, "Transfer rollback");
             carrier.Fail = false;

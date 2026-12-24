@@ -77,6 +77,12 @@ namespace DuskersAPI
         });
 
         private static bool approved, checking;
+        private static ActionResult rejected;
+
+        internal static void Rejected(string reason)
+        {
+            if (approved) rejected = ActionResult.Reject(reason, ActionStatus.Cancelled);
+        }
 
         private static ActionResult Check(bool acknowledge, out bool warning)
         {
@@ -104,10 +110,11 @@ namespace DuskersAPI
         {
             var result = Check(acknowledgeWarnings, out _);
             if (!result.Succeeded) return result;
+            rejected = null;
             approved = true;
             try { AccessTools.Method(typeof(GalaxyMapManager), "ReadyButtonPressed").Invoke(GalaxyMapManager.Instance, null); }
             finally { approved = false; }
-            return ActionResult.Success;
+            return rejected ?? ActionResult.Success;
         });
 
         internal static bool Allow()

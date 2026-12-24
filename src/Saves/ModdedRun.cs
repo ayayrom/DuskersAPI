@@ -7,7 +7,7 @@ using BepInEx.Bootstrap;
 namespace DuskersAPI
 {
     /// <summary>DuskersAPI isolates the game profile automatically when it loads.</summary>
-    public static class ModdedRun
+    public static partial class ModdedRun
     {
         private static readonly object profileLock = new object();
         private static volatile string directory;
@@ -44,19 +44,16 @@ namespace DuskersAPI
 
         internal static string RequireProfile()
         {
-            if (ready) return directory;
+            if (ready) return sessionDirectory ?? directory;
             lock (profileLock)
             {
-                if (ready) return directory;
+                if (ready) return sessionDirectory ?? directory;
                 Enable();
                 if (!LoaderFinished())
                     throw new InvalidOperationException("Wait until plugin Start before accessing game files.");
                 try
                 {
-                    var plugins = new Dictionary<string, Version>(StringComparer.Ordinal);
-                    foreach (var info in Chainloader.PluginInfos.Values)
-                        plugins.Add(info.Metadata.GUID, info.Metadata.Version);
-                    BackupDirectory = ProfileMods.Check(directory, plugins, out var warning);
+                    BackupDirectory = ProfileMods.Check(directory, LoadedPlugins(), out var warning);
                     CompatibilityWarning = warning;
                 }
                 catch (Exception error)

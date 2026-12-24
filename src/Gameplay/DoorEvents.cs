@@ -107,7 +107,7 @@ namespace DuskersAPI
 
     // The 1.205 Door.Stun and ClearStun methods have empty bodies. Limit the
     // behavior to doors explicitly stunned through the API and respect pause.
-    internal static class DoorTimers
+    internal static partial class DoorTimers
     {
         private enum Kind { Stun, Partial, Seal }
         private sealed class Timer

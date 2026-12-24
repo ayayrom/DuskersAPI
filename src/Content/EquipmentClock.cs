@@ -40,6 +40,8 @@ namespace DuskersAPI
                 foreach (var change in events) Equipment.Changed.Raise(change);
         }
 
+        internal void MarkDirty() => dirty = true;
+
         internal void Flush()
         {
             if (dirty && !editing && host.Current)

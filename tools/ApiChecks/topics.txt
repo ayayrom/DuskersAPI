@@ -18,3 +18,4 @@ records|Challenges and records|challenges|Challenges ChallengeOutcome ChallengeP
 interface|Input, menus and screens|input-and-menus|Controls InputLayer KeyModifiers Shortcut GameMenus MenuKind MenuOpening Dialogs DialogAnswer DialogRequest LoadingProgress Screens PanelStyle ScreenMarker ScreenPanel WindowAction Localization
 views|Camera views and overlays|views|Views VideoFeed SignalState Schematic SchematicLine
 assets|Assets and sound|assets sound|AssetScope Sounds SoundChannel SoundTrack InterferenceRequest
+multiplayer|Multiplayer and mission recovery|multiplayer|Multiplayer MultiplayerRole MultiplayerMod Simulation SimulationSystem SteeringInput Determinism SessionProfile MissionEntities EntityKind EntityKey MissionCheckpoint CheckpointParts CampaignContent RouteQueue NativeActions NavigationAction NavigationRequest FleetOperation FleetEditRequest TerminalOutput PresentationEvents SoundRequest RoomExplosion ProjectileLaunch

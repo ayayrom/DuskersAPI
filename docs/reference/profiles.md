@@ -23,6 +23,8 @@ public static class ModdedRun
     // Null while BepInEx is loading plugins. Available in Start after compatibility checks.
     public static string ProfileDirectory { get; }
     public static string RestoredFrom { get; }
+    // The modded launch directory, even during a temporary session.
+    public static string RootDirectory { get; }
 
     // Snapshot the active modded profile. Returns the completed backup directory.
     public static string Backup();
@@ -33,7 +35,7 @@ public static class ModdedRun
 }
 ```
 
-[ModdedRun.cs](../../src/Saves/ModdedRun.cs)
+[ModdedRun.cs](../../src/Saves/ModdedRun.cs) · [ProfileSlot.cs](../../src/Saves/ProfileSlot.cs)
 
 ## ModProfiles
 

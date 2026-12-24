@@ -20,6 +20,9 @@ namespace DuskersAPI
         private static bool pausedHere, speedChanged;
         private static float initialSpeed;
         internal static bool CallingExit;
+        /// <summary>Cancel generation to display a briefing supplied by the host.
+        /// When rebuilding an already running mission, call CompleteBriefing instead of displaying another log.</summary>
+        public static GameEvent<Cancellable> GeneratingBriefing { get; } = new GameEvent<Cancellable>("mission.briefing");
         public static GameEvent<ExitRequest> ExitRequested { get; } = new GameEvent<ExitRequest>("mission.exit-request");
         public static GameEvent<MissionSummary> Exiting { get; } = new GameEvent<MissionSummary>("mission.exiting");
         public static GameEvent<MissionSummary> Completed { get; } = new GameEvent<MissionSummary>("mission.completed");
@@ -32,6 +35,22 @@ namespace DuskersAPI
 
         /// <summary>Preview potential losses and cargo changes without starting an exit.</summary>
         public static MissionSummary Preview() => World.IsLoaded ? record?.Snapshot() : null;
+
+        /// <summary>Finish the opening overlay after skipping log generation. Refuses visible logs and unrelated menus.</summary>
+        public static ActionResult CompleteBriefing() => Act("briefing", () =>
+        {
+            var dungeon = DungeonManager.Instance;
+            var gui = DungeonManagerGUI.Instance;
+            if (GlobalSettings.MissionStarted || GlobalSettings.GameIsOver || !GlobalSettings.GameStartedFromGalaxyMap ||
+                dungeon.hasStarted || gui == null || !GlobalSettings.ShowingGameOverlayWindow ||
+                LogUI.Instance == null || LogUI.Instance.IsShowing || Dialogs.Visible ||
+                GameplayManager.Instance.WindowState != GameWindowStates.None || !BriefingPatch.Skipped(dungeon))
+                return World.Blocked("No suppressed opening briefing.");
+            gui.Disable();
+            AccessTools.PropertySetter(typeof(DungeonManager), "hasStarted").Invoke(dungeon, new object[] { true });
+            GlobalSettings.ShowingGameOverlayWindow = false;
+            return ActionResult.Success;
+        });
 
         public static ActionResult Start(bool viaTransporter = false) => Act("start", () =>
         {
@@ -151,6 +170,19 @@ namespace DuskersAPI
             Completed.Raise(Last);
         }
 
+        internal static void RestoreClock(float seconds, float speed, bool paused)
+        {
+            GlobalSettings.MissionTime = seconds;
+            if (speed > 0 && Time.timeScale != speed)
+            {
+                if (!speedChanged) initialSpeed = Time.timeScale;
+                speedChanged = true;
+                Time.timeScale = speed;
+            }
+            if (!paused) ReleasePause();
+            else if (!GlobalSettings.IsGamePaused) GlobalSettings.IsGamePaused = pausedHere = true;
+        }
+
         private static void ReleasePause()
         {
             if (pausedHere) GlobalSettings.IsGamePaused = false;
@@ -173,13 +205,32 @@ namespace DuskersAPI
         }
     }
 
+    [HarmonyPatch(typeof(ShipsLogsWindow), "LoadShipsLogsForCurrentDungeon")]
+    internal static class BriefingPatch
+    {
+        private static DungeonManager suppressed;
+        internal static bool Skipped(DungeonManager dungeon) => suppressed == dungeon && dungeon != null;
+        internal static void Clear() => suppressed = null;
+
+        private static bool Prefix()
+        {
+            suppressed = null;
+            if (MissionControl.GeneratingBriefing.Count == 0) return true;
+            var request = new Cancellable();
+            if (MissionControl.GeneratingBriefing.RaiseGuarded(request) && !request.IsCancelled) return true;
+            suppressed = DungeonManager.Instance;
+            return false;
+        }
+    }
+
     // The large native ExecuteCommand switch can crash Unity 5 Mono during
     // detouring. Observe just the exit branch after native warning checks.
     [HarmonyPatch(typeof(DungeonManager), "ProcessCommandToLeaveDungeon", new Type[0])]
     internal static class ExitCommandPatch
     {
-        private static bool Prefix()
+        private static bool Prefix(bool __runOriginal)
         {
+            if (!__runOriginal) return false;
             if (MissionControl.CallingExit || Takeover.Exiting || MissionControl.ExitRequested.Count == 0) return true;
             var request = new ExitRequest(MissionControl.Preview());
             MissionControl.ExitRequested.Raise(request);
@@ -190,8 +241,10 @@ namespace DuskersAPI
     [HarmonyPatch(typeof(DungeonManager), "BeginExit")]
     internal static class DeparturePatch
     {
-        private static void Prefix(List<Drone> __0, List<ShipUpgradeInGameObject> __1, List<Drone> __2) =>
-            MissionControl.Depart(__0, __1, __2);
+        private static void Prefix(List<Drone> __0, List<ShipUpgradeInGameObject> __1, List<Drone> __2, bool __runOriginal)
+        {
+            if (__runOriginal) MissionControl.Depart(__0, __1, __2);
+        }
     }
 
     [HarmonyPatch(typeof(DerelictStatisticsWindow), "ShowWindow")]

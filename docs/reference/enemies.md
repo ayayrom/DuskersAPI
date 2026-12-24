@@ -187,8 +187,11 @@ public static class Combat
     public static GameEvent<DamageHit> BeforeDamage { get; }
     public static GameEvent<DamageHit> Destroyed { get; }
     public static GameEvent<Shot> Ended { get; }
+    // Currently flying native and API launches. Objects are recycled after impact.
+    public static ProjectileLaunch[] InFlight { get; }
     public static GameEvent<Shot> Launched { get; }
     public static GameEvent<Shot> Moving { get; }
+    public static GameEvent<ProjectileLaunch> ProjectileLaunched { get; }
     public static ContentRegistry<DamageSpec> Types { get; }
     public static ContentRegistry<WeaponSpec> Weapons { get; }
 
@@ -205,10 +208,11 @@ public static class Combat
     public static ActionResult Stun(ICombatTarget target, float seconds);
     // All live mission combatants, doors and damageable room devices within an XY radius.
     public static ICombatTarget[] Targets(Vector2 center, float radius);
+    public static Shot TrackedShot(Projectile projectile);
 }
 ```
 
-[Combat.cs](../../src/Gameplay/Combat.cs) · [Damage.cs](../../src/Gameplay/Damage.cs) · [Weapons.cs](../../src/Gameplay/Weapons.cs)
+[Combat.cs](../../src/Gameplay/Combat.cs) · [Damage.cs](../../src/Gameplay/Damage.cs) · [Presentation.cs](../../src/Gameplay/Presentation.cs) · [Weapons.cs](../../src/Gameplay/Weapons.cs) · [FlightCheckpoint.cs](../../src/Simulation/FlightCheckpoint.cs)
 
 ## DamageHit
 

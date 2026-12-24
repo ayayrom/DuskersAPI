@@ -60,7 +60,7 @@ namespace DuskersAPI
 
         internal static void Exit()
         {
-            active?.Tick(0, true);
+            if (Simulation.Runs(SimulationSystem.Equipment)) active?.Tick(0, true);
             Flush();
         }
 
@@ -79,7 +79,7 @@ namespace DuskersAPI
 
             private static bool Check(ItemKind kind, int host, int slot, bool power)
             {
-                var player = GlobalSettings.GameState?.ThePlayer;
+                var player = GlobalSettings.GameStateIsLoaded ? GlobalSettings.GameState.ThePlayer : null;
                 if (slot < 0 || player == null) return false;
                 if (kind == ItemKind.DroneUpgrade)
                 {
@@ -131,7 +131,8 @@ namespace DuskersAPI
     {
         private static void Postfix(LocalPlayer __instance, int __0)
         {
-            if (GameThread.IsCurrent && __0 > 0 && __instance == GlobalSettings.GameState?.ThePlayer)
+            if (GameThread.IsCurrent && __0 > 0 && Simulation.Runs(SimulationSystem.Equipment) &&
+                GlobalSettings.GameStateIsLoaded && __instance == GlobalSettings.GameState.ThePlayer)
                 Equipment.Current?.Travel(__0);
         }
     }

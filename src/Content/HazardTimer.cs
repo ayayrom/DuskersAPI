@@ -8,9 +8,11 @@ namespace DuskersAPI
     {
         private readonly ModContext owner;
         private readonly Action<HazardTimer> execute;
-        private readonly Random random;
+        internal readonly Random random;
         private readonly IDisposable registration;
-        private readonly float interval, cooldown, chance;
+        internal readonly float interval, cooldown, chance;
+        /// <summary>One-based registration number for this content ID in the current mission.</summary>
+        public int Sequence { get; internal set; }
         public string Id { get; }
         public float Remaining { get; private set; }
         public int Checks { get; private set; }
@@ -32,6 +34,13 @@ namespace DuskersAPI
             Remaining = delay;
             random = new Random(owner.Seed(name, seed));
             registration = owner.OnDispose(() => IsCancelled = true);
+        }
+
+        internal void Restore(float remaining, int checks, int occurrences)
+        {
+            Remaining = remaining;
+            Checks = checks;
+            Occurrences = occurrences;
         }
 
         internal void Tick(float elapsed)
@@ -59,12 +68,17 @@ namespace DuskersAPI
     {
         private static readonly List<HazardTimer> timers = new List<HazardTimer>();
 
+        private static readonly Dictionary<string, int> sequence = new Dictionary<string, int>(StringComparer.Ordinal);
+        public static HazardTimer[] Scheduled => timers.FindAll(t => !t.IsCancelled).ToArray();
+
         public static HazardTimer Schedule(ModContext owner, string name, Action<HazardTimer> execute, float delay,
             float interval = 0, float chance = 1, float cooldown = 0, int seed = 0)
         {
             if (owner == null) throw new ArgumentNullException(nameof(owner));
             if (!Mission.IsCurrent) throw new InvalidOperationException("Schedule in a loaded mission.");
             var timer = new HazardTimer(owner, name, execute, delay, interval, chance, cooldown, seed);
+            sequence.TryGetValue(timer.Id, out int last);
+            timer.Sequence = sequence[timer.Id] = checked(last + 1);
             timers.Add(timer);
             return timer;
         }
@@ -84,6 +98,7 @@ namespace DuskersAPI
         {
             foreach (var timer in timers) timer.Dispose();
             timers.Clear();
+            sequence.Clear();
         }
     }
 }

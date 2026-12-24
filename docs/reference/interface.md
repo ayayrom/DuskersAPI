@@ -157,11 +157,17 @@ public static class Dialogs
     public static ActionResult Ask(ModContext owner, string title, string message,
         Action<DialogAnswer> callback, ModalWindowType kind = ModalWindowType.YesNo,
         string initial = "");
+    // Focus a single-line text field, including at the main menu. The filter runs on initial,
+    // typed, pasted and submitted text. Only an OK answer contains input. Passwords use a blank
+    // placeholder.
+    public static ActionResult Prompt(ModContext owner, string title, string message,
+        Action<DialogAnswer> callback, int characterLimit = 128, bool password = false,
+        string initial = "", Func<char, bool> accepts = null);
     public static ActionResult Warn(string title, string message);
 }
 ```
 
-[Dialogs.cs](../../src/UI/Dialogs.cs)
+[Dialogs.cs](../../src/UI/Dialogs.cs) · [InputPrompt.cs](../../src/UI/InputPrompt.cs)
 
 ## DialogAnswer
 

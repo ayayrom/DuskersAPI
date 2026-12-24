@@ -96,22 +96,36 @@ namespace DuskersAPI
         internal static string NewName() => DateTime.UtcNow.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)
             + "-" + Guid.NewGuid().ToString("N").Substring(0, 8);
 
+        // Dated backups and session slots can push records beyond Unity Mono's
+        // Windows path limit. Use extended paths only for filesystem calls.
+        internal static string FileSystemPath(string path)
+        {
+            if (path.Length < 248 || Path.DirectorySeparatorChar != '\\' ||
+                path.StartsWith(@"\\?\", StringComparison.Ordinal)) return path;
+            string absolute = Path.GetFullPath(path);
+            return absolute.StartsWith(@"\\", StringComparison.Ordinal)
+                ? @"\\?\UNC\" + absolute.Substring(2) : @"\\?\" + absolute;
+        }
+
         internal static void CopyDirectory(string source, string destination)
         {
+            source = FileSystemPath(source);
+            destination = FileSystemPath(destination);
             if (Directory.Exists(destination)) throw new IOException("Backup path already exists: " + destination);
             Directory.CreateDirectory(destination);
             foreach (string entry in Directory.GetFileSystemEntries(source))
             {
-                RejectLink(entry);
-                string copy = Path.Combine(destination, Path.GetFileName(entry));
-                if (Directory.Exists(entry)) CopyDirectory(entry, copy);
-                else File.Copy(entry, copy);
+                string input = FileSystemPath(entry);
+                RejectLink(input);
+                string copy = FileSystemPath(Path.Combine(destination, Path.GetFileName(entry)));
+                if (Directory.Exists(input)) CopyDirectory(input, copy);
+                else File.Copy(input, copy);
             }
         }
 
         internal static void RejectLink(string path)
         {
-            if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+            if ((File.GetAttributes(FileSystemPath(path)) & FileAttributes.ReparsePoint) != 0)
                 throw new IOException("Cannot back up a linked file or folder: " + path);
         }
     }

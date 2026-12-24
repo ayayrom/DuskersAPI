@@ -65,6 +65,7 @@ namespace DuskersAPI
             out DamageHit __state)
         {
             __state = null;
+            if (!Simulation.Runs(SimulationSystem.Combat)) return false;
             if (notifying || (Combat.BeforeDamage.Count == 0 && Combat.AfterDamage.Count == 0 &&
                 Combat.Destroyed.Count == 0 && Combat.Pending == null) ||
                 !World.IsLoaded) return true;

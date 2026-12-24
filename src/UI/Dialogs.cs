@@ -27,7 +27,7 @@ namespace DuskersAPI
         internal DialogAnswer(ModalWindowResult button, string input) { Button = button; Input = input; }
     }
 
-    public static class Dialogs
+    public static partial class Dialogs
     {
         public static GameEvent<DialogRequest> Opening { get; } = new GameEvent<DialogRequest>("dialog.opening");
         public static GameEvent<ModalWindowResult> Answered { get; } = new GameEvent<ModalWindowResult>("dialog.answered");
@@ -64,9 +64,15 @@ namespace DuskersAPI
     {
         private static bool Prefix(string __0, string __1, ModalWindowType __2, ModalWindowResultDelegate __3)
         {
-            if (!GameThread.IsCurrent || Dialogs.Opening.Count == 0) return true;
+            if (!GameThread.IsCurrent) return true;
+            if (Dialogs.Opening.Count == 0)
+            {
+                InputPrompt.Replacing(__3);
+                return true;
+            }
             var request = new DialogRequest(__0, __1, __2, __2 == ModalWindowType.OK && __3 == null);
             Dialogs.Opening.Raise(request);
+            if (!request.Suppressed) InputPrompt.Replacing(__3);
             return !request.Suppressed;
         }
     }

@@ -13,7 +13,8 @@ the [loader configuration](../INSTALL.md#1-set-up-the-loader) first.
 
 ## Choose the right build
 
-For a mod built against 1.0.0, install `DuskersAPI-1.0.0.zip`. Use its
+The [multiplayer hooks](multiplayer.md) require DuskersAPI 1.1.0. Mods
+built against 1.0.0 can also use `DuskersAPI-1.1.0.zip`. Install its
 plugin and patcher together. Open **F3** to confirm the version. Early
 development builds shared the number 0.2.1 even when they exposed different
 features. None satisfies a 1.0.0 dependency.

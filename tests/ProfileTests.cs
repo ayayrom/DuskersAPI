@@ -165,6 +165,7 @@ static class ProfileTests
             Invoke(api, "Start");
             LifecycleTests.Start();
             StorageTests.Run(root);
+            MultiplayerTests.Profiles(root);
             if (Application.QuitRequested) throw new Exception("Exited after a successful backup");
             // Older plugins may still call Enable after DuskersAPI has loaded.
             ModdedRun.Enable();

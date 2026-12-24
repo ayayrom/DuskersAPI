@@ -13,7 +13,7 @@ static class RunnerTests
     internal static void Run()
     {
         var suite = Scenario.Parse(new[] { "--suite" });
-        Check(suite.Length == 28 && suite.Select(s => s.Label).Distinct().Count() == suite.Length,
+        Check(suite.Length == 29 && suite.Select(s => s.Label).Distinct().Count() == suite.Length,
             "Missing or duplicated integration plan");
         Check(suite.Count(s => s.ApiOnly) == 4 && suite.Count(s => !s.Patcher) == 2 &&
             suite.Count(s => s.Reload) == 4 && suite.Count(s => s.Restore) == 1 &&

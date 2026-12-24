@@ -1,5 +1,15 @@
 # DuskersAPI changelog
 
+## 1.1.0
+
+- Added [multiplayer hooks](docs/multiplayer.md) for session profiles,
+  shared generation, independent drone steering and simulation control.
+- Added stable mission identities and versioned checkpoints for live
+  entities, routes, equipment, projectiles, pending events and mod state.
+- Added opt-in mod compatibility declarations and campaign content sync.
+- Exposed native navigation and fleet requests, terminal output, effects
+  and projectile launches. Added validated, masked input prompts.
+
 ## 1.0.0
 
 The first stable API for mods targeting Duskers 1.205 on Windows x86.

@@ -1,7 +1,7 @@
 <Project>
   <!-- The API, profile patcher and portable plugin build share this version. -->
   <PropertyGroup>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
   </PropertyGroup>
 
   <!-- BepInPlugin requires a compile-time string. Keep it in sync with the DLL. -->

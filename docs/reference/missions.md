@@ -109,6 +109,9 @@ public static class MissionControl
     public static GameEvent<MissionSummary> Completed { get; }
     public static GameEvent<ExitRequest> ExitRequested { get; }
     public static GameEvent<MissionSummary> Exiting { get; }
+    // Cancel generation to display a briefing supplied by the host. When rebuilding an already
+    // running mission, call CompleteBriefing instead of displaying another log.
+    public static GameEvent<Cancellable> GeneratingBriefing { get; }
     public static bool IsPaused { get; }
     public static MissionSummary Last { get; }
     public static string Scene { get; }
@@ -117,6 +120,9 @@ public static class MissionControl
 
     // Return to the main menu without requesting salvage.
     public static ActionResult Abort(string reason = null);
+    // Finish the opening overlay after skipping log generation. Refuses visible logs and unrelated
+    // menus.
+    public static ActionResult CompleteBriefing();
     // Run the game's exit command with warnings and confirmation prompts intact.
     public static ActionResult Extract();
     public static ActionResult Pause();

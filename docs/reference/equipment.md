@@ -172,7 +172,7 @@ public sealed class Loadout
 }
 ```
 
-[EquipmentClock.cs](../../src/Content/EquipmentClock.cs) · [Loadout.cs](../../src/Content/Loadout.cs) · [UpgradeActions.cs](../../src/Content/UpgradeActions.cs)
+[EquipmentClock.cs](../../src/Content/EquipmentClock.cs) · [Loadout.cs](../../src/Content/Loadout.cs) · [SharedContent.cs](../../src/Content/SharedContent.cs) · [UpgradeActions.cs](../../src/Content/UpgradeActions.cs)
 
 ## ModItem
 

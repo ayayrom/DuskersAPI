@@ -118,8 +118,11 @@ namespace DuskersAPI
     [HarmonyPatch(typeof(GalaxyMapManager), "TravelToDungeon", new[] { typeof(bool) })]
     internal static class VisitPatch
     {
-        private static bool Prefix(GalaxyMapManager __instance, out TravelPlan __state) =>
-            Travel.Before(__instance, false, out __state);
+        private static bool Prefix(GalaxyMapManager __instance, bool __runOriginal, out TravelPlan __state)
+        {
+            __state = null;
+            return __runOriginal && Travel.Before(__instance, false, out __state);
+        }
         private static void Postfix(TravelPlan __state) => Travel.After(__state);
         private static void Finalizer(Exception __exception) { if (__exception != null) Travel.Abort(); }
     }
@@ -127,8 +130,11 @@ namespace DuskersAPI
     [HarmonyPatch(typeof(GalaxyMapManager), "TravelToStarSystem")]
     internal static class JumpPatch
     {
-        private static bool Prefix(GalaxyMapManager __instance, out TravelPlan __state) =>
-            Travel.Before(__instance, true, out __state);
+        private static bool Prefix(GalaxyMapManager __instance, bool __runOriginal, out TravelPlan __state)
+        {
+            __state = null;
+            return __runOriginal && Travel.Before(__instance, true, out __state);
+        }
         private static void Postfix(TravelPlan __state) => Travel.After(__state);
         private static void Finalizer(Exception __exception) { if (__exception != null) Travel.Abort(); }
     }

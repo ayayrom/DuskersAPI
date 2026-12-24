@@ -71,7 +71,7 @@ namespace DuskersAPI
             var field = typeof(GlobalSettings.Constants).GetField("GAME_VERSION");
             GameVersion = field == null ? "unknown" :
                 ((float)field.GetRawConstantValue()).ToString("0.000", CultureInfo.InvariantCulture);
-            features.UnionWith(new[] { "missions", "terminal", "storage", "events", "scheduler", "content" });
+            features.UnionWith(new[] { "missions", "terminal", "storage", "events", "scheduler", "content", "multiplayer" });
         }
 
         internal static void Install(Harmony harmony, string feature, params Type[] patches)

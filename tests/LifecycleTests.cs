@@ -47,6 +47,7 @@ static class LifecycleTests
         TranslationTests.Run(first);
         BoardTests.Run(first);
         EquipmentTests.Run(first, second);
+        MultiplayerTests.Contracts(first, second);
         var service = new object();
         Services.Provide(second, "demo", service);
         Check(Services.Find<object>("test.b:demo") == service && Services.Find<string>("test.b:demo") == null,
@@ -88,9 +89,10 @@ static class LifecycleTests
         var broken = Mods.Register(Component("broken"), start: m =>
         {
             Services.Provide(m, "demo", service);
+            Multiplayer.Register(m);
             throw new Exception("Initialization failed");
         });
-        Check(broken.IsDisposed && Mods.Find("broken") == null && Services.Count == 0 && errors.Count == 2,
+        Check(broken.IsDisposed && Multiplayer.Find("broken") == null && Mods.Find("broken") == null && Services.Count == 0 && errors.Count == 2,
             "Startup failure leaked registrations");
         Api.MeasureHandlers = Api.TraceEvents = false;
         Mission.ReportError = old;

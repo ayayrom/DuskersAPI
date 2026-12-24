@@ -37,10 +37,10 @@ namespace DuskersAPI
         private static string FilePath(string root, string address)
         {
             ProfileMods.RejectLink(root);
-            string folder = Path.Combine(root, "ModData");
+            string folder = ProfileMods.FileSystemPath(Path.Combine(root, "ModData"));
             Directory.CreateDirectory(folder);
             ProfileMods.RejectLink(folder);
-            string path = Path.Combine(folder, address + ".dat");
+            string path = ProfileMods.FileSystemPath(Path.Combine(folder, address + ".dat"));
             foreach (string file in new[] { path, path + ".prev", path + ".pending" })
                 if (File.Exists(file) || Directory.Exists(file)) ProfileMods.RejectLink(file);
             return path;

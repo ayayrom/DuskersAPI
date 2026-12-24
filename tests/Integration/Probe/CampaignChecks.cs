@@ -30,6 +30,11 @@ public sealed partial class Probe
         {
             case 0:
                 if (MainMenu.Instance == null || MenuPanelUI.Instance == null || frames < 80) return;
+                if (scenario == "campaign-cooperation")
+                {
+                    StartSharedCampaign();
+                    break;
+                }
                 GameSaveFile.Save("WS_NEVRVWD_TUT", true);
                 GameSaveFile.Save("VIEWED_TUT", true);
                 if (scenario.StartsWith("campaign-records"))
@@ -118,6 +123,7 @@ public sealed partial class Probe
                     return;
                 }
                 if (scenario == "campaign-boarding") CheckSurvey(map.SelectedDungeon);
+                if (scenario == "campaign-cooperation") CheckSharedMap();
                 Ok(Boarding.Open(), "boarding panel");
                 break;
             case 2:
@@ -148,10 +154,18 @@ public sealed partial class Probe
                     CheckRoster(player);
                     break;
                 }
+                if (scenario == "campaign-cooperation") CheckSharedBoard(map.SelectedDungeon);
                 Ok(Boarding.Ready(), "board");
                 break;
             case 3:
                 if (Mission.Current == null || ConsoleWindow3.Instance == null || frames < 120) return;
+                if (scenario == "campaign-cooperation")
+                {
+                    Check(briefings == 1, "suppress opening log");
+                    Ok(MissionControl.CompleteBriefing(), "finish suppressed briefing");
+                    Check(!MissionControl.CompleteBriefing().Succeeded && !GlobalSettings.ShowingGameOverlayWindow,
+                        "duplicate briefing completion");
+                }
                 if (!Mission.Current.HasStarted) Ok(MissionControl.Start(true), "mission start");
                 if (scenario == "campaign" && (frames < 320 || !CheckRevisit())) return;
                 break;
@@ -159,6 +173,12 @@ public sealed partial class Probe
                 if (Mission.Current == null || !Mission.Current.HasStarted || frames < 250) return;
                 Log("boarded " + Mission.Current.Rooms.Count + " rooms " + Mission.Current.Drones.Count + " drones");
                 CheckMission();
+                if (scenario == "campaign-cooperation")
+                {
+                    SpawnForCheckpoint();
+                    phase = 118;
+                    break;
+                }
                 if (scenario == "campaign-allocations")
                 {
                     CheckAllocations();
@@ -314,6 +334,18 @@ public sealed partial class Probe
                 break;
             case 41:
                 if (frames < 30) return;
+                Finish("PASS");
+                return;
+            case 119:
+                if (frames < 8) return; // Native brains are initialized in Start.
+                CaptureSharedMission();
+                break;
+            case 120:
+                if (frames < 20) return;
+                CheckReplica();
+                break;
+            case 121:
+                if (!CheckResumedShot()) return;
                 Finish("PASS");
                 return;
             case 110:

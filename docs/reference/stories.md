@@ -28,7 +28,7 @@ public static class Stories
 }
 ```
 
-[Stories.cs](../../src/Content/Stories.cs) · [Journal.cs](../../src/Gameplay/Journal.cs)
+[SharedContent.cs](../../src/Content/SharedContent.cs) · [Stories.cs](../../src/Content/Stories.cs) · [Journal.cs](../../src/Gameplay/Journal.cs)
 
 ## StoryArc
 

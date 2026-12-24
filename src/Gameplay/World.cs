@@ -9,6 +9,7 @@ namespace DuskersAPI
     {
         private readonly T native;
         public int InstanceId { get; }
+        public EntityKey Key => IsCurrent ? MissionEntities.Identify(native) : null;
         public string MissionId { get; }
 
         internal MissionObject(T value)

@@ -1,4 +1,4 @@
-# Install DuskersAPI 1.0.0 with Proton or Steam Deck
+# Install DuskersAPI 1.1.0 with Proton or Steam Deck
 
 Use this download when Steam launches the Windows game through Proton.
 If you see `Duskers_linux.x86_64` or `Duskers_linux.x86` and are running the
@@ -17,7 +17,7 @@ Extract the release archive outside the game folder.
    If you already have that loader, keep it and check `[Preloader.Entrypoint]`
    in `BepInEx/config/BepInEx.cfg`. It needs `Assembly = UnityEngine.dll`,
    `Type = MonoBehaviour` and `Method = .cctor`.
-2. Merge `BepInEx` from `DuskersAPI-1.0.0.zip` into the game folder. The
+2. Merge `BepInEx` from `DuskersAPI-1.1.0.zip` into the game folder. The
    plugin and profile patcher belong in `BepInEx/plugins/DuskersAPI` and
    `BepInEx/patchers/DuskersAPI` respectively.
 
@@ -31,7 +31,7 @@ WINEDLLOVERRIDES="winhttp=n,b" %command%
 ```
 
 Start Duskers from Steam. Check **F3** at the main menu for **Modded profile**
-and **DuskersAPI 1.0.0** before opening a campaign. On Steam Deck, assign
+and **DuskersAPI 1.1.0** before opening a campaign. On Steam Deck, assign
 F3 to a back button in Steam Input or use an external keyboard.
 If the menu is missing, check `BepInEx/LogOutput.log` and the
 [BepInEx Proton guide](https://docs.bepinex.dev/articles/advanced/proton_wine.html).

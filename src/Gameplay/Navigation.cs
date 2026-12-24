@@ -65,7 +65,7 @@ namespace DuskersAPI
         }
     }
 
-    public static class Navigation
+    public static partial class Navigation
     {
         public static GameEvent<RouteCost> EdgeCost { get; } = new GameEvent<RouteCost>("route.cost");
         public static GameEvent<DroneCollision> Collision { get; } = new GameEvent<DroneCollision>("route.collision");
@@ -73,6 +73,22 @@ namespace DuskersAPI
         public static GameEvent<DroneHandle> Blocked { get; } = new GameEvent<DroneHandle>("route.blocked");
 
         public static Waypoint[] Waypoints => World.IsLoaded ? NavigationHelper.GetWaypoints().ToArray() : new Waypoint[0];
+
+        /// <summary>Resolve a route point by its map coordinates, including auxiliary door points
+        /// created after the game builds its waypoint list. Returns null when no point matches.</summary>
+        public static Waypoint FindWaypoint(Vector2 position, WaypointTypeEnum? kind = null)
+        {
+            if (!World.IsLoaded || !World.Finite(position.x) || !World.Finite(position.y)) return null;
+            bool Matches(Waypoint p) => p != null && (!kind.HasValue || p.WaypointType == kind.Value) &&
+                ((Vector2)p.transform.position - position).sqrMagnitude < 0.0001f;
+            foreach (var node in NavigationHelper.GetWaypoints())
+            {
+                if (node == null) continue;
+                if (Matches(node)) return node;
+                if (Matches(node.AuxWaypoint)) return node.AuxWaypoint;
+            }
+            return null;
+        }
 
         public static Waypoint[] Path(RoomHandle from, RoomHandle to, bool allowClosedDoors = false)
         {
@@ -104,14 +120,7 @@ namespace DuskersAPI
                 var drone = Drone.Native;
                 State = drone.brain.StateNavigatingPath;
                 var stop = Stops[Index];
-                if (stop.Point.HasValue)
-                {
-                    var marker = new GameObject("DuskersAPI destination") { hideFlags = HideFlags.HideAndDontSave };
-                    marker.transform.position = stop.Point.Value;
-                    Marker = marker.AddComponent<Waypoint>();
-                    Marker.Room = stop.Room.Native;
-                    Marker.WaypointType = WaypointTypeEnum.Temp;
-                }
+                Marker = CreateMarker(stop);
                 drone.ClearBraking();
                 issuing = drone;
                 try { drone.NavigateTo(stop.Room.Native); }

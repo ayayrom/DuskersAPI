@@ -65,7 +65,7 @@ On Windows, look for `whereis returned two native console replies`,
 ### Choose a different test
 
 Replace `--examples` with `--list` to see valid combinations. Use `--suite`
-for all 28 scenarios or choose one. For example, the last command below
+for all 29 scenarios or choose one. For example, the last command below
 tests a campaign with a generated ship and a backup restore.
 
 ```sh
@@ -101,6 +101,7 @@ For the following checks, add **one** option after `--campaign-only`.
 | `--screens`, `--views`, `--assets` | Panels, cameras, signal loss, graphics, audio and cleanup |
 | `--drops`, `--abilities` | Deployed devices and drone upgrades |
 | `--systems` | Ship systems with one of `--cannon`, `--soder`, `--overload` or `--collector` |
+| `--cooperation` | [Session slots, steering, action vetoes, prompts, simulation suspension and mission recovery](multiplayer.md) |
 | `--allocations` | [Memory checks](#memory-checks) |
 
 ### Host setup

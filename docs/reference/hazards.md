@@ -16,6 +16,7 @@ public static class Hazards
     public static GameEvent<RoomHandle> Impact { get; }
     public static BaseGameEvent[] NativeEvents { get; }
     public static GameEvent<RadiationRequest> Radiating { get; }
+    public static HazardTimer[] Scheduled { get; }
 
     public static ActionResult Debris(RoomHandle room, string model, Vector2 at, Vector2 velocity,
         out GameObject debris);
@@ -23,13 +24,14 @@ public static class Hazards
     public static string[] DebrisModels();
     public static HazardTimer Schedule(ModContext owner, string name, Action<HazardTimer> execute,
         float delay, float interval = 0, float chance = 1, float cooldown = 0, int seed = 0);
+    public static bool SupportsCheckpoint(Type nativeEvent);
     public static ActionResult Trigger(BaseGameEvent hazard);
     public static ActionResult Tune(BaseGameEvent hazard, float chance, float interval,
         float cooldown, bool once = false);
 }
 ```
 
-[HazardTimer.cs](../../src/Content/HazardTimer.cs) · [EnvironmentalEvents.cs](../../src/Gameplay/EnvironmentalEvents.cs) · [Hazards.cs](../../src/Gameplay/Hazards.cs)
+[HazardTimer.cs](../../src/Content/HazardTimer.cs) · [EnvironmentalEvents.cs](../../src/Gameplay/EnvironmentalEvents.cs) · [Hazards.cs](../../src/Gameplay/Hazards.cs) · [TimerCheckpoint.cs](../../src/Simulation/TimerCheckpoint.cs)
 
 ## HazardChange
 
@@ -56,6 +58,8 @@ public sealed class HazardTimer : IDisposable
     public bool IsCancelled { get; }
     public int Occurrences { get; }
     public float Remaining { get; }
+    // One-based registration number for this content ID in the current mission.
+    public int Sequence { get; }
 
     public void Dispose();
 }

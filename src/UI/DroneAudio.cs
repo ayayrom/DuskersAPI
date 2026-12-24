@@ -68,7 +68,7 @@ namespace DuskersAPI
             MicrophoneFaults.Restore(drone));
     }
 
-    internal static class MicrophoneFaults
+    internal static partial class MicrophoneFaults
     {
         private sealed class Fault
         {

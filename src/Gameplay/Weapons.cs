@@ -191,7 +191,7 @@ namespace DuskersAPI
                 if (shot.Distance >= spec.Range || shot.Velocity.sqrMagnitude <= 0) shot.Result = ShotResult.OutOfRange;
                 return;
             }
-            if (UnityEngine.Random.Range(0, 100) >= spec.Accuracy)
+            if (MissionRolls.Integer(0, 100) >= spec.Accuracy)
             {
                 shot.Result = ShotResult.Missed;
                 if (Alive(shot.Source)) shot.Source.MissedTarget(shot.Collision, spec.Damage);
@@ -222,6 +222,6 @@ namespace DuskersAPI
     internal static class FlightPatch
     {
         private static bool Prefix(Projectile __instance, ref ProjectileStateEnum ____state) =>
-            Combat.Simulate(__instance, ref ____state);
+            Simulation.Runs(SimulationSystem.Projectiles) && Combat.Simulate(__instance, ref ____state);
     }
 }

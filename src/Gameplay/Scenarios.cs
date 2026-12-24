@@ -144,9 +144,10 @@ namespace DuskersAPI
     [HarmonyPatch(typeof(GalaxyMapManager), "ReadyButtonPressed")]
     internal static class ChooseEncounterPatch
     {
-        private static bool Prefix()
+        private static bool Prefix(bool __runOriginal)
         {
-            if (!Boarding.Allow()) return false;
+            if (!__runOriginal || !Boarding.Allow() ||
+                !NativeActions.Allow(NavigationAction.Launch, GalaxyMapManager.Instance, null)) return false;
             Choose();
             return true;
         }

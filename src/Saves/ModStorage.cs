@@ -13,6 +13,7 @@ namespace DuskersAPI
         private static readonly Dictionary<string, StorageRecord> mission = new Dictionary<string, StorageRecord>();
         private static readonly HashSet<string> migrating = new HashSet<string>();
         private readonly string root;
+        private readonly int generation = ModdedRun.Generation;
         public string OwnerId { get; }
         public SaveScope Scope { get; }
         public string ScopeId { get; }
@@ -46,7 +47,8 @@ namespace DuskersAPI
             }
         }
 
-        public bool IsCurrent => ModdedRun.ProfileDirectory == root && CurrentId() == ScopeId;
+        public bool IsCurrent => generation == ModdedRun.Generation && ModdedRun.ProfileDirectory == root &&
+            CurrentId() == ScopeId;
 
         private string Address(string key)
         {

@@ -114,7 +114,7 @@ namespace DuskersAPI
 
         internal static void Configure(DungeonGenerator generator, ref int width, ref int height)
         {
-            if (Configuring.Count == 0 && Populating.Count == 0) return;
+            if (Configuring.Count == 0 && Populating.Count == 0 && !Determinism.Active) return;
             // DungeonManager.Awake runs after the map has closed and before
             // Mission has a live snapshot. Cargo.Player is unavailable here.
             var ship = GlobalSettings.GameState?.ThePlayer?.CurrentDockedDungeon;
@@ -124,6 +124,7 @@ namespace DuskersAPI
             // use its normal randomness instead of repeating the same failure.
             if (active != null) { Reset(); return; }
             var rules = active = new ShipRules(ship, width, height);
+            Determinism.Configure(rules);
             Configuring.Raise(rules);
             width = rules.Width;
             height = rules.Height;
@@ -149,6 +150,7 @@ namespace DuskersAPI
             {
                 int seed = rules.LayoutSeed.Value;
                 UnityEngine.Random.seed = seed;
+                if (Determinism.Active) restore.Add(Determinism.Place(generator, seed));
                 var stream = new Random(seed);
                 Set(() => DungeonGenerator.SeedPowerInlet, v => DungeonGenerator.SeedPowerInlet = v, stream);
                 Set(() => DungeonGenerator.SeedDoors, v => DungeonGenerator.SeedDoors = v, stream);

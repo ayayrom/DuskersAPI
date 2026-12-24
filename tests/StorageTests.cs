@@ -53,6 +53,23 @@ static class StorageTests
         Reject<InvalidDataException>(() => data.Write(key, "must not overwrite"));
         Check(File.ReadAllText(file) == "corrupt", "Overwrote damaged files");
 
+        // A full session slot path can fit the record but exceed Mono's limit
+        // with the pending and backup suffixes. Keep both generations usable.
+        string longRoot = Path.Combine(root, new string('s', Math.Max(1, 179 - root.Length)));
+        Directory.CreateDirectory(longRoot);
+        var address = StorageRecord.Address(owner, SaveScope.Profile, "profile", key);
+        var longFile = Path.Combine(longRoot, "ModData", address + ".dat");
+        new StorageRecord(1, "old").Save(longRoot, address);
+        new StorageRecord(1, "new").Save(longRoot, address);
+        Check(File.Exists(longFile + ".prev") &&
+            StorageRecord.Load(longRoot, address).Value == "new", "Long session record");
+        File.WriteAllText(longFile, "damaged");
+        Check(StorageRecord.Load(longRoot, address).Value == "old", "Long session backup");
+        File.Move(longFile, longFile + ".pending");
+        var moved = Path.Combine(root, "moved");
+        Directory.Move(longRoot, moved);
+        Check(StorageRecord.Load(moved, address).Value == "old", "Moved pending session record");
+
         var game = GameSaveFile.Instance = new GameSaveFile();
         var universe = UniverseSaveFile.Instance = new UniverseSaveFile();
         Campaign.Identify(universe);

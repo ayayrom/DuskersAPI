@@ -135,7 +135,7 @@ namespace DuskersAPI
             var roll = new RecoveryRoll();
             ShipSystems.Recovering.Raise(roll);
             if (!roll.Chance.HasValue || !ItemSpec.Valid(roll.Chance.Value) || roll.Chance.Value > 1) return true;
-            __result = roll.Chance.Value == 1 || UnityEngine.Random.value < roll.Chance.Value;
+            __result = roll.Chance.Value == 1 || MissionRolls.Unit() < roll.Chance.Value;
             return false;
         }
     }

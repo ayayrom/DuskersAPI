@@ -21,6 +21,7 @@ public static class Terminal
     public static int FontSize { get; }
     public static string[] History { get; }
     public static string InputText { get; }
+    public static GameEvent<TerminalOutput> Output { get; }
     public static string PendingConfirmation { get; }
     public static GameEvent<Prediction> Predicting { get; }
     public static string PredictionText { get; }
@@ -45,7 +46,7 @@ public static class Terminal
 }
 ```
 
-[Terminal.cs](../../src/Commands/Terminal.cs) · [Prediction.cs](../../src/UI/Prediction.cs) · [TerminalControl.cs](../../src/UI/TerminalControl.cs)
+[Terminal.cs](../../src/Commands/Terminal.cs) · [Prediction.cs](../../src/UI/Prediction.cs) · [TerminalControl.cs](../../src/UI/TerminalControl.cs) · [TerminalOutput.cs](../../src/UI/TerminalOutput.cs)
 
 ## CommandContext
 

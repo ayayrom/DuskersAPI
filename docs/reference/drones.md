@@ -56,6 +56,7 @@ public abstract class MissionObject<T> where T : UnityEngine.Object
 {
     public int InstanceId { get; }
     public bool IsCurrent { get; }
+    public EntityKey Key { get; }
     public string MissionId { get; }
     // Advanced access. Never cache this object across scene changes.
     public T Native { get; }
@@ -198,12 +199,19 @@ public static class Navigation
     public static GameEvent<RouteCost> EdgeCost { get; }
     public static Waypoint[] Waypoints { get; }
 
+    // Resolve a route point by its map coordinates, including auxiliary door points created after
+    // the game builds its waypoint list. Returns null when no point matches.
+    public static Waypoint FindWaypoint(Vector2 position, WaypointTypeEnum? kind = null);
     public static Waypoint[] Path(RoomHandle from, RoomHandle to, bool allowClosedDoors = false);
     public static Waypoint[] Path(Waypoint start, Waypoint end, bool allowClosedDoors = false);
+    public static RouteQueue QueueFor(DroneHandle drone);
+    // Reattach a validated queue without issuing another order. Pass null to clear it. Returns the
+    // temporary point waypoint for the first leg, if one was required.
+    public static Waypoint RestoreQueue(DroneHandle drone, RouteQueue queue);
 }
 ```
 
-[Navigation.cs](../../src/Gameplay/Navigation.cs)
+[Navigation.cs](../../src/Gameplay/Navigation.cs) · [RouteCheckpoint.cs](../../src/Simulation/RouteCheckpoint.cs)
 
 ## RouteStop
 
