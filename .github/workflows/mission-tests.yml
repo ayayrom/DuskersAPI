@@ -47,5 +47,7 @@ jobs:
     permissions:
       contents: write
     uses: ./.github/workflows/release.yml
+    secrets:
+      DUSKERS_INPUTS_KEY: ${{ secrets.DUSKERS_INPUTS_KEY }}
     with:
       publish_current: ${{ inputs.publish_current == true }}

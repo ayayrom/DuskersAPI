@@ -2,6 +2,9 @@ name: Build and publish a version
 
 on:
   workflow_call:
+    secrets:
+      DUSKERS_INPUTS_KEY:
+        required: true
     inputs:
       publish_current:
         type: boolean
@@ -96,6 +99,15 @@ jobs:
           ref: ${{ github.sha }}
           path: CoopPlay
           persist-credentials: false
+      - name: Require the release environment deploy key
+        shell: bash
+        env:
+          HAS_INPUTS_KEY: ${{ secrets.DUSKERS_INPUTS_KEY != '' }}
+        run: |
+          if [[ "$HAS_INPUTS_KEY" != true ]]; then
+            echo "::error::Configure DUSKERS_INPUTS_KEY in the release environment."
+            exit 1
+          fi
       - name: Fetch private compiler inputs
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
