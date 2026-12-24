@@ -16,6 +16,28 @@ patcher, three optional mods, project templates and checksums.
 Manual Windows installation has been tested in the game. Other platforms
 and mod-manager installs still need live verification.
 
+## Automatic GitHub releases
+
+Increase `<Version>` in [DuskersAPI.Version.props](../build/DuskersAPI.Version.props)
+and push to `main`. After [Mission tests](../.github/workflows/mission-tests.yml)
+pass, GitHub compares the versions before and after the whole push. A higher
+`major.minor.patch` builds the four downloads above and `SHA256SUMS.txt`,
+tags the tested commit with the version number (no `v` prefix) and publishes
+a GitHub release with generated notes. An unchanged version skips packaging.
+A decrease fails the release check. Existing releases are left alone.
+
+For a preview, open **Actions → Mission tests → Run workflow** on `main`
+and leave the publish box unchecked. GitHub builds and checks the archives
+without creating a tag or release. Check the box only to publish the current
+untagged version, for example after an interrupted build. Review any existing
+tag or draft before retrying.
+
+The shared [release workflow](../.github/workflows/release.yml) builds on a
+GitHub-hosted Windows runner. Its `release` environment is limited to `main`.
+The `DUSKERS_INPUTS_KEY` deploy key reads a pinned private checkout of
+compiler references. Pull requests only run the portable tests. Only the
+publish job has write access to repository contents.
+
 ## Build all platforms
 
 Use the .NET 10 SDK and a local copy of Duskers with BepInEx 5.4.23.6.
