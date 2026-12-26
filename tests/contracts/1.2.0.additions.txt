@@ -1,0 +1,98 @@
+DuskersAPI.DeviceHandle.Stun(Single seconds) : DuskersAPI.ActionResult
+DuskersAPI.DeviceHandle.get_IsKnown() : Boolean
+DuskersAPI.DeviceHandle.get_IsStunned() : Boolean
+DuskersAPI.DeviceHandle.get_StunRemaining() : Single
+DuskersAPI.DeviceHandle.get_WasScanned() : Boolean
+DuskersAPI.DroneHandle.GatherAll() : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Interface(Boolean enabled) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.Pry(DuskersAPI.DoorHandle door, Boolean allowVacuum [Optional] = false) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.QueueOrders(DuskersAPI.DroneOrder[] orders) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.SwapUpgrade(Int32 slot, DuskersAPI.DroneHandle other, Int32 otherSlot) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.TeleportDevice(DuskersAPI.DeployableHandle device, DuskersAPI.RoomHandle destination, DuskersAPI.DeployableHandle& placed [Out]) : DuskersAPI.ActionResult
+DuskersAPI.DroneHandle.get_IsGathering() : Boolean
+DuskersAPI.DroneHandle.get_IsPumpingFuel() : Boolean
+DuskersAPI.DroneHandle.get_PendingOrders() : DuskersAPI.DroneOrder[]
+DuskersAPI.DroneHandle.get_PendingTransport() : DuskersAPI.RoomHandle
+DuskersAPI.DroneHandle.get_TeleportReady() : Boolean
+DuskersAPI.DroneOrder.GatherAll() : DuskersAPI.DroneOrder [Static]
+DuskersAPI.DroneOrder.Generator(Boolean enabled) : DuskersAPI.DroneOrder [Static]
+DuskersAPI.DroneOrder.Interface(Boolean enabled) : DuskersAPI.DroneOrder [Static]
+DuskersAPI.DroneOrder.Navigate(DuskersAPI.RoomHandle room, Single doorTimeout [Optional] = Single 0x00000000) : DuskersAPI.DroneOrder [Static]
+DuskersAPI.DroneOrder.Pry(DuskersAPI.DoorHandle door, Boolean allowVacuum [Optional] = false) : DuskersAPI.DroneOrder [Static]
+DuskersAPI.DroneOrder.ReleaseTow() : DuskersAPI.DroneOrder [Static]
+DuskersAPI.DroneOrder.ScanSalvage() : DuskersAPI.DroneOrder [Static]
+DuskersAPI.DroneOrder.Tow(ITowItem target) : DuskersAPI.DroneOrder [Static]
+DuskersAPI.DroneOrder.get_Kind() : DuskersAPI.DroneOrderKind
+DuskersAPI.DroneOrderKind.GatherAll : DuskersAPI.DroneOrderKind [Static, Literal] = Int32 0x01000000
+DuskersAPI.DroneOrderKind.Generator : DuskersAPI.DroneOrderKind [Static, Literal] = Int32 0x02000000
+DuskersAPI.DroneOrderKind.Interface : DuskersAPI.DroneOrderKind [Static, Literal] = Int32 0x03000000
+DuskersAPI.DroneOrderKind.Navigate : DuskersAPI.DroneOrderKind [Static, Literal] = Int32 0x00000000
+DuskersAPI.DroneOrderKind.Pry : DuskersAPI.DroneOrderKind [Static, Literal] = Int32 0x04000000
+DuskersAPI.DroneOrderKind.ReleaseTow : DuskersAPI.DroneOrderKind [Static, Literal] = Int32 0x06000000
+DuskersAPI.DroneOrderKind.ScanSalvage : DuskersAPI.DroneOrderKind [Static, Literal] = Int32 0x07000000
+DuskersAPI.DroneOrderKind.Tow : DuskersAPI.DroneOrderKind [Static, Literal] = Int32 0x05000000
+DuskersAPI.DroneOrderKind.value__ : Int32
+DuskersAPI.DroneOrderResult.get_Drone() : DuskersAPI.DroneHandle
+DuskersAPI.DroneOrderResult.get_Order() : DuskersAPI.DroneOrder
+DuskersAPI.DroneOrderResult.get_Result() : DuskersAPI.ActionResult
+DuskersAPI.DroneSlotChange.get_After() : BaseDroneUpgrade
+DuskersAPI.DroneSlotChange.get_Before() : BaseDroneUpgrade
+DuskersAPI.DroneSlotChange.get_Drone() : DuskersAPI.DroneHandle
+DuskersAPI.DroneSlotChange.get_Slot() : Int32
+DuskersAPI.DroneUpgradeChange.get_Drone() : DuskersAPI.DroneHandle
+DuskersAPI.DroneUpgradeChange.get_Kind() : DroneUpgradeEventType
+DuskersAPI.DroneUpgradeChange.get_Slot() : Int32
+DuskersAPI.DroneUpgradeChange.get_Upgrade() : BaseDroneUpgrade
+DuskersAPI.EntityKind.ShipUpgrade : DuskersAPI.EntityKind [Static, Literal] = Int32 0x09000000
+DuskersAPI.InvestigationProgress.get_AllNotesComplete() : Boolean
+DuskersAPI.InvestigationProgress.get_Id() : StorylineId
+DuskersAPI.InvestigationProgress.get_IsComplete() : Boolean
+DuskersAPI.InvestigationProgress.get_Key() : String
+DuskersAPI.InvestigationProgress.get_Notes() : System.Collections.ObjectModel.ReadOnlyCollection`1<ObjectiveManual+StepStateEnum>
+DuskersAPI.InvestigationProgress.get_Steps() : System.Collections.ObjectModel.ReadOnlyCollection`1<ObjectiveManual+StepStateEnum>
+DuskersAPI.MissionCheckpoint.CaptureForPeer(DuskersAPI.CheckpointParts parts, Int32 peerVersion) : DuskersAPI.MissionCheckpoint [Static]
+DuskersAPI.MissionCheckpoint.get_DataVersion() : Int32
+DuskersAPI.MissionCheckpoint.get_LatestFormatVersion() : Int32 [Static]
+DuskersAPI.MissionSnapshot.GetRoomFor(DuskersAPI.DroneInfo drone) : DuskersAPI.RoomInfo
+DuskersAPI.Navigation.get_OrderFinished() : DuskersAPI.GameEvent`1<DuskersAPI.DroneOrderResult> [Static]
+DuskersAPI.PowerInletHandle.get_Capacity() : Int32
+DuskersAPI.PowerInletHandle.get_PoweredCount() : Int32
+DuskersAPI.RoomField.Flagged : DuskersAPI.RoomField [Static, Literal] = Int32 0x0C000000
+DuskersAPI.RoomHandle.SetFlagged(Boolean flagged) : DuskersAPI.ActionResult
+DuskersAPI.RoomHandle.get_IsFlagged() : Boolean
+DuskersAPI.RoomHandle.get_MotionBroken() : Boolean
+DuskersAPI.RoomHandle.get_ScannerBroken() : Boolean
+DuskersAPI.RoomInfo.get_IsFlagged() : Boolean
+DuskersAPI.RoomInfo.get_MotionBroken() : Boolean
+DuskersAPI.RoomInfo.get_ScannerBroken() : Boolean
+DuskersAPI.ShipSystems.Decontaminate(DuskersAPI.RoomHandle target) : DuskersAPI.ActionResult [Static]
+DuskersAPI.ShipSystems.ReroutePower(DuskersAPI.RoomHandle source, DuskersAPI.RoomHandle[] targets) : DuskersAPI.ActionResult [Static]
+DuskersAPI.ShipSystems.SetPowerConnection(DuskersAPI.RoomHandle source, DuskersAPI.RoomHandle target, Boolean connected) : DuskersAPI.ActionResult [Static]
+DuskersAPI.ShipSystems.TransportGroup(DuskersAPI.RoomHandle destination, DuskersAPI.DroneHandle[] drones) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Stories.Investigation(StorylineId id) : DuskersAPI.InvestigationProgress [Static]
+DuskersAPI.Stories.get_InvestigationChanged() : DuskersAPI.GameEvent`1<DuskersAPI.Change`1<DuskersAPI.InvestigationProgress>> [Static]
+DuskersAPI.Stories.get_Investigations() : DuskersAPI.InvestigationProgress[] [Static]
+DuskersAPI.Workshop.Craft(DroneUpgradeType type, BaseDroneUpgrade& item [Out]) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Workshop.CraftCost(DroneUpgradeType type) : System.Nullable`1<Int32> [Static]
+DuskersAPI.Workshop.Options(Object target) : DuskersAPI.WorkshopOption[] [Static]
+DuskersAPI.Workshop.Recycle(IInventoryItem item) : DuskersAPI.ActionResult [Static]
+DuskersAPI.Workshop.ScrapValue(IInventoryItem item) : System.Nullable`1<Int32> [Static]
+DuskersAPI.Workshop.get_Available() : Boolean [Static]
+DuskersAPI.WorkshopOption.Apply() : DuskersAPI.ActionResult
+DuskersAPI.WorkshopOption.get_Description() : String
+DuskersAPI.WorkshopOption.get_ModificationType() : System.Type
+DuskersAPI.WorkshopOption.get_Name() : String
+DuskersAPI.WorkshopOption.get_ScrapCost() : Int32
+DuskersAPI.WorkshopOption.get_Target() : Object
+DuskersAPI.World.ClearRoomFlags() : DuskersAPI.ActionResult [Static]
+DuskersAPI.World.get_DroneSlotChanged() : DuskersAPI.GameEvent`1<DuskersAPI.DroneSlotChange> [Static]
+DuskersAPI.World.get_DroneUpgradeChanged() : DuskersAPI.GameEvent`1<DuskersAPI.DroneUpgradeChange> [Static]
+DuskersAPI.World.get_TowTargets() : ITowItem[] [Static]
+type DuskersAPI.DroneOrder : System.Object [Sealed]
+type DuskersAPI.DroneOrderKind : System.Enum [Sealed]
+type DuskersAPI.DroneOrderResult : System.Object [Sealed]
+type DuskersAPI.DroneSlotChange : System.Object [Sealed]
+type DuskersAPI.DroneUpgradeChange : System.Object [Sealed]
+type DuskersAPI.InvestigationProgress : System.Object [Sealed]
+type DuskersAPI.Workshop : System.Object [Abstract, Sealed]
+type DuskersAPI.WorkshopOption : System.Object [Sealed]

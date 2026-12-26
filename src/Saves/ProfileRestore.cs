@@ -79,7 +79,7 @@ namespace DuskersAPI
                 if (File.Exists(marker))
                 {
                     ProfileMods.RejectLink(marker);
-                    File.Replace(temporary, marker, null);
+                    ProfileFiles.Replace(temporary, marker);
                 }
                 else File.Move(temporary, marker);
             }

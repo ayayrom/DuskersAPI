@@ -1,6 +1,7 @@
 #nullable enable
 using System.Buffers.Binary;
 using System.IO.Compression;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -72,6 +73,21 @@ internal sealed class Package
         files.Add(path, contents);
     }
 
+    private static DateTimeOffset EntryTime(string path, byte[] contents)
+    {
+        var epoch = new DateTimeOffset(2000, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        if (!path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) ||
+            !(path.StartsWith("BepInEx/plugins/", StringComparison.Ordinal) ||
+              path.StartsWith("BepInEx/patchers/", StringComparison.Ordinal)))
+            return epoch;
+
+        // BepInEx 5 reuses metadata by path and last write time. Keep builds
+        // reproducible with a content-derived time at ZIP's two-second resolution.
+        // The 28-bit range stays in 2001–2018, clear of the old fixed timestamp.
+        uint slot = BinaryPrimitives.ReadUInt32LittleEndian(SHA256.HashData(contents)) & 0x0fff_ffff;
+        return epoch.AddYears(1).AddSeconds(2L * slot);
+    }
+
     internal void Write(string output)
     {
         string path = Path.Combine(output, FileName);
@@ -82,7 +98,7 @@ internal sealed class Package
                 foreach (var pair in files)
                 {
                     var entry = zip.CreateEntry(pair.Key);
-                    entry.LastWriteTime = new DateTimeOffset(2000, 1, 1, 0, 0, 0, TimeSpan.Zero);
+                    entry.LastWriteTime = EntryTime(pair.Key, pair.Value);
                     if (pair.Key == "run_bepinex.sh")
                         entry.ExternalAttributes = unchecked((int)0x81ED0000); // Regular file, 0755.
                     using var stream = entry.Open();
@@ -116,8 +132,9 @@ internal sealed class Package
             // Only allow known, byte-checked runtime entries in a new test fixture.
             string target = Path.Combine(game, entry.FullName);
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            using var file = new FileStream(target, FileMode.CreateNew, FileAccess.Write);
-            file.Write(actual);
+            using (var file = new FileStream(target, FileMode.CreateNew, FileAccess.Write))
+                file.Write(actual);
+            File.SetLastWriteTimeUtc(target, entry.LastWriteTime.UtcDateTime);
             if (!OperatingSystem.IsWindows() && entry.FullName == "run_bepinex.sh")
                 File.SetUnixFileMode(target, File.GetUnixFileMode(target) | UnixFileMode.UserExecute);
         }

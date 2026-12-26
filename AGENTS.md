@@ -3,6 +3,11 @@
 Leave `README.md` unchanged unless the user explicitly asks you to update it.
 This applies to feature work, version bumps, releases and documentation tasks.
 
+When writing or updating any README, keep it concise and organized around
+reader tasks. Mention recent changes only when they affect those tasks.
+Prefer stable download links. Link to the changelog for release history
+and to the guides for detailed instructions.
+
 Commit only major code changes unless the user explicitly requests a commit.
 Include related tests and documentation in the same commit. Leave minor fixes,
 checklist edits and documentation-only changes uncommitted.

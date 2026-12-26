@@ -27,6 +27,7 @@ if (!portable)
 {
     Verify("1.0.0", actual);
     Verify("1.1.0.additions", actual);
+    Verify("1.2.0.additions", actual);
 }
 ContractTests.Run();
 var publicTypes = actual.Where(line => line.StartsWith("type DuskersAPI.", StringComparison.Ordinal))
@@ -34,6 +35,7 @@ var publicTypes = actual.Where(line => line.StartsWith("type DuskersAPI.", Strin
 var source = ReferenceGuide.Check(false, portable ? null : publicTypes);
 Verify("1.0.0.source", source);
 Verify("1.1.0.source.additions", source);
+Verify("1.2.0.source.additions", source);
 
 static void Verify(string name, ISet<string> current)
 {

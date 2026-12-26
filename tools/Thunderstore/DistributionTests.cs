@@ -41,9 +41,50 @@ static partial class PackageTests
         }
     }
 
+    private static void TestUpgradeTimes(string scratch)
+    {
+        const string plugin = "BepInEx/plugins/DuskersAPI/DuskersAPI.dll";
+        const string patcher = "BepInEx/patchers/DuskersAPI/DuskersAPI.Profiles.dll";
+        string output = Directory.CreateDirectory(Path.Combine(scratch, "updates")).FullName;
+
+        DateTime[] Install(string version, byte build)
+        {
+            var package = new Package(null, "DuskersAPI", version, "Upgrade test", "Install both DLLs.", []);
+            package.Add(plugin, [1, build]);
+            package.Add(patcher, [2, build]);
+            package.Write(output);
+            string path = Path.Combine(output, package.FileName);
+            byte[] first = File.ReadAllBytes(path);
+            package.Write(output);
+            if (!File.ReadAllBytes(path).SequenceEqual(first))
+                throw new Exception("Packaging the same DLLs twice changed the ZIP.");
+
+            string game = Path.Combine(output, version);
+            package.ReadBack(path, game);
+            using var zip = ZipFile.OpenRead(path);
+            var times = new List<DateTime>();
+            foreach (var name in new[] { plugin, patcher })
+            {
+                var stamp = zip.GetEntry(name)!.LastWriteTime;
+                if (stamp.DateTime == new DateTime(2000, 1, 1) ||
+                    File.GetLastWriteTimeUtc(Path.Combine(game, name)) != stamp.UtcDateTime)
+                    throw new Exception("Missing or discarded DLL timestamp for " + name);
+                times.Add(stamp.UtcDateTime);
+            }
+            return times.ToArray();
+        }
+
+        var before = Install("1.2.3", 3);
+        var after = Install("1.2.4", 4);
+        if (before[0] == after[0] || before[1] == after[1])
+            throw new Exception("BepInEx could reuse metadata for a replaced DLL.");
+        Console.WriteLine("Reproducible ZIPs and extracted plugin and patcher upgrade times passed.");
+    }
+
     private static void TestDistribution(string root, string scratch, string staging)
     {
         const string Checksums = "SHA256SUMS.txt";
+        TestUpgradeTimes(scratch);
         var packages = PackageSet.Create(root, null, test: true);
         Distribution.CheckGuide("Install `DuskersAPI-1.2.3.zip` and `Locator-1.0.0.zip`.", packages);
         Reject(() => Distribution.CheckGuide("Open `Locator-1.2.3.zip`.", packages));

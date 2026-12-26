@@ -58,6 +58,9 @@ read or overwrite a newer format.
 - After an interrupted write, the API tries the last valid copy or a
   complete pending file. If all copies are corrupt, restore the whole profile.
   The filenames encode the mod, scope and key.
+- On Windows, if a file lock blocks a replacement, the API waits 25, 50
+  and 75 ms before successive retries. A persistent failure still throws.
+  Handle the error before reporting success or spending resources.
 
 ## Observe native saves
 

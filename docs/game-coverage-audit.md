@@ -4,7 +4,9 @@ The highest-impact bugs were **travel to a stale destination after a veto** and
 **incomplete mission recovery**. DuskersAPI 1.2.0 fixes both. This audit
 compares Windows Duskers 1.205 against the 1.1.1 working tree based on
 `e802d32`, including the session-profile version fix. Each game launch used
-a disposable copy and test profile.
+a disposable copy and test profile. Two further high-priority problems
+surfaced when checking [upgrades from the published ZIPs](#upgrades-from-the-published-zips)
+and [repeated saves](#replacing-a-locked-record). Both have fixes in 1.2.2.
 
 ## Priorities and reproductions
 
@@ -60,6 +62,57 @@ and patcher to 1.2.0 and removed the mod supplying a custom upgrade.
 All 56 files in the automatic backup matched the original bytes. After
 reinstalling the mod and restoring that backup, the drone retained its
 flight history, the cargo matched and the custom upgrade worked again.
+
+### Upgrades from the published ZIPs
+
+**High priority.** Installing the GitHub 1.2.1 ZIP over 1.2.0 left
+`Loading [DuskersAPI 1.2.0]` in the BepInEx log and 1.2.0 in
+`DuskersAPI.mods`. With only the API installed, the version change
+triggered no backup. Both ZIPs dated the plugin 1 January 2000.
+BepInEx 5.4.23.6 checks the path and last write time before reusing
+metadata. Changing only the test DLL's time by two seconds restored
+version detection and created one backup.
+
+In 1.2.2 the [packager](../tools/Thunderstore/Package.cs) derives times
+from plugin and patcher contents at ZIP's two-second resolution. The
+test installer preserves them. The [package tests](../tools/Thunderstore/DistributionTests.cs)
+compare repeated builds and check extracted times after a replacement.
+The [recovery instructions](compatibility.md#an-upgrade-still-shows-the-old-version)
+also worked on the affected 1.2.1 copy.
+
+Installing 1.2.2 over each earlier ZIP updated both the log and the
+profile manifest. The API created one backup on upgrade and none on
+restart. A mod requiring 1.2.2 loaded. In separate campaign tests, all
+55 files from 1.2.0 and all 54 files from 1.2.1 matched their backups
+byte for byte. Restoring each backup recovered the flight history,
+materials and working custom upgrade.
+
+### Replacing a locked record
+
+**High priority.** The published 1.2.1 DLL passed 30 of 33 Windows
+scenarios on a repeat run. Co-op, Cannon and Soder stopped during
+setup while saving a drone note or equipment metadata. The failures
+occurred in `File.Replace` with [Windows error 1175](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-replacefilew#return-value). Holding the
+previous generation open reproduced this error. The original source
+of the locks is unknown.
+
+With a disposable game probe, the 1.2.1 writes failed under 35 ms and
+65 ms locks. The 1.2.2 writes succeeded, preserved the old bytes as
+the previous generation and left no pending file. A persistent lock
+still failed and the committed record remained readable. All three
+scenarios passed separately on 1.2.2.
+
+The [file helper](../src/Saves/ProfileFiles.cs) retries a replacement
+only while both files remain in place. It requests delays of 25, 50
+and 75 ms on Windows. Nine successful writes across one regular profile
+and two co-op processes took 42–252 ms including file I/O, scheduling
+and waiting for the lock holder. With a persistent lock, the same probe
+reported the error after 189–285 ms. These are observations on one PC.
+
+The same retry rule covers the plugin manifest, load profiles and
+restore requests. The [storage tests](../tests/StorageTests.cs) check
+transient and persistent locks and verify that a partial rename stops
+further attempts.
 
 ## Previously missing controls
 

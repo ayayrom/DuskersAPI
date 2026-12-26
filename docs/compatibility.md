@@ -11,11 +11,27 @@ the [loader configuration](../INSTALL.md#1-set-up-the-loader) first.
 | F3 reports a missing profile patcher | Put `DuskersAPI.Profiles.dll` in `BepInEx/patchers/DuskersAPI`. The main DLL stays in `BepInEx/plugins/DuskersAPI`. |
 | The plugin appears but its command doesn't | Start a mission and [check the command name and availability](terminal-commands.md#my-command-is-missing). |
 
+## An upgrade still shows the old version
+
+Check the `Loading [DuskersAPI ...]` line in `BepInEx/LogOutput.log`
+before opening a campaign. The 1.2.0 and 1.2.1 ZIPs gave the DLLs the
+same timestamp. BepInEx could reuse the old plugin version, skip the
+usual backup and reject mods that require the new version.
+
+1. Close Duskers and replace both DLLs with the pair from the latest
+   [API ZIP](../INSTALL.md#2-install-the-api). Keep one copy of each.
+2. Restart and check the log. If the old version still appears, close
+   the game, move `BepInEx/cache/chainloader_typeloader.dat` outside the
+   game folder and start again. BepInEx rebuilds that file.
+3. Leave both save folders intact. Check **F3 → R** for available backups.
+   A new backup captures the current profile. It cannot recover progress
+   overwritten before the upgrade was detected.
+
 ## Choose the right build
 
 The [multiplayer hooks](multiplayer.md) require DuskersAPI 1.1.0. Use
 1.2.0 for format 2 checkpoints, drone order queues or native investigation
-progress. Mods built against 1.0.0 can also use `DuskersAPI-1.2.1.zip`.
+progress. Mods built against 1.0.0 can also use `DuskersAPI-1.2.2.zip`.
 Install the plugin and patcher together. Open **F3** to confirm the version. Early
 development builds shared the number 0.2.1 even when they exposed different
 features. None satisfies a 1.0.0 dependency.
@@ -115,15 +131,15 @@ dotnet build -c Release
 dotnet run --project tools/ApiChecks -c Release -- --assembly bin/Release/net35/DuskersAPI.dll
 ```
 
-The checker compares the compiled DLL with the 2,036 entries from 1.0.0
-and the 237 additions from 1.1.0. It checks signatures, accessors,
+The checker compares the compiled DLL with the 2,036 entries from 1.0.0,
+237 additions from 1.1.0 and 98 from 1.2.0. It checks signatures, accessors,
 constants, parameter names and defaults. It also checks the older contracts
 from `2aab2ab` and `c388eb3`. Additional members are allowed.
 
-Windows, Linux and macOS CI check the 1,992 public declarations from 1.0.0
-and 231 additions from 1.1.0, including game-specific code that the portable
-tests cannot compile. Look for `public entries ... are compatible` and a verified type
-count. Then [test the behavior in a mission](verification.md#installed-game).
+Windows, Linux and macOS CI check the 1,992 public declarations from 1.0.0,
+231 additions from 1.1.0 and 97 from 1.2.0. This includes game-specific
+code that the portable tests cannot compile. Look for `public entries ... are compatible`
+and a verified type count. Then [test the behavior in a mission](verification.md#installed-game).
 
 When adding a public type, place it under a topic in
 `tools/ApiChecks/topics.txt`. Run

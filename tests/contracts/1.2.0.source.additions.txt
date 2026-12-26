@@ -1,0 +1,97 @@
+DuskersAPI.DeviceHandle public ActionResult Stun(float seconds);
+DuskersAPI.DeviceHandle public bool IsKnown { get; }
+DuskersAPI.DeviceHandle public bool IsStunned { get; }
+DuskersAPI.DeviceHandle public bool WasScanned { get; }
+DuskersAPI.DeviceHandle public float StunRemaining { get; }
+DuskersAPI.DroneHandle public ActionResult GatherAll();
+DuskersAPI.DroneHandle public ActionResult Interface(bool enabled);
+DuskersAPI.DroneHandle public ActionResult Pry(DoorHandle door, bool allowVacuum = false);
+DuskersAPI.DroneHandle public ActionResult QueueOrders(params DroneOrder[] orders);
+DuskersAPI.DroneHandle public ActionResult SwapUpgrade(int slot, DroneHandle other, int otherSlot);
+DuskersAPI.DroneHandle public ActionResult TeleportDevice(DeployableHandle device, RoomHandle destination, out DeployableHandle placed);
+DuskersAPI.DroneHandle public DroneOrder[] PendingOrders { get; }
+DuskersAPI.DroneHandle public RoomHandle PendingTransport { get; }
+DuskersAPI.DroneHandle public bool IsGathering { get; }
+DuskersAPI.DroneHandle public bool IsPumpingFuel { get; }
+DuskersAPI.DroneHandle public bool TeleportReady { get; }
+DuskersAPI.DroneOrder public DroneOrderKind Kind { get; }
+DuskersAPI.DroneOrder public sealed class DroneOrder
+DuskersAPI.DroneOrder public static DroneOrder GatherAll();
+DuskersAPI.DroneOrder public static DroneOrder Generator(bool enabled);
+DuskersAPI.DroneOrder public static DroneOrder Interface(bool enabled);
+DuskersAPI.DroneOrder public static DroneOrder Navigate(RoomHandle room, float doorTimeout = 0);
+DuskersAPI.DroneOrder public static DroneOrder Pry(DoorHandle door, bool allowVacuum = false);
+DuskersAPI.DroneOrder public static DroneOrder ReleaseTow();
+DuskersAPI.DroneOrder public static DroneOrder ScanSalvage();
+DuskersAPI.DroneOrder public static DroneOrder Tow(ITowItem target);
+DuskersAPI.DroneOrderKind GatherAll = 1
+DuskersAPI.DroneOrderKind Generator = 2
+DuskersAPI.DroneOrderKind Interface = 3
+DuskersAPI.DroneOrderKind Navigate = 0
+DuskersAPI.DroneOrderKind Pry = 4
+DuskersAPI.DroneOrderKind ReleaseTow = 6
+DuskersAPI.DroneOrderKind ScanSalvage = 7
+DuskersAPI.DroneOrderKind Tow = 5
+DuskersAPI.DroneOrderKind public enum DroneOrderKind
+DuskersAPI.DroneOrderResult public ActionResult Result { get; }
+DuskersAPI.DroneOrderResult public DroneHandle Drone { get; }
+DuskersAPI.DroneOrderResult public DroneOrder Order { get; }
+DuskersAPI.DroneOrderResult public sealed class DroneOrderResult
+DuskersAPI.DroneSlotChange public BaseDroneUpgrade After { get; }
+DuskersAPI.DroneSlotChange public BaseDroneUpgrade Before { get; }
+DuskersAPI.DroneSlotChange public DroneHandle Drone { get; }
+DuskersAPI.DroneSlotChange public int Slot { get; }
+DuskersAPI.DroneSlotChange public sealed class DroneSlotChange
+DuskersAPI.DroneUpgradeChange public BaseDroneUpgrade Upgrade { get; }
+DuskersAPI.DroneUpgradeChange public DroneHandle Drone { get; }
+DuskersAPI.DroneUpgradeChange public DroneUpgradeEventType Kind { get; }
+DuskersAPI.DroneUpgradeChange public int Slot { get; }
+DuskersAPI.DroneUpgradeChange public sealed class DroneUpgradeChange
+DuskersAPI.EntityKind ShipUpgrade = 9
+DuskersAPI.InvestigationProgress public ReadOnlyCollection<ObjectiveManual.StepStateEnum> Notes { get; }
+DuskersAPI.InvestigationProgress public ReadOnlyCollection<ObjectiveManual.StepStateEnum> Steps { get; }
+DuskersAPI.InvestigationProgress public StorylineId Id { get; }
+DuskersAPI.InvestigationProgress public bool AllNotesComplete { get; }
+DuskersAPI.InvestigationProgress public bool IsComplete { get; }
+DuskersAPI.InvestigationProgress public sealed class InvestigationProgress
+DuskersAPI.InvestigationProgress public string Key { get; }
+DuskersAPI.MissionCheckpoint public int DataVersion { get; }
+DuskersAPI.MissionCheckpoint public static MissionCheckpoint CaptureForPeer(CheckpointParts parts, int peerVersion);
+DuskersAPI.MissionCheckpoint public static int LatestFormatVersion { get; }
+DuskersAPI.MissionSnapshot public RoomInfo GetRoomFor(DroneInfo drone);
+DuskersAPI.Navigation public static GameEvent<DroneOrderResult> OrderFinished { get; }
+DuskersAPI.PowerInletHandle public int Capacity { get; }
+DuskersAPI.PowerInletHandle public int PoweredCount { get; }
+DuskersAPI.RoomField Flagged = 12
+DuskersAPI.RoomHandle public ActionResult SetFlagged(bool flagged);
+DuskersAPI.RoomHandle public bool IsFlagged { get; }
+DuskersAPI.RoomHandle public bool MotionBroken { get; }
+DuskersAPI.RoomHandle public bool ScannerBroken { get; }
+DuskersAPI.RoomInfo public bool IsFlagged { get; }
+DuskersAPI.RoomInfo public bool MotionBroken { get; }
+DuskersAPI.RoomInfo public bool ScannerBroken { get; }
+DuskersAPI.ShipSystems public static ActionResult Decontaminate(RoomHandle target);
+DuskersAPI.ShipSystems public static ActionResult ReroutePower(RoomHandle source, params RoomHandle[] targets);
+DuskersAPI.ShipSystems public static ActionResult SetPowerConnection(RoomHandle source, RoomHandle target, bool connected);
+DuskersAPI.ShipSystems public static ActionResult TransportGroup(RoomHandle destination, params DroneHandle[] drones);
+DuskersAPI.Stories public static GameEvent<Change<InvestigationProgress>> InvestigationChanged { get; }
+DuskersAPI.Stories public static InvestigationProgress Investigation(StorylineId id);
+DuskersAPI.Stories public static InvestigationProgress[] Investigations { get; }
+DuskersAPI.Workshop public static ActionResult Craft(DroneUpgradeType type, out BaseDroneUpgrade item);
+DuskersAPI.Workshop public static ActionResult Recycle(IInventoryItem item);
+DuskersAPI.Workshop public static WorkshopOption[] Options(object target);
+DuskersAPI.Workshop public static bool Available { get; }
+DuskersAPI.Workshop public static class Workshop
+DuskersAPI.Workshop public static int? CraftCost(DroneUpgradeType type);
+DuskersAPI.Workshop public static int? ScrapValue(IInventoryItem item);
+DuskersAPI.WorkshopOption public ActionResult Apply();
+DuskersAPI.WorkshopOption public Type ModificationType { get; }
+DuskersAPI.WorkshopOption public int ScrapCost { get; }
+DuskersAPI.WorkshopOption public object Target { get; }
+DuskersAPI.WorkshopOption public sealed class WorkshopOption
+DuskersAPI.WorkshopOption public string Description { get; }
+DuskersAPI.WorkshopOption public string Name { get; }
+DuskersAPI.World public static ActionResult ClearRoomFlags();
+DuskersAPI.World public static GameEvent<DroneSlotChange> DroneSlotChanged { get; }
+DuskersAPI.World public static GameEvent<DroneUpgradeChange> DroneUpgradeChanged { get; }
+DuskersAPI.World public static ITowItem[] TowTargets { get; }

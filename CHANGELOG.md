@@ -1,5 +1,18 @@
 # DuskersAPI changelog
 
+## 1.2.2
+
+- Fixed upgrades where BepInEx kept reporting an older plugin version.
+  This could prevent a profile backup or block mods requiring the new
+  version. The ZIP builder now derives DLL timestamps from file contents.
+- To upgrade from 1.2.0 or 1.2.1, close Duskers and replace both the API
+  and its profile patcher. Confirm `Loading [DuskersAPI 1.2.2]` in
+  `BepInEx/LogOutput.log` before opening a campaign.
+- Windows now retries brief file locks when updating mod data, plugin
+  lists and restore requests. This fixes intermittent failures when
+  saving fleet notes and equipment. Persistent errors still stop the write.
+- Added compatibility checks for the public API introduced in 1.2.0.
+
 ## 1.2.1
 
 - Fixed the optional example ZIP names in all four downloads. Locator,

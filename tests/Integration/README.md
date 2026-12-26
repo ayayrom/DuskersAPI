@@ -1,60 +1,48 @@
 # Live game checks
 
-Run from the repository root with a local Duskers installation and BepInEx 5.
+Run from the repository root with Duskers 1.205 and BepInEx 5 installed.
 
-```powershell
-dotnet run --project tests/Integration/Runner -c Release
+```sh
+dotnet run --project tests/Integration/Runner -c Release -- --suite
 ```
 
-Set `DUSKERS_GAME_DIR` to override game discovery. The runner builds the
-plugin and probe and copies the game and loader into a fresh directory under
-`obj/validation`. Only the copied game assembly gets a fixed, verified
-test profile path. The runner loads only the API and probe plugins. It
-checks a vanilla sentinel after every process.
+The runner copies the game into `obj/validation`, redirects saves in the
+copy and checks that a separate vanilla test save stays unchanged.
+To override game discovery, add `-p:GameDir="D:\Games\Duskers"` before
+`--` and substitute your installation path.
 
-The first launch checks F3 search and settings, native saves, data migration,
-tutorial startup, command reattachment, restart, abort and cleanup. The second
-simulates a missing plugin, queues a restore through F3 and replays a
-universe seed. The third checks the restored campaign and rollback copy.
-Add `-- --tutorial-only` for just the first launch. Test setup skips
-the boot animation when possible and initializes missing tutorial settings
-on the disposable profile.
+## Run one scenario
 
-Run with `-- --campaign-only` for a fresh generated universe. This checks
-resource limits, cargo transfers and boarding. The probe initializes missing
-visual lists for unvisited systems before pressing Ready in batch mode.
-It dismisses mission logs, verifies pause and cancellation, requests exit
-and compares the debrief against the actual cargo transfer. The log includes
-the number of pumps tested. Add `--generated` to request a procedural
-starting ship with extra airlocks for redocking. On authored layouts
-the probe skips redocking if no second airlock exists.
+Replace `--suite` with the options below. Omit `-- --suite` for the
+tutorial, missing-plugin warning and backup restore across three launches.
 
-For a full campaign round trip run
-`dotnet run --project tests/Integration/Runner -c Release -- --campaign-only --generated --restore-campaign`.
-This adds a separate equipment supplier, crafts and activates an upgrade,
-then removes the supplier DLL from the fixture. A second process verifies
-the warning, missing content fallback and continued campaign play. It changes
-the inventory and schedules restoration. A third process verifies the
-original fleet, ship, materials, equipment, metadata and remaining charges
-and activates the restored upgrade with the supplier back in place.
+| Options | What to check |
+| --- | --- |
+| `--tutorial-only` | Commands, movement, mission restart and cleanup |
+| `--api-only` | Save isolation with just the API. Add `--no-patcher` to test the plugin alone. |
+| `--campaign-only --generated --restore-campaign` | Board a generated ship, remove an equipment provider and recover the original campaign and upgrade |
+| `--campaign-only --cooperation` | Transfer checkpoints between two isolated sessions |
+| `--examples` | Build the starter mods and try them in a mission |
+| `--list` | Show all available scenarios |
 
-On failure, inspect `game/probe.log`, `game/BepInEx/LogOutput.log` and
-`game/unity.log` in the printed directory. Add `-- --keep` to retain a
-successful fixture. Never distribute the fixture or its game libraries.
-Windows with Duskers 1.205 is verified locally. Native Linux requires
-a local game copy and its BepInEx startup script.
+See the [verification guide](../../docs/verification.md#installed-game)
+for platform setup, travel, workshop, orders and ship systems.
 
-## Test the Windows 1.0.0 ZIPs
+## Test the release ZIPs
 
-Keep the original BepInEx x86 archive and replace the example path below.
-Run both commands from the same checkout.
+[Build the archives](../../docs/packaging.md#build-all-platforms) in the
+same checkout. Then run the following command on the target platform.
 
-```powershell
-dotnet run --project tools/Thunderstore -c Release -- --release --loader "C:\Downloads\BepInEx_win_x86_5.4.23.6.zip"
+```sh
 dotnet run --project tests/Integration/Runner -c Release -- --release-packages
 ```
 
-The runner verifies checksums and DLLs, installs the loader, API, profile patcher and
-all three examples in a disposable copy and plays through extraction. Look
-for `1/1 Windows scenarios passed.` Use `--packages` for the separate
-[local Thunderstore packages](../../docs/packaging.md#install-the-zips).
+The runner checks the files, installs the loader, API, patcher and three
+examples in a fresh copy, then plays through extraction. Use `--packages`
+for [local Thunderstore ZIPs](../../docs/packaging.md#build-local-thunderstore-packages).
+
+## Inspect a failure
+
+Open the printed directory and check `game/probe.log`,
+`game/BepInEx/LogOutput.log` and `game/unity.log`. Append `--keep`
+to retain a successful test copy. Keep game files and logs local.

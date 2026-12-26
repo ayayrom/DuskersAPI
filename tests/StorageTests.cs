@@ -18,8 +18,58 @@ static class StorageTests
         throw new Exception("Expected " + typeof(T).Name);
     }
 
+    private static void CheckReplacement(string root)
+    {
+        string folder = Directory.CreateDirectory(Path.Combine(root, "replace")).FullName;
+        string current = Path.Combine(folder, "record");
+        string pending = current + ".pending", previous = current + ".prev";
+        File.WriteAllText(pending, "new");
+        File.WriteAllText(current, "committed");
+        File.WriteAllText(previous, "older");
+
+        int attempts = 0;
+        Reject<IOException>(() => ProfileFiles.Replace(pending, current, previous, (_, _, _) =>
+        {
+            attempts++;
+            throw new IOException("Persistent sharing violation");
+        }));
+        Check(attempts == (OperatingSystem.IsWindows() ? 4 : 1) &&
+            File.ReadAllText(current) == "committed" && File.ReadAllText(previous) == "older" &&
+            File.ReadAllText(pending) == "new", "Lost a generation or retried too long");
+
+        // Holding the old backup open prevents Windows from replacing it.
+        // Release it after the first attempt without racing a timer.
+        attempts = 0;
+        using (var held = File.Open(previous, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        {
+            ProfileFiles.Replace(pending, current, previous, (source, target, backup) =>
+            {
+                attempts++;
+                try { File.Replace(source, target, backup); }
+                finally { held.Dispose(); }
+            });
+        }
+        Check(attempts == (OperatingSystem.IsWindows() ? 2 : 1) && !File.Exists(pending) &&
+            File.ReadAllText(current) == "new" && File.ReadAllText(previous) == "committed",
+            "Replacement did not preserve the previous generation");
+
+        foreach (string moved in new[] { pending, current })
+        {
+            File.WriteAllText(pending, "next");
+            attempts = 0;
+            Reject<IOException>(() => ProfileFiles.Replace(pending, current, null, (_, _, _) =>
+            {
+                attempts++;
+                File.Move(moved, moved + ".moved");
+                throw new IOException("Interrupted after a rename");
+            }));
+            Check(attempts == 1 && !File.Exists(moved), "Retried a partially completed replacement");
+        }
+    }
+
     public static void Run(string root)
     {
+        CheckReplacement(root);
         const string owner = "late", key = "../CON/Ω\n";
         ModStorage Open(SaveScope scope) => ModStorage.Open(owner, scope);
         Reject<ArgumentException>(() => ModStorage.Open("missing", SaveScope.Profile));

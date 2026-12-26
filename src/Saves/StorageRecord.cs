@@ -111,7 +111,7 @@ namespace DuskersAPI
 
         private static void Commit(string temp, string path, string previous)
         {
-            if (File.Exists(path)) File.Replace(temp, path, previous);
+            if (File.Exists(path)) ProfileFiles.Replace(temp, path, previous);
             else File.Move(temp, path);
         }
     }

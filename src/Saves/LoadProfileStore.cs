@@ -109,7 +109,7 @@ namespace DuskersAPI
             try
             {
                 File.WriteAllLines(temp, lines);
-                if (File.Exists(path)) File.Replace(temp, path, null);
+                if (File.Exists(path)) ProfileFiles.Replace(temp, path);
                 else File.Move(temp, path);
             }
             finally { if (File.Exists(temp)) File.Delete(temp); }

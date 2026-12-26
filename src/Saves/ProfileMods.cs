@@ -54,7 +54,7 @@ namespace DuskersAPI
             try
             {
                 File.WriteAllText(temp, text.ToString());
-                if (exists) File.Replace(temp, path, null);
+                if (exists) ProfileFiles.Replace(temp, path);
                 else File.Move(temp, path);
             }
             finally
@@ -108,8 +108,7 @@ namespace DuskersAPI
                 }
                 catch (Exception error)
                 {
-                    if (Path.DirectorySeparatorChar != '\\' || attempt >= 4 ||
-                        !(error is IOException || error is UnauthorizedAccessException) ||
+                    if (!ProfileFiles.CanRetry(error, attempt) ||
                         !Directory.Exists(source) || Directory.Exists(target) || File.Exists(target)) throw;
                     System.Threading.Thread.Sleep(25 * attempt);
                 }

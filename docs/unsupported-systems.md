@@ -1,6 +1,6 @@
 # DuskersAPI feature checklist
 
-Checked items are available in **DuskersAPI 1.2.1**. See the
+Checked items are available in **DuskersAPI 1.2.2**. See the
 [game coverage audit](game-coverage-audit.md) for fixes and measured limits. To try one,
 follow the link under its heading. If you're just getting started,
 [build a working mod](starters.md) or [browse the guides by task](README.md).

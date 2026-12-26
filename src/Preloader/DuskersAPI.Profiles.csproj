@@ -6,6 +6,7 @@
   <Import Project="../../build/Duskers.Game.props" />
   <ItemGroup>
     <Compile Include="../Saves/LoadProfileStore.cs" Link="LoadProfileStore.cs" />
+    <Compile Include="../Saves/ProfileFiles.cs" Link="ProfileFiles.cs" />
     <Reference Include="System;System.Core;UnityEngine">
       <HintPath>$(FrameworkPathOverride)/%(Identity).dll</HintPath>
       <Private>false</Private>
