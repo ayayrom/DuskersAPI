@@ -9,8 +9,21 @@ static partial class PackageTests
     {
         using var zip = ZipFile.OpenRead(Path.Combine(staging, "DuskersAPI.Templates.1.2.3.nupkg"));
         var sample = Directory.CreateDirectory(Path.Combine(scratch, "starter")).FullName;
-        foreach (var name in new[] { "Locator.csproj", "Duskers.Game.props", "Duskers.Mod.props" })
+        foreach (var name in new[] { "Duskers.Game.props", "Duskers.Mod.props" })
             zip.GetEntry("content/Locator/" + name)!.ExtractToFile(Path.Combine(sample, name));
+        // Reproduce the inherited Version that the release job supplies to MSBuild.
+        // The projects must keep the versions declared to BepInEx.
+        File.WriteAllText(Path.Combine(sample, "Directory.Build.props"),
+            "<Project><PropertyGroup><Version>9.8.7</Version></PropertyGroup></Project>");
+        foreach (var name in Package.Names.Skip(2))
+        {
+            string project = Path.Combine(sample, name + ".csproj");
+            zip.GetEntry($"content/{name}/{name}.csproj")!.ExtractToFile(project);
+            string result = Path.Combine(sample, name + ".txt");
+            await dotnet(["msbuild", project, "-nologo", "-getProperty:Version", "-getResultOutputFile:" + result]);
+            if (File.ReadAllText(result).Trim() != "1.0.0")
+                throw new Exception(name + " inherited the API version.");
+        }
         foreach (string data in new[] { "Duskers_Data", "Duskers_linux_Data", "Duskers_mac.app/Contents/Resources/Data" })
         {
             var game = Path.Combine(scratch, "game " + data.Split('/')[0]);
@@ -32,6 +45,8 @@ static partial class PackageTests
     {
         const string Checksums = "SHA256SUMS.txt";
         var packages = PackageSet.Create(root, null, test: true);
+        Distribution.CheckGuide("Install `DuskersAPI-1.2.3.zip` and `Locator-1.0.0.zip`.", packages);
+        Reject(() => Distribution.CheckGuide("Open `Locator-1.2.3.zip`.", packages));
         var distribution = new Distribution(scratch, packages, ReleaseTarget.Windows);
         string output = distribution.Output;
         string game = Directory.CreateDirectory(Path.Combine(scratch, "manual")).FullName;
@@ -125,7 +140,8 @@ static partial class PackageTests
             var digest = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant();
             using var zip = ZipFile.OpenRead(path);
             if (!sums.Contains(digest + "  " + name) || zip.GetEntry("SHA256SUMS.txt") == null ||
-                zip.GetEntry("DuskersAPI-1.2.3.zip") == null || zip.Entries.Count != 8 + target.Loaders.Length)
+                zip.GetEntry("DuskersAPI-1.2.3.zip") == null || zip.Entries.Count != 8 + target.Loaders.Length ||
+                Package.Names.Skip(2).Any(mod => zip.GetEntry(mod + "-1.0.0.zip") == null))
                 throw new Exception("Incorrect release files for " + target.Name);
         }
         Console.WriteLine("Windows, Linux x86/x64, macOS and Proton release archives passed.");

@@ -58,7 +58,11 @@ internal static class PackageSet
         if (team != null && target != ReleaseTarget.Windows)
             throw new ArgumentException("Use manual release archives for non-Windows targets.");
         byte[] Icon(string name) => team == null ? Array.Empty<byte>() : File.ReadAllBytes(Path.Combine(Assets(root), "icons", name + ".png"));
-        Version PluginVersion(string name) => test ? new Version(1, 2, 3, 0) : VersionOf(PluginPath(root, name), name);
+        Version PluginVersion(string name)
+        {
+            if (!test) return VersionOf(PluginPath(root, name), name);
+            return name == "DuskersAPI" ? new Version(1, 2, 3, 0) : new Version(1, 0, 0, 0);
+        }
         byte[] Plugin(string name) => test ? Encoding.UTF8.GetBytes(name) : File.ReadAllBytes(PluginPath(root, name));
         var apiVersion = PluginVersion("DuskersAPI");
         string patcher = Path.Combine(root, "bin", "Release", "net35", "patchers", "DuskersAPI.Profiles.dll");

@@ -156,5 +156,23 @@ allocations from 5,574,720 to 5,334,720 bytes with no collections.
   The legacy test harness stamped the game version to match the fixed
   session initialization. Live network delivery, latency and host
   election were outside these tests.
+- On 1.2.1 the same two-process test passed on six layouts with five to
+  seven rooms. The standard probe uses seed 53121. Disposable probe
+  builds also tested 1, 1729, 13004, 77777 and 2147483647. Zero was
+  rejected as required by `Determinism.Begin`.
 - Only the Windows native game ran locally. Portable tests and archive
   checks cannot establish native Linux, macOS or Proton behavior.
+
+### Published example packages
+
+The local 1.2.0 ZIPs passed the installation tests. Checking the actual
+downloads exposed a separate packaging error on all four platforms.
+MSBuild inherited the release version, so the example assemblies and ZIPs
+said 1.2.0 while BepInEx and the guides said 1.0.0. The examples worked
+once installed. The first packaging attempt also stopped on an HTTP 503.
+
+In 1.2.1 the projects specify their own versions. The [package tests](../tools/Thunderstore/DistributionTests.cs)
+simulate an inherited version and check the example names. The new guide
+check caught the mismatch in all four original downloads. The
+[download tests](../tools/Thunderstore/DownloadTests.cs) cover transient
+errors, server delays, missing files and corrupt responses.

@@ -1,5 +1,16 @@
 # DuskersAPI changelog
 
+## 1.2.1
+
+- Fixed the optional example ZIP names in all four downloads. Locator,
+  HazardWatch and HoldPosition keep their own version, 1.0.0. The build
+  checks ZIP names against each platform's installation guide.
+- The package builder now identifies each download and retries temporary
+  failures up to twice. An incorrect checksum still stops the build.
+
+The 1.2.0 downloads labeled the example ZIPs with `1.2.0`. If you already
+installed those examples, you can keep them. The gameplay API is unchanged.
+
 ## 1.2.0
 
 - Fixed cancelled ship and system selections spending days or fuel on

@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 
 internal sealed class Distribution
 {
@@ -25,6 +26,18 @@ internal sealed class Distribution
         templates = $"DuskersAPI.Templates.{version}.nupkg";
         // Only distribute explicit build outputs. Never sweep bin/ for DLLs or ZIPs.
         files = packages.Select(p => p.FileName).Append(templates).Concat(Guides).Order(StringComparer.Ordinal).ToArray();
+    }
+
+    // A published ZIP can pass every checksum and still point players at a
+    // nonexistent file. Compare against this build, ignoring stale output files.
+    internal static void CheckGuide(string guide, Package[] packages)
+    {
+        foreach (Match match in Regex.Matches(guide, @"`([\w.-]+\.zip)`"))
+        {
+            string name = match.Groups[1].Value;
+            if (!packages.Any(package => package.FileName == name))
+                throw new InvalidDataException($"INSTALL.md names {name}, which is missing from the release.");
+        }
     }
 
     internal static void CheckTemplates(string path)

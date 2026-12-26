@@ -1,4 +1,4 @@
-# Install DuskersAPI 1.2.0 on native Linux
+# Install DuskersAPI 1.2.1 on native Linux
 
 Use this package when Steam runs a Linux executable. If you run `Duskers.exe`
 through Proton, use the [Proton and Steam Deck package](https://github.com/ayayrom/DuskersAPI/blob/main/docs/install-proton.md).
@@ -25,7 +25,7 @@ because both provide a file named `libdoorstop.so`.
    BepInEx 5.4.23.6, keep your matching loader and check that
    `[Preloader.Entrypoint]` in `BepInEx/config/BepInEx.cfg` uses
    `Assembly = UnityEngine.dll`, `Type = MonoBehaviour` and `Method = .cctor`.
-2. Merge `BepInEx` from `DuskersAPI-1.2.0.zip` into the same directory.
+2. Merge `BepInEx` from `DuskersAPI-1.2.1.zip` into the same directory.
    This adds the API under `plugins` and its profile patcher under `patchers`.
 3. Open a terminal in the game folder and run `chmod u+x run_bepinex.sh`.
 4. In Steam's **Properties → General → Launch Options**, enter
@@ -37,7 +37,7 @@ run `./run_bepinex.sh ./Duskers_linux.x86_64` from the game folder.
 ## 3. Check the modded profile
 
 Before opening a campaign, press **F3** at the main menu. Look for
-**Modded profile** and **DuskersAPI 1.2.0**. Loading the API starts a
+**Modded profile** and **DuskersAPI 1.2.1**. Loading the API starts a
 separate profile even without other mods. If F3 does nothing, check
 `BepInEx/LogOutput.log`, the loader architecture and the
 [Steam launch settings](https://docs.bepinex.dev/articles/advanced/steam_interop.html).

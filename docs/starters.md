@@ -4,7 +4,7 @@ Want to see a mod work first? [Try Locator](#try-a-working-mod).
 Ready to write code? [Create ShipNotes](#generate-a-project), a plugin that
 counts deployed drones in the mission terminal.
 
-First [install DuskersAPI 1.2.0](../INSTALL.md) and BepInEx 5. Close the
+First [install DuskersAPI 1.2.1](../INSTALL.md) and BepInEx 5. Close the
 game before installing or replacing a plugin. Loading the API starts a
 [separate modded profile](modded-runs.md).
 
@@ -37,7 +37,7 @@ for links to the source and other guides.
 open a terminal in the folder containing the downloaded template package.
 
 ```sh
-dotnet new install ./DuskersAPI.Templates.1.2.0.nupkg
+dotnet new install ./DuskersAPI.Templates.1.2.1.nupkg
 ```
 
 If you have the source instead, run these two commands from the
@@ -45,7 +45,7 @@ DuskersAPI repository root.
 
 ```sh
 dotnet pack examples/DuskersAPI.Templates.csproj -c Release -o obj/templates
-dotnet new install ./obj/templates/DuskersAPI.Templates.1.2.0.nupkg
+dotnet new install ./obj/templates/DuskersAPI.Templates.1.2.1.nupkg
 ```
 
 **2. Create ShipNotes.** Open a terminal in a folder where you keep your own
@@ -57,7 +57,9 @@ dotnet new duskers-command -n ShipNotes --id org.example.shipnotes
 
 You should now have `ShipNotes/ShipNotes.csproj` and `ShipNotes/ShipNotes.cs`.
 The template starts as a copy of Locator. Replace the C# file in the next
-step so it registers its own command.
+step so it registers its own command. When you release an update, keep
+`<Version>` in the project and the version in `BepInPlugin` in sync.
+`BepInDependency` gives the minimum API version your mod needs.
 
 ## Write your first command
 
@@ -149,7 +151,7 @@ means the game backed up your modded profile.
 | --- | --- |
 | `duskers-command` is missing | Run `dotnet new list duskers`. If the three templates are absent, repeat [step 1](#generate-a-project) with the template package or the source. |
 | Game assemblies or BepInEx missing | Set `DUSKERS_GAME_DIR` to the folder containing `BepInEx` and `Duskers_Data`, `Duskers_linux_Data` or `Duskers_mac.app`. On macOS choose the folder beside the app. |
-| `DuskersAPI.dll` missing | Install DuskersAPI 1.2.0 in `BepInEx/plugins/DuskersAPI`. For a separate build, set `DUSKERS_API_PATH` to the full DLL path. |
+| `DuskersAPI.dll` missing | Install DuskersAPI 1.2.1 in `BepInEx/plugins/DuskersAPI`. For a separate build, set `DUSKERS_API_PATH` to the full DLL path. |
 | The build succeeds but the command is missing | [Check the loaded plugin, mission and command name](terminal-commands.md#my-command-is-missing). |
 
 For a one-time override, add `-p:GameDir="D:\Games\Duskers"` or

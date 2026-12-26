@@ -15,7 +15,7 @@ the [loader configuration](../INSTALL.md#1-set-up-the-loader) first.
 
 The [multiplayer hooks](multiplayer.md) require DuskersAPI 1.1.0. Use
 1.2.0 for format 2 checkpoints, drone order queues or native investigation
-progress. Mods built against 1.0.0 can also use `DuskersAPI-1.2.0.zip`.
+progress. Mods built against 1.0.0 can also use `DuskersAPI-1.2.1.zip`.
 Install the plugin and patcher together. Open **F3** to confirm the version. Early
 development builds shared the number 0.2.1 even when they exposed different
 features. None satisfies a 1.0.0 dependency.

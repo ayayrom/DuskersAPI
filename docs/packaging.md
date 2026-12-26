@@ -8,10 +8,10 @@ patcher, three optional mods, project templates and checksums.
 
 | Game | Archive | Install |
 | --- | --- | --- |
-| Windows `Duskers.exe`, including on 64-bit Windows | `DuskersAPI-1.2.0-Windows-x86.zip` | [Windows](../INSTALL.md) |
-| Native Linux, including native play on Steam Deck | `DuskersAPI-1.2.0-Linux.zip` | [Choose the x64 or x86 loader](install-linux.md) |
-| `Duskers_mac.app` | `DuskersAPI-1.2.0-macOS.zip` | [macOS](install-macos.md) |
-| Windows `Duskers.exe` on Linux or Steam Deck | `DuskersAPI-1.2.0-Proton-SteamDeck.zip` | [Proton](install-proton.md) |
+| Windows `Duskers.exe`, including on 64-bit Windows | `DuskersAPI-1.2.1-Windows-x86.zip` | [Windows](../INSTALL.md) |
+| Native Linux, including native play on Steam Deck | `DuskersAPI-1.2.1-Linux.zip` | [Choose the x64 or x86 loader](install-linux.md) |
+| `Duskers_mac.app` | `DuskersAPI-1.2.1-macOS.zip` | [macOS](install-macos.md) |
+| Windows `Duskers.exe` on Linux or Steam Deck | `DuskersAPI-1.2.1-Proton-SteamDeck.zip` | [Proton](install-proton.md) |
 
 Manual Windows installation has been tested in the game. Other platforms
 and mod-manager installs still need live verification.
@@ -48,12 +48,18 @@ executable or app bundle. Run this from the repository root.
 dotnet run --project tools/Thunderstore -c Release -- --release-all
 ```
 
-Find the four archives and `SHA256SUMS.txt` in `bin/Release/Platforms/1.2.0/`.
+Find the four archives and `SHA256SUMS.txt` in `bin/Release/Platforms/1.2.1/`.
 The tool builds the AnyCPU assemblies once, checks their architecture and
 packages the same DLLs with each [official native loader](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6).
 It checks the downloaded archives against [pinned hashes](../tools/Thunderstore/ReleaseTarget.cs)
 and reuses verified files in `obj/package-sources`. No game files are
 distributed. The build runs locally and publishes nothing.
+
+The builder names each file as it downloads it. It retries temporary
+network errors up to twice, normally after one and two seconds. It honors
+longer server delays up to 30 seconds. A longer requested wait, a missing
+file or a checksum mismatch stops the build. Each installation guide is
+checked against the ZIP names for that platform.
 
 Each archive has its own `SHA256SUMS.txt`. To check the files after
 extracting one, run `sha256sum -c SHA256SUMS.txt` on Linux or
@@ -77,14 +83,14 @@ into `obj/package-sources`. Later builds verify the cached files. The release
 build checks the [API contract](compatibility.md#verify-an-api-change) and
 builds the examples against the DLL it packages.
 
-Look in `bin/Release/Distribution/1.2.0/`.
+Look in `bin/Release/Distribution/1.2.1/`.
 
 | Files | Who needs them |
 | --- | --- |
 | `DuskersLoader-5.4.23.6-win-x86.zip` | Players with a clean Windows installation |
-| `DuskersAPI-1.2.0.zip` | Everyone using API mods. Includes the profile patcher. |
+| `DuskersAPI-1.2.1.zip` | Everyone using API mods. Includes the profile patcher. |
 | `Locator-1.0.0.zip`, `HazardWatch-1.0.0.zip`, `HoldPosition-1.0.0.zip` | Players who want to [try an example](../INSTALL.md#3-try-a-mod) |
-| `DuskersAPI.Templates.1.2.0.nupkg` | Authors who want to [start a plugin](starters.md#generate-a-project) |
+| `DuskersAPI.Templates.1.2.1.nupkg` | Authors who want to [start a plugin](starters.md#generate-a-project) |
 | `INSTALL.md`, `CHANGELOG.md`, `SHA256SUMS.txt` | Installation steps, changes and checksums for the eight other files |
 
 To check a download, compare the hash from the following command with
@@ -92,7 +98,7 @@ the line for the same filename in `SHA256SUMS.txt`. Run it in the folder
 containing the ZIP.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\DuskersAPI-1.2.0.zip
+Get-FileHash -Algorithm SHA256 .\DuskersAPI-1.2.1.zip
 ```
 
 ## Build local Thunderstore packages

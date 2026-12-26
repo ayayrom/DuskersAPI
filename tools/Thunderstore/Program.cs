@@ -50,7 +50,7 @@ foreach (var (file, hash, url) in PackageSet.Sources(root).Concat(loaders))
         PackageSet.Verified(file, File.ReadAllBytes(local), hash);
         continue;
     }
-    var bytes = PackageSet.Verified(file, await http.GetByteArrayAsync(url), hash);
+    var bytes = await PackageDownload.Fetch(http, file, hash, url);
     File.WriteAllBytes(local, bytes);
 }
 
@@ -86,7 +86,9 @@ if (team == null)
         {
             var directory = staging.CreateSubdirectory(target.Name);
             templates.CopyTo(Path.Combine(directory.FullName, templates.Name));
-            var build = new Distribution(root, PackageSet.Create(root, null, target: target), target);
+            var packages = PackageSet.Create(root, null, target: target);
+            Distribution.CheckGuide(File.ReadAllText(Path.Combine(root, target.Guide)), packages);
+            var build = new Distribution(root, packages, target);
             build.Write(directory.FullName);
             builds.Add(build);
         }
@@ -109,6 +111,7 @@ static partial class PackageTests
         var scratch = Directory.CreateTempSubdirectory("Duskers package ");
         try
         {
+            await TestDownloads();
             var packages = PackageSet.Create(root, "Local", test: true);
             if (!packages.Select(p => p.Name).SequenceEqual(Package.Names))
                 throw new Exception("Unexpected package order.");
