@@ -109,6 +109,7 @@ namespace DuskersAPI
         public static GameEvent<ShipRules> Configuring { get; } = new GameEvent<ShipRules>("generation.configure");
         public static GameEvent<ShipRules> Populating { get; } = new GameEvent<ShipRules>("generation.populate");
         private static ShipRules active;
+        private static bool retrying;
         private static readonly List<Action> restore = new List<Action>();
         private static readonly MethodInfo copy = AccessTools.Method(typeof(object), "MemberwiseClone");
 
@@ -120,9 +121,18 @@ namespace DuskersAPI
             var ship = GlobalSettings.GameState?.ThePlayer?.CurrentDockedDungeon;
             if (!GlobalSettings.GameStartedFromGalaxyMap || GlobalSettings.gameMode != GameModeEnum.Normal ||
                 ship == null || ship.IsDesignedShip || GlobalSettings.IsTutorial) return;
-            // If the native generator retries after a placement error, let it
-            // use its normal randomness instead of repeating the same failure.
-            if (active != null) { Reset(); return; }
+            // Duskers retries a failed layout with a larger board. Drop the original
+            // constraints once, but keep the private tile shuffle deterministic until
+            // generation finishes. Reapplying the failed size/seed can loop forever.
+            if (retrying) return;
+            if (active != null)
+            {
+                Reset();
+                retrying = true;
+                if (Determinism.Active)
+                    restore.Add(Determinism.Place(generator, Determinism.Stream("placement-retry")));
+                return;
+            }
             var rules = active = new ShipRules(ship, width, height);
             Determinism.Configure(rules);
             Configuring.Raise(rules);
@@ -224,6 +234,7 @@ namespace DuskersAPI
             foreach (var action in restore) action();
             restore.Clear();
             active = null;
+            retrying = false;
         }
 
         public static Helper.DungeonDefinition[] Definitions(DungeonTypeEnum type) =>

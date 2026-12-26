@@ -39,18 +39,34 @@ namespace DuskersAPI
             return result.ToArray();
         }
 
+        internal static TerminalFeatures FeaturesOf(DungeonTerminal terminal) =>
+            (terminal.supportsSurveyCommand ? TerminalFeatures.Survey : 0) |
+            (terminal.supportsShipScanCommand ? TerminalFeatures.ShipScan : 0) |
+            (terminal.supportsDefenseCommand ? TerminalFeatures.Defense : 0);
+
+        private static class TerminalFields
+        {
+            internal static readonly FieldInfo Defense = StateFields.Field(typeof(TerminalManager), "hasDefenses");
+            internal static readonly FieldInfo Survey = StateFields.Field(typeof(TerminalManager), "hasSurvey");
+            internal static readonly FieldInfo Scan = StateFields.Field(typeof(TerminalManager), "hasShipScan");
+            internal static readonly FieldInfo Filtered = StateFields.Field(typeof(TerminalManager), "haveFilteredCommandList");
+            internal static readonly FieldInfo Commands = StateFields.Field(typeof(TerminalManager), "filteredCommandDefinitionList");
+        }
+
         internal static void RefreshFeatures()
         {
             var manager = TerminalManager.Instance;
             if (manager == null) return;
             TerminalFeatures flags = TerminalFeatures.None;
-            foreach (var terminal in Terminals) flags |= terminal.Features;
-            var type = typeof(TerminalManager);
-            AccessTools.Field(type, "hasDefenses").SetValue(manager, (flags & TerminalFeatures.Defense) != 0);
-            AccessTools.Field(type, "hasSurvey").SetValue(manager, (flags & TerminalFeatures.Survey) != 0);
-            AccessTools.Field(type, "hasShipScan").SetValue(manager, (flags & TerminalFeatures.ShipScan) != 0);
-            AccessTools.Field(type, "haveFilteredCommandList").SetValue(manager, false);
-            ((List<CommandDefinition>)AccessTools.Field(type, "filteredCommandDefinitionList").GetValue(manager)).Clear();
+            foreach (var room in DungeonManager.Instance.rooms)
+                if (room != null && room.roomItems != null)
+                    foreach (var item in room.roomItems)
+                        if (item is DungeonTerminal terminal && terminal != null) flags |= FeaturesOf(terminal);
+            TerminalFields.Defense.SetValue(manager, (flags & TerminalFeatures.Defense) != 0);
+            TerminalFields.Survey.SetValue(manager, (flags & TerminalFeatures.Survey) != 0);
+            TerminalFields.Scan.SetValue(manager, (flags & TerminalFeatures.ShipScan) != 0);
+            TerminalFields.Filtered.SetValue(manager, false);
+            ((List<CommandDefinition>)TerminalFields.Commands.GetValue(manager)).Clear();
         }
 
         internal static void Survey()
@@ -82,25 +98,24 @@ namespace DuskersAPI
             item.roomLocation.roomItems != null && item.roomLocation.roomItems.Contains(item);
         public RoomHandle Room => World.Wrap(Native.roomLocation);
         public bool Powered => Native.Powered;
+        public bool IsKnown => Native.HasBeenSeen();
+        public bool WasScanned => Native.WasScanned;
+        public bool IsStunned => Native is ICombatTarget target && target.IsStunned;
+        public float StunRemaining => Native is ICombatTarget target && target.IsStunned ? Math.Max(0, target.TimeStunned) : 0;
         public bool Destroyed => Native.IsDead;
         public bool CanRepair => Native is IBreakable;
         public float? Health => (Native as IDamagableObject)?.CurrentHitPoints;
         public bool Connected => Native is DungeonTerminal t && t.isActivated();
         public bool Armed => Native is DungeonDefense d && d.armed;
         public bool Responding => Native is TransporterReceiver r && !r.IsOffline && r.IsResponding;
-        public TerminalFeatures Features
-        {
-            get
-            {
-                if (!(Native is DungeonTerminal t)) return TerminalFeatures.None;
-                return (t.supportsSurveyCommand ? TerminalFeatures.Survey : 0) |
-                    (t.supportsShipScanCommand ? TerminalFeatures.ShipScan : 0) |
-                    (t.supportsDefenseCommand ? TerminalFeatures.Defense : 0);
-            }
-        }
+        public TerminalFeatures Features => Native is DungeonTerminal t ? Devices.FeaturesOf(t) : TerminalFeatures.None;
 
         public ActionResult Damage(float amount, DamageType type = DamageType.Physical) => Act("device.damage", item =>
             item is IDamagableObject target ? Combat.Hit(target, amount, type) : World.Blocked("Device cannot take damage."));
+
+        /// <summary>Apply a stun to a live combat device. Zero clears an existing stun.</summary>
+        public ActionResult Stun(float seconds) => Act("device.stun", item =>
+            !item.IsDead && item is ICombatTarget target ? Combat.Stun(target, seconds) : World.Blocked("Device cannot be stunned."));
 
         public ActionResult Repair() => Act("device.repair", item =>
         {
@@ -115,6 +130,7 @@ namespace DuskersAPI
         {
             if (!(item is DungeonTerminal t) || ((int)features & ~7) != 0)
                 return ActionResult.Reject("Select a terminal and valid features.");
+            if (Devices.FeaturesOf(t) == features) return ActionResult.Success;
             t.supportsSurveyCommand = (features & TerminalFeatures.Survey) != 0;
             t.supportsShipScanCommand = (features & TerminalFeatures.ShipScan) != 0;
             t.supportsDefenseCommand = (features & TerminalFeatures.Defense) != 0;
@@ -184,6 +200,7 @@ namespace DuskersAPI
         {
             if (!(item is TransporterReceiver receiver)) return ActionResult.Reject("Select a receiver.");
             if (online && item.IsDead) return World.Blocked("Receiver destroyed.");
+            if (receiver.IsResponding == online && receiver.IsOffline != online) return ActionResult.Success;
             if (online) receiver.BringOnline(); else receiver.TakeOffline();
             receiver.RefreshIcon();
             return Responding == online ? ActionResult.Success : World.Blocked("Receiver unchanged.");
@@ -203,7 +220,7 @@ namespace DuskersAPI
         }
         private static void Postfix(RoomItem __instance)
         {
-            if (!World.IsLoaded || Devices.Changed.Count == 0) return;
+            if (!World.IsLoaded || MissionCheckpoint.Restoring || Devices.Changed.Count == 0) return;
             var handle = new DeviceHandle(__instance);
             if (handle.IsCurrent) Devices.Changed.Raise(handle);
         }

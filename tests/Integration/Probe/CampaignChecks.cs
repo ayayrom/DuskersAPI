@@ -30,6 +30,11 @@ public sealed partial class Probe
         {
             case 0:
                 if (MainMenu.Instance == null || MenuPanelUI.Instance == null || frames < 80) return;
+                if (scenario == "campaign-cooperation-reload")
+                {
+                    receiving = true;
+                    scenario = "campaign-cooperation";
+                }
                 if (scenario == "campaign-cooperation")
                 {
                     StartSharedCampaign();
@@ -54,7 +59,7 @@ public sealed partial class Probe
                 }
                 if (scenario.StartsWith("campaign-story")) PrepareStory();
                 GalaxyMapManager.PreserveData = scenario == "campaign-missing" || scenario == "campaign-restored" ||
-                    scenario == "campaign-story-reload";
+                    scenario == "campaign-story-reload" || scenario == "campaign-workshop-reload";
                 MainMenu.LaunchGameFinal();
                 break;
             case 1:
@@ -98,6 +103,13 @@ public sealed partial class Probe
                     else frames = 0;
                     return;
                 }
+                if (scenario.StartsWith("campaign-workshop"))
+                {
+                    if (frames < 240) return;
+                    CheckWorkshop(player);
+                    Finish("PASS");
+                    return;
+                }
                 if (scenario == "campaign-trade")
                 {
                     if (frames < 240) return;
@@ -138,6 +150,11 @@ public sealed partial class Probe
                 }
                 if (scenario == "campaign-board" || scenario.StartsWith("campaign-systems-")) PrepareBoard(map.SelectedDungeon);
                 if (scenario.StartsWith("campaign-systems-")) ConfigureSystems(map.SelectedDungeon);
+                if (scenario == "campaign-orders")
+                {
+                    PrepareBoard(map.SelectedDungeon);
+                    PrepareOrders(player);
+                }
                 if (scenario == "campaign-abilities" || scenario == "campaign-drops")
                 {
                     PrepareBoard(map.SelectedDungeon);
@@ -223,6 +240,12 @@ public sealed partial class Probe
                     phase = 70;
                     break;
                 }
+                if (scenario == "campaign-orders")
+                {
+                    BeginOrders();
+                    phase = 129;
+                    break;
+                }
                 if (scenario == "campaign-drops")
                 {
                     CheckDrops();
@@ -238,7 +261,7 @@ public sealed partial class Probe
                 if (scenario.StartsWith("campaign-systems-"))
                 {
                     CheckSystems();
-                    phase = 29;
+                    phase = scenario.EndsWith("power") ? 31 : 29;
                     break;
                 }
                 if (scenario == "campaign-board") CheckBoard();
@@ -302,6 +325,7 @@ public sealed partial class Probe
                 var routes = Travel.Routes(true, true);
                 Check(routes.Length > 0, "reachable systems");
                 Array.Sort(routes, (left, right) => left.Distance.CompareTo(right.Distance));
+                CheckJumpVeto(player, routes);
                 Ok(Travel.Jump(routes[0].System), "jump to star");
                 break;
             case 22:
@@ -313,10 +337,23 @@ public sealed partial class Probe
                 Check(tripsEnded == 3 && lastTrip.IsGateLink && lastTrip.DaysSpent == 0 && lastTrip.FuelSpent == 0 &&
                     player.CurrentStarSystem == firstSystem && Fleet.History().Length == 3, "free gate link");
                 Log("gate return, three recorded flights");
+                StartGateTrip();
+                break;
+            case 24:
+                if (Travel.InTransit != null || frames < 60) return;
+                Ok(Maps.SwitchTo(GalaxyMapState.Dungeons), "open stargate system");
+                break;
+            case 25:
+                if (Travel.IsMoving || frames < 100) return;
+                DockAtGate(player);
+                break;
+            case 26:
+                if (Travel.InTransit != null || frames < 60) return;
+                CheckGateTravel(player);
                 Finish("PASS");
                 return;
             case 30:
-                if (!ShipSystems.TransportReady || frames < 50) return;
+                if (!WaitForTransport()) return;
                 ReturnByTransporter();
                 break;
             case 31:
@@ -336,8 +373,33 @@ public sealed partial class Probe
                 if (frames < 30) return;
                 Finish("PASS");
                 return;
+            case 130:
+                if (!CheckOrders()) return;
+                break;
+            case 131:
+                if (!CheckPry()) return;
+                break;
+            case 132:
+                if (!CheckGathering()) return;
+                break;
+            case 133:
+                if (!CheckHardwareTow()) return;
+                break;
+            case 134:
+                if (!CheckGatherStop()) return;
+                break;
+            case 135:
+                if (!CheckGatherRestart()) return;
+                break;
+            case 136:
+                if (!CheckGatherQueue()) return;
+                Finish("PASS");
+                return;
             case 119:
                 if (frames < 8) return; // Native brains are initialized in Start.
+                CheckCheckpointLimits();
+                CheckFlags();
+                CheckTransferredMission();
                 CaptureSharedMission();
                 break;
             case 120:

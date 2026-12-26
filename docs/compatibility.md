@@ -13,9 +13,10 @@ the [loader configuration](../INSTALL.md#1-set-up-the-loader) first.
 
 ## Choose the right build
 
-The [multiplayer hooks](multiplayer.md) require DuskersAPI 1.1.0. Mods
-built against 1.0.0 can also use `DuskersAPI-1.1.0.zip`. Install its
-plugin and patcher together. Open **F3** to confirm the version. Early
+The [multiplayer hooks](multiplayer.md) require DuskersAPI 1.1.0. Use
+1.2.0 for format 2 checkpoints, drone order queues or native investigation
+progress. Mods built against 1.0.0 can also use `DuskersAPI-1.2.0.zip`.
+Install the plugin and patcher together. Open **F3** to confirm the version. Early
 development builds shared the number 0.2.1 even when they exposed different
 features. None satisfies a 1.0.0 dependency.
 
@@ -114,14 +115,14 @@ dotnet build -c Release
 dotnet run --project tools/ApiChecks -c Release -- --assembly bin/Release/net35/DuskersAPI.dll
 ```
 
-The checker reads the compiled DLL's metadata and checks the 1.0.0 baseline
-of 2,036 entries across 209 public types. It checks signatures, accessors,
+The checker compares the compiled DLL with the 2,036 entries from 1.0.0
+and the 237 additions from 1.1.0. It checks signatures, accessors,
 constants, parameter names and defaults. It also checks the older contracts
 from `2aab2ab` and `c388eb3`. Additional members are allowed.
 
-Windows, Linux and macOS CI check public declarations against the 1.0.0 source
-baseline, including game-specific code that the portable tests cannot
-compile. Look for `public entries ... are compatible` and a verified type
+Windows, Linux and macOS CI check the 1,992 public declarations from 1.0.0
+and 231 additions from 1.1.0, including game-specific code that the portable
+tests cannot compile. Look for `public entries ... are compatible` and a verified type
 count. Then [test the behavior in a mission](verification.md#installed-game).
 
 When adding a public type, place it under a topic in

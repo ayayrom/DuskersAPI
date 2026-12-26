@@ -8,8 +8,7 @@ namespace DuskersAPI
     public sealed class DeployableHandle : MissionObject<DropableItem>
     {
         internal DeployableHandle(DropableItem item) : base(item) { }
-        internal override bool Contains(DropableItem item) => !item.Destroyed && DroneItemDropper.DroppedItemDict != null &&
-            DroneItemDropper.DroppedItemDict.TryGetValue(item.DropType, out var list) && list.Contains(item);
+        internal override bool Contains(DropableItem item) => Deployables.Contains(item);
         public DropItemType Kind => Native.DropType;
         public bool Connected => Native.IsConnectedToBoardingShip;
         public bool Active => Native.IsActive && !Native.Deactivated;
@@ -71,6 +70,10 @@ namespace DuskersAPI
 
     public static class Deployables
     {
+        internal static bool Contains(DropableItem item) => item != null && !item.Destroyed &&
+            DroneItemDropper.DroppedItemDict != null &&
+            DroneItemDropper.DroppedItemDict.TryGetValue(item.DropType, out var list) && list != null && list.Contains(item);
+
         internal static readonly System.Reflection.FieldInfo detected = AccessTools.Field(typeof(SensorItem), "enemiesDetected");
         public static GameEvent<DeployableHandle> Placed { get; } = new GameEvent<DeployableHandle>("deployable.placed");
         public static GameEvent<DeployableHandle> ConnectionChanged { get; } =
@@ -92,6 +95,55 @@ namespace DuskersAPI
 
     public sealed partial class DroneHandle
     {
+        /// <summary>Use the modified teleporter on a nearby sensor or trap. The native command
+        /// replaces the device and leaves the drone in place. Use the returned handle after success.</summary>
+        public ActionResult TeleportDevice(DeployableHandle device, RoomHandle destination, out DeployableHandle placed)
+        {
+            DeployableHandle replacement = null;
+            var result = Use(DroneUpgradeType.Teleporter, "drone.teleport-device", item =>
+            {
+                var issue = CheckTeleport(destination);
+                if (issue != null) return issue;
+                if ((item.AppliedModifications & ModificationStorageIdEnum.TeleportMod) == 0)
+                    return World.Blocked("Install the device teleport modification.");
+                if (device == null || !device.IsCurrent) return World.Stale();
+                var source = device.Native;
+                var type = device.Kind;
+                if (type != DropItemType.Sensor && type != DropItemType.Trap)
+                    return ActionResult.Reject("Select a sensor or trap.");
+                if (source.Deactivated || source.IsInSpace || source.DroneItemDropperUpgrade == null ||
+                    source.DroppingUpgrade == null || device.Room?.Native != Native.CurrentRoom ||
+                    NavigationHelper.GetMainRoomWaypoint(destination.Native) == null)
+                    return World.Blocked("Choose an available device and reachable landing point.");
+
+                // PickupAndTeleport picks by type and range, even through walls.
+                // It may try another candidate if it cannot land the first one.
+                var list = DroneItemDropper.DroppedItemDict[type];
+                var origin = Native.transform.position;
+                if ((origin - source.transform.position).sqrMagnitude >= 16f)
+                    return World.Blocked("Move closer to the device.");
+                foreach (var other in list)
+                    if (other != null && other != source && !other.Destroyed &&
+                        (origin - other.transform.position).sqrMagnitude < 16f)
+                        return World.Blocked("Move within range of just one device of this type.");
+                var before = new HashSet<DropableItem>(list);
+                var owner = source.DroppingUpgrade;
+                Execute(item, type == DropItemType.Sensor ? "sensor" : "trap", destination.Native.Label);
+                if (list.Contains(source)) return World.Blocked("The device could not be teleported.");
+                foreach (var next in list)
+                {
+                    if (next == null || next.Destroyed || before.Contains(next) || next.DroppingUpgrade != owner) continue;
+                    var handle = new DeployableHandle(next);
+                    if (handle.Room?.Native != destination.Native) continue;
+                    replacement = handle;
+                    return ActionResult.Success;
+                }
+                return World.Blocked("The replacement device could not be located.");
+            });
+            placed = replacement;
+            return result;
+        }
+
         /// <summary>Deploy with the native upgrade and consume its normal charge.</summary>
         public ActionResult Deploy(DroneUpgradeType type, out DeployableHandle item)
         {

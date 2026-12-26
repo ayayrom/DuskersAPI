@@ -87,6 +87,9 @@ namespace DuskersAPI
         }
 
         internal static string Apply(string directory, Action<string> warn)
+            => Apply(directory, warn, Directory.Move);
+
+        internal static string Apply(string directory, Action<string> warn, Action<string, string> move)
         {
             string name = Pending(directory);
             if (name == null) return null;
@@ -99,12 +102,12 @@ namespace DuskersAPI
             if (hadProfile)
             {
                 ProfileMods.RejectLink(directory);
-                Directory.Move(directory, previous);
+                ProfileMods.MoveDirectory(directory, previous, move);
             }
-            try { Directory.Move(staged, directory); }
+            try { ProfileMods.MoveDirectory(staged, directory, move); }
             catch
             {
-                if (hadProfile && !Directory.Exists(directory)) Directory.Move(previous, directory);
+                if (hadProfile && !Directory.Exists(directory)) ProfileMods.MoveDirectory(previous, directory, move);
                 throw;
             }
             // If power is lost between moves, the request and source remain.

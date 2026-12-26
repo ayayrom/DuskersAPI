@@ -4,6 +4,14 @@ using Duskers.EnemyStates;
 
 namespace DuskersAPI
 {
+    // EnemyManager drains its removal list only when unpaused. The audio
+    // source can already be gone while the discarded group is still ticking.
+    [HarmonyPatch(typeof(SwarmManager), nameof(SwarmManager.Update))]
+    internal static class SwarmUpdatePatch
+    {
+        private static bool Prefix(SwarmManager __instance) => !__instance.IsVaporizing;
+    }
+
     [HarmonyPatch(typeof(BaseEnemy), "Start")]
     internal static class EnemyStartPatch
     {

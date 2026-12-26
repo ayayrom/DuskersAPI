@@ -1,4 +1,4 @@
-# Install DuskersAPI 1.1.0 on macOS
+# Install DuskersAPI 1.2.0 on macOS
 
 Use this package with the [macOS build of Duskers](https://steamdb.info/depot/254322/).
 The package includes a universal loader. The game itself must already run
@@ -16,7 +16,7 @@ Keep the app bundle intact and extract the release archive elsewhere.
    the folder **beside** the app. If BepInEx 5.4.23.6 is already installed,
    keep it and check `[Preloader.Entrypoint]` in `BepInEx/config/BepInEx.cfg`.
    It needs `Assembly = UnityEngine.dll`, `Type = MonoBehaviour` and `Method = .cctor`.
-2. Merge `BepInEx` from `DuskersAPI-1.1.0.zip` into that same folder. Choose
+2. Merge `BepInEx` from `DuskersAPI-1.2.0.zip` into that same folder. Choose
    **Merge** in Finder so the loader's `core` folder stays in place.
 3. In Terminal, open the game folder and run both commands below.
 
@@ -39,7 +39,7 @@ For a standalone copy, run `./run_bepinex.sh ./Duskers_mac.app` in the game fold
 ## 3. Check before opening a campaign
 
 Press **F3** at the main menu. Use **Fn+F3** if your keyboard reserves F3.
-Look for **DuskersAPI 1.1.0** and **Modded profile**. Loading the API starts
+Look for **DuskersAPI 1.2.0** and **Modded profile**. Loading the API starts
 a separate profile. If the menu is missing, check `BepInEx/LogOutput.log`
 and the [macOS Steam launch settings](https://docs.bepinex.dev/articles/advanced/steam_interop.html).
 

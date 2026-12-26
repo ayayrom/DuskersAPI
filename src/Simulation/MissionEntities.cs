@@ -4,7 +4,7 @@ using Object = UnityEngine.Object;
 
 namespace DuskersAPI
 {
-    public enum EntityKind { Room, Corridor, Door, Drone, Device, Enemy, Deployable, Loot, Projectile }
+    public enum EntityKind { Room, Corridor, Door, Drone, Device, Enemy, Deployable, Loot, Projectile, ShipUpgrade }
 
     /// <summary>One positive, kind-specific number within a mission. Never a Unity instance ID.</summary>
     public sealed class EntityKey : IEquatable<EntityKey>
@@ -33,6 +33,7 @@ namespace DuskersAPI
         private static readonly Dictionary<Object, EntityKey> reverse = new Dictionary<Object, EntityKey>();
         private static readonly Dictionary<Projectile, ProjectileLaunch> flights = new Dictionary<Projectile, ProjectileLaunch>();
         private static readonly Dictionary<EntityKind, int> last = new Dictionary<EntityKind, int>();
+        private static readonly List<RoomItem> devices = new List<RoomItem>();
         private static string mission;
 
         internal static void Clear()
@@ -41,6 +42,7 @@ namespace DuskersAPI
             reverse.Clear();
             flights.Clear();
             last.Clear();
+            devices.Clear();
             mission = null;
         }
 
@@ -59,7 +61,6 @@ namespace DuskersAPI
                 Register(EntityKind.Corridor, i + 1, corridor);
                 Register(EntityKind.Door, i + 1, corridor.door);
             }
-            int device = 0;
             foreach (var room in dungeon.rooms)
             {
                 if (room == null || room.roomItems == null) continue;
@@ -71,13 +72,42 @@ namespace DuskersAPI
                     int type = string.CompareOrdinal(a.GetType().FullName, b.GetType().FullName);
                     return type == 0 ? ReceiverPatch.Compare(a, b) : type;
                 });
-                foreach (var item in installed) Register(EntityKind.Device, ++device, item);
+                foreach (var item in installed)
+                {
+                    devices.Add(item);
+                    Register(EntityKind.Device, devices.Count, item);
+                }
             }
+            if (dungeon.ShipUpgrades != null)
+                for (int i = 0; i < dungeon.ShipUpgrades.Count; i++)
+                    Register(EntityKind.ShipUpgrade, i + 1, dungeon.ShipUpgrades[i]);
             return true;
         }
 
         private static bool Fixed(RoomItem item) => item is DungeonPowerInlet || item is FuelAccess ||
             item is DungeonTerminal || item is DungeonDefense || item is TransporterReceiver || item is SwamSpawnVent;
+
+        internal static IList<RoomItem> DeviceLayout()
+        {
+            if (!Ready()) throw new InvalidOperationException("No loaded mission.");
+            int count = 0;
+            foreach (var room in DungeonManager.Instance.rooms)
+            {
+                if (room == null || room.roomItems == null) continue;
+                foreach (var item in room.roomItems)
+                {
+                    if (item == null || !Fixed(item)) continue;
+                    if (item.roomLocation != room || !reverse.ContainsKey(item))
+                        throw new InvalidOperationException("Changed mission device layout.");
+                    count++;
+                }
+            }
+            if (count != devices.Count) throw new InvalidOperationException("Incomplete mission device layout.");
+            return devices;
+        }
+
+        private static bool Installed(RoomItem item) => item.roomLocation != null &&
+            item.roomLocation.roomItems != null && item.roomLocation.roomItems.Contains(item);
 
         private static EntityKey Register(EntityKind kind, int number, Object native)
         {
@@ -105,24 +135,30 @@ namespace DuskersAPI
         {
             if (native == null || !Ready()) return null;
             if (native is Projectile projectile && !Flying(projectile)) return null;
-            if (native is DropableItem removed && removed.Destroyed) return null;
-            if (native is BaseEnemy actor && (EnemyManager.Instance == null || !EnemyManager.Instance.Enemies.Contains(actor)))
-                return null;
-            if (reverse.TryGetValue(native, out var existing) && !(native is Drone)) return existing;
+            if (native is DropableItem removed && !Deployables.Contains(removed)) return null;
+            if (native is LootItem pile && !Loot.Contains(pile)) return null;
+            if (native is ShipUpgradeInGameObject unit && !OnShip(unit)) return null;
+            if (native is BaseEnemy actor && !Enemies.Contains(actor)) return null;
+            if (reverse.TryGetValue(native, out var existing) && !(native is Drone))
+                return existing.Kind == EntityKind.Device && !Installed((RoomItem)native) ? null : existing;
             if (native is Drone drone && drone.DroneNumber > 0)
             {
                 var drones = DroneManager.Instance;
-                if (drones != null && (drones.dronesList.Contains(drone) || drones.LootableDronesList.Contains(drone)))
+                if (drones != null && (drones.dronesList?.Contains(drone) == true || drones.LootableDronesList?.Contains(drone) == true))
                     return existing != null && existing.Number == drone.DroneNumber ? existing :
                         Register(EntityKind.Drone, drone.DroneNumber, drone);
             }
             if (native is BaseEnemy enemy)
                 return Assign(EntityKind.Enemy, enemy, enemy.Id);
             if (native is LootItem loot) return Assign(EntityKind.Loot, loot);
-            if (native is DropableItem drop && !drop.Destroyed) return Assign(EntityKind.Deployable, drop);
+            if (native is DropableItem drop) return Assign(EntityKind.Deployable, drop);
             if (native is Projectile shot) return Assign(EntityKind.Projectile, shot);
+            if (native is ShipUpgradeInGameObject hardware) return Assign(EntityKind.ShipUpgrade, hardware);
             return null;
         }
+
+        private static bool OnShip(ShipUpgradeInGameObject item) =>
+            item != null && DungeonManager.Instance?.ShipUpgrades?.Contains(item) == true;
 
         public static Object Resolve(EntityKey key)
         {
@@ -131,17 +167,20 @@ namespace DuskersAPI
             // collecting salvage or reordering the fleet cannot return the old occupant.
             if (key.Kind != EntityKind.Drone && forward.TryGetValue(key, out var value))
             {
-                if (value == null || value is Projectile p && !Flying(p) || value is DropableItem item && item.Destroyed)
+                if (value == null || value is Projectile p && !Flying(p) || value is DropableItem item && !Deployables.Contains(item))
                     return null;
-                if (value is BaseEnemy e && (EnemyManager.Instance == null || !EnemyManager.Instance.Enemies.Contains(e))) return null;
+                if (value is LootItem loot && !Loot.Contains(loot)) return null;
+                if (key.Kind == EntityKind.Device && !Installed((RoomItem)value)) return null;
+                if (value is ShipUpgradeInGameObject unit && !OnShip(unit)) return null;
+                if (value is BaseEnemy e && !Enemies.Contains(e)) return null;
                 return value;
             }
             if (key.Kind == EntityKind.Drone)
             {
                 var drones = DroneManager.Instance;
                 if (drones == null) return null;
-                var drone = drones.dronesList.Find(d => d != null && d.DroneNumber == key.Number) ??
-                    drones.LootableDronesList.Find(d => d != null && d.DroneNumber == key.Number);
+                var drone = drones.dronesList?.Find(d => d != null && d.DroneNumber == key.Number) ??
+                    drones.LootableDronesList?.Find(d => d != null && d.DroneNumber == key.Number);
                 if (drone != null && Identify(drone)?.Equals(key) == true) return drone;
             }
             if (key.Kind == EntityKind.Enemy && EnemyManager.Instance != null)
@@ -155,9 +194,10 @@ namespace DuskersAPI
         {
             if (key == null || replica == null) throw new ArgumentNullException();
             if (!Ready()) throw new InvalidOperationException("No loaded mission.");
-            bool valid = key.Kind == EntityKind.Enemy && replica is BaseEnemy ||
-                key.Kind == EntityKind.Loot && replica is LootItem ||
-                key.Kind == EntityKind.Deployable && replica is DropableItem && !(replica is LootItem) ||
+            bool valid = key.Kind == EntityKind.Enemy && replica is BaseEnemy enemy && Enemies.Contains(enemy) ||
+                key.Kind == EntityKind.Loot && replica is LootItem loot && Loot.Contains(loot) ||
+                key.Kind == EntityKind.Deployable && replica is DropableItem drop && Deployables.Contains(drop) ||
+                key.Kind == EntityKind.ShipUpgrade && replica is ShipUpgradeInGameObject unit && OnShip(unit) ||
                 key.Kind == EntityKind.Projectile && replica is Projectile p && Flying(p);
             if (!valid || key.Number > 100000000) throw new ArgumentException("Invalid replica binding.");
             if (!reverse.TryGetValue(replica, out var current) || !current.Equals(key))

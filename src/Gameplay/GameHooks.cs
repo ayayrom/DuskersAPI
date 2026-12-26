@@ -8,9 +8,12 @@ namespace DuskersAPI
         {
             Api.Install(harmony, "drones", typeof(SelectionPatch), typeof(DroneRoomPatch),
                 typeof(DroneDeathPatch), typeof(DroneDamagePatch), typeof(ArrivalPatch));
+            Api.Install(harmony, "drone-upgrades", typeof(DroneUpgradePatch), typeof(DroneSlotPatch));
+            Api.Install(harmony, "drone-orders", typeof(DroneHandle.ApproachPatch), typeof(ApproachRoutePatch),
+                typeof(GatheringStopPatch));
             Api.Install(harmony, "navigation", typeof(DestinationPatch), typeof(EdgeCostPatch),
                 typeof(CollisionPatch), typeof(RouteReplacementPatch));
-            Api.Install(harmony, "rooms", typeof(RoomPatch));
+            Api.Install(harmony, "rooms", typeof(RoomPatch), typeof(RoomFlagPatch));
             Api.Install(harmony, "doors", typeof(DoorEventPatch), typeof(DoorMotionPatch));
             Api.Install(harmony, "signals", typeof(SignalPatch));
             Api.Install(harmony, "cargo", typeof(CargoCapacityPatch), typeof(CargoSupplyPatch),
@@ -20,7 +23,8 @@ namespace DuskersAPI
             Api.Install(harmony, "equipment", typeof(EquipmentTravelPatch));
             Api.Install(harmony, "enemies", typeof(EnemyStartPatch), typeof(EnemyRoomPatch),
                 typeof(SightPatch), typeof(LostSightPatch), typeof(BehaviorPatch), typeof(EnemyTargetPatch),
-                typeof(EnemyDeathPatch), typeof(EnemyAttackPatch), typeof(ChargePatch), typeof(PatrolScanPatch));
+                typeof(EnemyDeathPatch), typeof(EnemyAttackPatch), typeof(ChargePatch), typeof(PatrolScanPatch),
+                typeof(SwarmUpdatePatch));
             Api.Install(harmony, "vents", typeof(VentPatch));
             Api.Install(harmony, "loot", typeof(LootTransferPatch));
             Api.Install(harmony, "weapons", typeof(FlightPatch));
@@ -49,6 +53,7 @@ namespace DuskersAPI
             Api.Install(harmony, "takeover", typeof(TakeoverReviewPatch), typeof(TakeoverButtonPatch), typeof(TakeoverCancelPatch));
             Api.Install(harmony, "stories", typeof(Journal), typeof(ReadLogPatch), typeof(HeaderPatch),
                 typeof(ShipNamePatch), typeof(ManifestPatch), typeof(RandomManifestPatch));
+            Api.Install(harmony, "investigations", typeof(InvestigationPatch));
             Api.Install(harmony, "training", typeof(TrainingPlanPatch), typeof(TrainingStartPatch), typeof(TrainingEndPatch));
             Api.Install(harmony, "guidance", typeof(ManualPatch), typeof(HintStartPatch), typeof(NoticePatch), typeof(AnswerPatch));
             Api.Install(harmony, "records", typeof(AchievementPatch));

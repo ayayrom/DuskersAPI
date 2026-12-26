@@ -35,6 +35,12 @@ DuskersAPI, in `Duskers-Modded/DuskersAPI.mods`. If a required backup fails,
 the API requests a game exit and preserves the previous list. Check the log,
 disk space and folder permissions before retrying.
 
+On Windows a short file lock can prevent a backup or restore directory
+from being renamed. The API retries that rename after 25, 50 and 75 ms
+while the source still exists and the destination remains free. The
+maximum extra wait is 150 ms per rename. A persistent failure still
+stops the operation. A folder ending in `.partial` is incomplete.
+
 ## Use the F3 menu
 
 At the main menu press **F3**. Look for **Modded profile** at the top.

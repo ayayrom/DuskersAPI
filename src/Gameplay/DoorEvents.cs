@@ -25,8 +25,8 @@ namespace DuskersAPI
             Welded = door.corridor != null && door.corridor.isWelded;
             Stunned = door.IsStunned;
             Health = door.CurrentHitPoints;
-            Partial = DoorHandle.Flag(door, "isPartiallyClosed") || DoorHandle.Flag(door, "isPartiallyOpen");
-            SealFailing = DoorHandle.Flag(door, "isBlinkingAirlockSeal");
+            Partial = DoorHandle.Partial(door);
+            SealFailing = DoorHandle.SealFailing(door);
         }
 
         internal static DoorStatus Read(Door door) => new DoorStatus(door);
@@ -161,9 +161,9 @@ namespace DuskersAPI
         internal static void FinishPartial(Door door)
         {
             Set(door, Kind.Partial, 0);
-            if (DoorHandle.Flag(door, "isPartiallyOpen"))
+            if (DoorHandle.PartlyOpen(door))
                 AccessTools.Method(typeof(Door), "Reclose").Invoke(door, new object[] { 1 });
-            else if (DoorHandle.Flag(door, "isPartiallyClosed"))
+            else if (DoorHandle.PartlyClosed(door))
                 AccessTools.Method(typeof(Door), "Reopen").Invoke(door, null);
         }
 

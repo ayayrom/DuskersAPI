@@ -27,7 +27,9 @@ discovered. Check `room.IsDiscovered` before showing hidden information.
 | Find a path | `room.Adjacent` lists neighbors. Check `Doors`, `Corridors` and `Waypoints` for the route. |
 | Find contents | `room.Occupants` includes wrecks. `room.ItemsOfType<FuelAccess>()` finds fuel pumps. |
 | Reveal a room | `Discover()`, `SetExplored(true)` and `SetVisible(true)` affect different schematic states. |
-| Check a sensor | `Scan()` uses the local scanner. `Scan(false)` requests a remote scan. Check the result for an outage. |
+| Mark a room | Read `IsFlagged`, call `SetFlagged(true)` or `SetFlagged(false)`, or use `World.ClearRoomFlags()` to clear all markers. Repeating the same value produces no extra `RoomField.Flagged` event. |
+| Check a sensor | `ScannerBroken` and `MotionBroken` report local outages. `Scan()` uses the local scanner. `Scan(false)` requests a remote scan. |
+| Inspect a saved sample | `snapshot.GetRoomFor(droneInfo)` matches the room even with duplicate labels. The returned `RoomInfo` includes its flag, power and sensor status. |
 | Track a change | Subscribe to `World.RoomChanged`. Compare `Before` and `After` for the reported `RoomField`. |
 
 ### Why did the power go out again?
@@ -37,7 +39,8 @@ change can replace that value. For a lasting route, inspect `room.PossibleSource
 turn on a connected inlet with `inlet.SetPower(true)` and call
 `inlet.Route(room, true)`. Check both results and inspect `room.Sources`.
 To use an installed generator with normal approach behavior, call
-`drone.Generator(true)`.
+`drone.Generator(true)`. For the ship's Power Manager, see
+[rerouting and shared power](ship-systems.md#ship-abilities).
 
 ## Doors and airlocks
 

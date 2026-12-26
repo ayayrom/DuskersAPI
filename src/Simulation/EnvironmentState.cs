@@ -45,12 +45,16 @@ namespace DuskersAPI
             foreach (var handle in World.Rooms)
             {
                 var room = handle.Native;
+                bool flagged = room.isFlagged, powered = room.isPowered;
                 apply.Add(roomFields.Read(r, room));
                 var opening = r.Reference<Corridor>();
                 if (opening != null && !opening.IsAirlock) throw new InvalidDataException("Invalid pressure source.");
                 apply.Add(() =>
                 {
                     airlock.SetValue(room, opening);
+                    if (room.labelTextObject != null && (flagged != room.isFlagged || powered != room.isPowered))
+                        room.labelTextObject.color = room.isFlagged ? room.FlaggedRoomColor :
+                            room.isPowered ? DungeonManager.Instance.SVPoweredRoom : DungeonManager.Instance.SVUnPoweredRoom;
                     room.RefreshCameraView();
                 });
             }

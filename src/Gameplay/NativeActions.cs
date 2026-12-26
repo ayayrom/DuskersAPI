@@ -78,8 +78,43 @@ namespace DuskersAPI
         public static GameEvent<FleetEditRequest> EditingFleet { get; } =
             new GameEvent<FleetEditRequest>("native.fleet");
 
+        // Native map calls return void. Reading back the selection alone misses a
+        // veto when the requested destination was already highlighted.
+        private static NavigationAction? watching;
+        private static ActionResult rejection;
+
+        internal static ActionResult Invoke(NavigationAction action, Action invoke)
+        {
+            var previous = watching;
+            var priorResult = rejection;
+            watching = action;
+            rejection = null;
+            try
+            {
+                invoke();
+                return rejection ?? ActionResult.Success;
+            }
+            finally
+            {
+                watching = previous;
+                rejection = priorResult;
+            }
+        }
+
         internal static bool Allow(NavigationAction action, object source, object[] arguments)
         {
+            if ((action == NavigationAction.SelectShip || action == NavigationAction.SelectSystem) &&
+                !Travel.CanSelect(arguments != null && arguments.Length != 0 ? arguments[0] : null))
+            {
+                if (watching == action) rejection = World.Blocked("Travel is already in progress.");
+                return false;
+            }
+            // ExecuteBoardOrTravel continues into BeginTravelMode even if a
+            // listener vetoed the preceding SetMapState call.
+            bool gateStep = watching == NavigationAction.BoardOrTravel &&
+                (action == NavigationAction.ExecuteBoardOrTravel || action == NavigationAction.SetMapState ||
+                 action == NavigationAction.BeginTravel);
+            if (gateStep && rejection != null) return false;
             if (Navigating.Count == 0) return true;
             var request = new NavigationRequest(action, source, arguments ?? new object[0]);
             if (Navigating.RaiseGuarded(request) && !request.IsCancelled)
@@ -90,6 +125,7 @@ namespace DuskersAPI
             }
             if (action == NavigationAction.Ready || action == NavigationAction.Launch)
                 Boarding.Rejected(request.Reason);
+            if (watching == action || gateStep) rejection = ActionResult.Reject(request.Reason, ActionStatus.Cancelled);
             return false;
         }
 

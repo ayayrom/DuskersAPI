@@ -7,16 +7,17 @@ internal sealed record Scenario(string Name, bool Restore = false, bool Graphics
 {
     internal bool ApiOnly => Name is "api-only" or "blocked";
     internal bool Campaign => Name.StartsWith("campaign", StringComparison.Ordinal);
-    internal bool Reload => Name is "campaign-progress" or "campaign-maps" or "campaign-story" or "campaign-records";
+    internal bool Reload => Name is "campaign-progress" or "campaign-maps" or "campaign-story" or "campaign-records"
+        or "campaign-cooperation" or "campaign-workshop";
     internal string Label => Name + (ReleasePackages ? " (release ZIPs)" : "") +
         (Restore ? " + restore" : "") + (Patcher ? "" : " (without patcher)");
 
     private static readonly string[] Features =
     {
-        "generated", "board", "travel", "trade", "progression", "maps", "boarding", "takeover",
-        "story", "records", "screens", "views", "assets", "drops", "abilities", "allocations", "cooperation"
+        "generated", "board", "travel", "trade", "workshop", "progression", "maps", "boarding", "takeover",
+        "story", "records", "screens", "views", "assets", "drops", "abilities", "orders", "allocations", "cooperation"
     };
-    private static readonly string[] Systems = { "cannon", "soder", "overload", "collector" };
+    private static readonly string[] Systems = { "cannon", "soder", "overload", "collector", "decontaminate", "power" };
 
     internal static IEnumerable<string> Suite()
     {

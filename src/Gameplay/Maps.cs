@@ -72,11 +72,15 @@ namespace DuskersAPI
 
         public static ActionResult SwitchTo(GalaxyMapState view) => GameActions.Run("map.view", view, () =>
         {
-            if (Map == null || Universe == null || Travel.IsMoving || Universe.IsInTravelMode)
+            if (Map == null || Universe == null || Travel.Resolving || Travel.IsMoving || Universe.IsInTravelMode)
                 return World.Blocked("Wait for travel to finish.");
             if (view != GalaxyMapState.Universe && view != GalaxyMapState.StarSystems && view != GalaxyMapState.Dungeons)
                 return ActionResult.Reject("Select a map level.");
-            if (View != view) setMap.Invoke(Map, new object[] { view, true });
+            if (View != view)
+            {
+                var result = NativeActions.Invoke(NavigationAction.SetMapState, () => setMap.Invoke(Map, new object[] { view, true }));
+                if (!result.Succeeded) return result;
+            }
             return View == view ? ActionResult.Success : World.Blocked("View unavailable.");
         });
 
@@ -84,8 +88,7 @@ namespace DuskersAPI
         {
             if (!Contains(system) || system.galaxyNode == null) return World.Stale();
             if (View != GalaxyMapState.StarSystems || Travel.IsMoving) return World.Blocked("Open the galaxy map.");
-            Map.SetSelectedStarSystem(system, true);
-            return SelectedSystem == system ? ActionResult.Success : World.Blocked("Selection rejected.");
+            return SelectTarget(Map, null, system);
         });
 
         public static ActionResult Select(DungeonInfo ship) => GameActions.Run("map.select-ship", ship, () =>
@@ -93,22 +96,42 @@ namespace DuskersAPI
             if (!Contains(ship)) return World.Stale();
             if (View != GalaxyMapState.Dungeons || Travel.IsMoving || ship.Parent != SelectedShip?.Parent)
                 return World.Blocked("Open this system first.");
-            Map.SetSelectedDungeon(ship, true);
-            return SelectedShip == ship ? ActionResult.Success : World.Blocked("Selection rejected.");
+            return SelectTarget(Map, ship, null);
         });
+
+        internal static ActionResult SelectTarget(GalaxyMapManager map, DungeonInfo ship, StarSystemInfo system)
+        {
+            if (Travel.Resolving) return World.Blocked("Travel is already in progress.");
+            var view = map.CurrentMapState;
+            var result = ship != null ?
+                NativeActions.Invoke(NavigationAction.SelectShip, () => map.SetSelectedDungeon(ship, true)) :
+                NativeActions.Invoke(NavigationAction.SelectSystem, () => map.SetSelectedStarSystem(system, true));
+            if (!result.Succeeded) return result;
+            if (map != Map || view != map.CurrentMapState || Travel.IsMoving ||
+                (ship != null ? map.SelectedDungeon != ship : map.SelectedStarSystem != system))
+                return World.Blocked("Selection rejected.");
+            return ActionResult.Success;
+        }
 
         public static ActionResult Preview(StarSystemInfo system) => GameActions.Run("map.preview", system, () =>
         {
             if (!Contains(system) || system.galaxyNode == null) return World.Stale();
             if (View != GalaxyMapState.StarSystems || Travel.IsMoving) return World.Blocked("Open the galaxy map.");
-            Map.SetSelectedStarSystem(system, true);
+            var map = Map;
+            var selected = SelectTarget(map, null, system);
+            if (!selected.Succeeded) return selected;
             var player = Cargo.Player;
             var docked = player.CurrentDockedDungeon;
-            try { show.Invoke(Map, new object[] { system, system != CurrentSystem, true }); }
+            try
+            {
+                var result = NativeActions.Invoke(NavigationAction.ShowSystem,
+                    () => show.Invoke(map, new object[] { system, system != CurrentSystem, true }));
+                if (!result.Succeeded) return result;
+            }
             finally
             {
                 // The preview calls SetPlayerShipDungeon even for a remote system.
-                Map.StopTransitioning();
+                if (map != null) map.StopTransitioning();
                 player.CurrentDockedDungeon = docked;
             }
             return SelectedShip?.Parent == system ? ActionResult.Success : World.Blocked("Preview unavailable.");

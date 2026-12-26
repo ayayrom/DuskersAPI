@@ -65,9 +65,19 @@ public sealed partial class Probe
         Ok(ally.Repair(ally.MaxHealth), "restore");
         Ok(ally.Select(), "reselect");
         Ok(d.Select(), "return control");
+        var roster = MissionCheckpoint.Capture(CheckpointParts.Drones);
+        var slot = d.Key;
         Ok(d.SwapNumber(2), "swap");
         Check(World.FindDrone(2).Native == d.Native && World.Drones[0].Native == ally.Native, "number swap");
+        Check(MissionEntities.Resolve(slot) == ally.Native, "drone key did not follow slot");
+        Log("roster " + d.Native.InternalID + "/" + ally.Native.InternalID + " " +
+            d.Native.DroneName + "/" + ally.Native.DroneName);
+        bool refused = false;
+        try { roster.Prepare(); }
+        catch (System.IO.InvalidDataException) { refused = true; }
+        Check(refused, "drone-only checkpoint accepted swapped actors");
         Ok(d.SwapNumber(1), "undo swap");
+        roster.Prepare();
         Ok(World.SpawnSalvage(World.FindRoom("r2"), true, out var wreck), "salvage spawn");
         Check(wreck.IsSalvage && wreck.Room.Label == "r2", "spawned wreck");
         Ok(wreck.Recover(), "salvage recovery");

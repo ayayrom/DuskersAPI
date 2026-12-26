@@ -116,6 +116,16 @@ namespace DuskersAPI
             return null;
         }
 
+        /// <summary>Find the room recorded by a drone sample, including either side of a room change.
+        /// Returns null in transit, across mission attempts or if the room is absent from this snapshot.</summary>
+        public RoomInfo GetRoomFor(DroneInfo drone)
+        {
+            if (drone == null || drone.MissionId != Id || !drone.RoomInstanceId.HasValue) return null;
+            for (int i = 0; i < Rooms.Count; i++)
+                if (Rooms[i].InstanceId == drone.RoomInstanceId.Value) return Rooms[i];
+            return null;
+        }
+
         /// <summary>Look up a room label such as r2, ignoring case. Returns null if absent.</summary>
         public RoomInfo GetRoom(string label)
         {

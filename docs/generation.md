@@ -71,6 +71,9 @@ placement. Only the fields you set override the game's choices.
   run from 0 to 1. `terminalRatio` is a fraction of rooms.
 - **Repeatability.** Layout and salvage have separate seeds. Other mods
   consuming Unity's shared random numbers can still change a native layout.
+  If Duskers retries with a larger board, it drops the failed size and
+  layout overrides. [Seeded sessions](multiplayer.md) keep the private
+  device placement shuffle deterministic through retries.
 - **Ship class.** On the map use `ShipGeneration.Definitions(ship.DungeonType)`
   and `GetClassList()` to choose valid names for `UseClass`.
 - **Infestations.** `ShipGeneration.Infest` replaces the saved infestation

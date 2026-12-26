@@ -10,11 +10,50 @@ static class ProfileModsTests
         if (!condition) throw new Exception(message);
     }
 
+    private static void CheckBackupRename(DirectoryInfo scratch)
+    {
+        string target = Path.Combine(scratch.FullName, "rename");
+        string pending = Directory.CreateDirectory(target + ".partial").FullName;
+        File.WriteAllText(Path.Combine(pending, "save"), "original");
+        int attempts = 0;
+        try
+        {
+            ProfileMods.MoveDirectory(pending, target, (_, _) =>
+            {
+                attempts++;
+                throw new UnauthorizedAccessException();
+            });
+            throw new Exception("Reported a completed backup after a persistent lock");
+        }
+        catch (UnauthorizedAccessException) { }
+        Check(attempts == (OperatingSystem.IsWindows() ? 4 : 1) && Directory.Exists(pending) && !Directory.Exists(target),
+            "Incorrect retry limit or lost partial backup");
+        attempts = 0;
+        ProfileMods.MoveDirectory(pending, target, (source, destination) =>
+        {
+            attempts++;
+            if (OperatingSystem.IsWindows() && attempts < 3) throw new IOException("Sharing violation");
+            Directory.Move(source, destination);
+        });
+        Check(File.ReadAllText(Path.Combine(target, "save")) == "original" && !Directory.Exists(pending),
+            "Failed to publish a completed backup after a transient lock");
+        Directory.CreateDirectory(pending);
+        attempts = 0;
+        try
+        {
+            ProfileMods.MoveDirectory(pending, target, (_, _) => { attempts++; throw new IOException(); });
+            throw new Exception("Ignored an existing backup");
+        }
+        catch (IOException) { }
+        Check(attempts == 1, "Retried a backup name collision");
+    }
+
     public static void Run()
     {
         var scratch = Directory.CreateTempSubdirectory("DuskersMods-");
         try
         {
+            CheckBackupRename(scratch);
             string root = scratch.CreateSubdirectory("Duskers-Modded").FullName;
             string manifest = Path.Combine(root, ProfileMods.FileName);
             var plugins = new Dictionary<string, Version>

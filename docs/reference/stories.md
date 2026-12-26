@@ -4,7 +4,7 @@
 
 **Examples** · [Write a story with a player choice](../stories.md) · [Teach the player a new control](../training.md)
 
-[`Stories`](#stories) · [`StoryArc`](#storyarc) · [`StoryObjective`](#storyobjective) · [`StoryProgress`](#storyprogress) · [`StoryRequest`](#storyrequest) · [`LogBook`](#logbook) · [`LogEntry`](#logentry) · [`LogHeader`](#logheader) · [`LogTemplate`](#logtemplate) · [`MessageKind`](#messagekind) · [`Training`](#training) · [`TrainingPlan`](#trainingplan) · [`HelpTopics`](#helptopics) · [`Hints`](#hints) · [`ChallengeLevel`](#challengelevel) · [`DifficultyPreset`](#difficultypreset)
+[`Stories`](#stories) · [`InvestigationProgress`](#investigationprogress) · [`StoryArc`](#storyarc) · [`StoryObjective`](#storyobjective) · [`StoryProgress`](#storyprogress) · [`StoryRequest`](#storyrequest) · [`LogBook`](#logbook) · [`LogEntry`](#logentry) · [`LogHeader`](#logheader) · [`LogTemplate`](#logtemplate) · [`MessageKind`](#messagekind) · [`Training`](#training) · [`TrainingPlan`](#trainingplan) · [`HelpTopics`](#helptopics) · [`Hints`](#hints) · [`ChallengeLevel`](#challengelevel) · [`DifficultyPreset`](#difficultypreset)
 
 ## Stories
 
@@ -16,6 +16,10 @@ public static class Stories
     public static GameEvent<StoryProgress> Changed { get; }
     public static GameEvent<StoryRequest> Changing { get; }
     public static GameEvent<StoryProgress> Completed { get; }
+    // Individual step or note writes in the active log. Loading a profile does not replay progress.
+    public static GameEvent<Change<InvestigationProgress>> InvestigationChanged { get; }
+    // Empty until the game has opened the current log data.
+    public static InvestigationProgress[] Investigations { get; }
     public static GameEvent<StoryProgress> ObjectiveCompleted { get; }
 
     public static ActionResult Advance(string id, int amount = 1);
@@ -24,11 +28,30 @@ public static class Stories
     public static IDisposable Count<T>(ModContext owner, GameEvent<T> source, string id, string key,
         Predicate<T> filter = null);
     public static StoryProgress Get(string id);
+    public static InvestigationProgress Investigation(StorylineId id);
     public static ActionResult Start(string id);
 }
 ```
 
-[SharedContent.cs](../../src/Content/SharedContent.cs) · [Stories.cs](../../src/Content/Stories.cs) · [Journal.cs](../../src/Gameplay/Journal.cs)
+[SharedContent.cs](../../src/Content/SharedContent.cs) · [Stories.cs](../../src/Content/Stories.cs) · [Investigations.cs](../../src/Gameplay/Investigations.cs) · [Journal.cs](../../src/Gameplay/Journal.cs)
+
+## InvestigationProgress
+
+Native investigation status in save order. Index zero is step A or note A.
+
+```csharp
+public sealed class InvestigationProgress
+{
+    public bool AllNotesComplete { get; }
+    public StorylineId Id { get; }
+    public bool IsComplete { get; }
+    public string Key { get; }
+    public ReadOnlyCollection<ObjectiveManual.StepStateEnum> Notes { get; }
+    public ReadOnlyCollection<ObjectiveManual.StepStateEnum> Steps { get; }
+}
+```
+
+[Investigations.cs](../../src/Gameplay/Investigations.cs)
 
 ## StoryArc
 

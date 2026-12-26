@@ -23,6 +23,44 @@ else command.Alert(result.Reason);
 The reply tells you the game accepted the route. A closed door can still
 stop the drone. Here it waits up to eight mission seconds. A timeout of
 zero waits indefinitely. `drone.CancelMovement()` stops the route early.
+A route holds at most 1,024 stops. An invalid replacement leaves the
+current route intact.
+
+## Chain orders
+
+With DuskersAPI 1.2.0, select an idle fleet drone equipped with a scanner
+and gatherer. Run this inside a room with salvage.
+
+```csharp
+var drone = World.SelectedDrone;
+if (drone == null) { command.Alert("Select a drone first."); return; }
+var result = drone.QueueOrders(
+    DroneOrder.ScanSalvage(),
+    DroneOrder.GatherAll(),
+    DroneOrder.Navigate(World.BoardingRoom, doorTimeout: 8));
+if (!result.Succeeded) command.Alert(result.Reason);
+```
+
+The initial result reports whether the queue accepted the orders.
+The drone checks each target and upgrade when that step begins. If there
+is nothing to gather, the failed step drops the return trip. Use
+`Navigation.OrderFinished` in **Setup** to handle that case.
+
+```csharp
+Navigation.OrderFinished.Subscribe(mod, step =>
+{
+    if (!step.Result.Succeeded)
+        Logger.LogWarning(step.Order.Kind + " stopped. " + step.Result.Reason);
+});
+```
+
+Calling `QueueOrders` again appends work. `PendingOrders` includes the
+current step and holds up to 1,024 orders. `CancelMovement()` cancels the
+head and discards the rest, even during `GameActions.Before`. A pump that
+goes offline during approach interrupts gathering. The game can finish
+a fuel transfer already in progress. Unloading the scene or restoring routes clears local orders
+silently. Check `Api.Supports("drone-orders")` and `Api.Supports("navigation")`
+before enabling queues.
 
 ## Events
 
@@ -40,7 +78,11 @@ Navigation.Blocked.Subscribe(mod, drone =>
 
 `World.DroneMoved` reports each transition, including several in one frame.
 `From` or `To` can be null in transit. The older `Mission.DroneRoomChanged`
-samples room changes and can miss a quick crossing.
+samples room changes and can miss a quick crossing. Renaming a room
+does not count as movement. To distinguish rooms with the same label,
+use `snapshot.GetRoomFor(change.Before)` and `snapshot.GetRoomFor(change.After)`
+on a snapshot from the same mission. Both calls read room status at
+the time of the snapshot and return null for an absent room.
 
 ## Which drone should I use?
 
@@ -67,7 +109,9 @@ destruction or mission unload throws.
 - **Drive manually.** Use `Select()`, `Turn(degrees)`, `Move(reverse)`
   each frame and `Brake()`.
 - **Tow a wreck.** With a powered tow upgrade use `drone.Tow(wreck.Native)`.
-  Check `TowTarget` before `ReleaseTow()`. For direct recovery, call
+  `World.TowTargets` also lists known loose ship upgrades. The drone
+  can approach first. Check `TowTarget` before `ReleaseTow()`, which
+  can also cancel a pending approach. For direct recovery, call
   `wreck.Recover()` on an untowed wreck. It moves to the boarding ship
   for extraction if there's room.
 

@@ -8,7 +8,7 @@ namespace DuskersAPI
     public enum RoomField
     {
         Discovered, Explored, Powered, Scanned, Visible, OnSchematic, Depressurized,
-        Punctured, Irradiated, RadiationSpreading, RadiationVenting, Decontaminating
+        Punctured, Irradiated, RadiationSpreading, RadiationVenting, Decontaminating, Flagged
     }
 
     public sealed class RoomChange
@@ -29,6 +29,27 @@ namespace DuskersAPI
     public static partial class World
     {
         public static GameEvent<RoomChange> RoomChanged { get; } = new GameEvent<RoomChange>("room.changed");
+    }
+
+    [HarmonyPatch]
+    internal static class RoomFlagPatch
+    {
+        // The native methods update the label after setting the flag. Notify
+        // listeners only once the visible color also reflects the new state.
+        private static IEnumerable<MethodBase> TargetMethods()
+        {
+            yield return AccessTools.Method(typeof(Room), "ToggleRoomFlag");
+            yield return AccessTools.Method(typeof(Room), "ClearRoomFlag");
+        }
+
+        private static void Prefix(Room __instance, out bool __state) => __state = __instance.isFlagged;
+
+        private static void Postfix(Room __instance, bool __state)
+        {
+            if (__state == __instance.isFlagged || World.RoomChanged.Count == 0 || !World.IsLoaded) return;
+            var change = new RoomChange(__instance, RoomField.Flagged, __state);
+            if (change.Room.IsCurrent) World.RoomChanged.Raise(change);
+        }
     }
 
     [HarmonyPatch]

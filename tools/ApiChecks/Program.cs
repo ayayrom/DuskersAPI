@@ -21,13 +21,19 @@ bool portable = args[0] == "--portable";
 var actual = Contract.Read(args[1], portable).ToHashSet(StringComparer.Ordinal);
 Verify("0.2.1", actual);
 Verify("c388eb3", actual);
-// The test assembly only implements part of the game API. Inspect the real DLL for
-// the complete binary contract and check NET35 source on both CI platforms.
-if (!portable) Verify("1.0.0", actual);
+// The portable assembly implements only part of the game API. Compare NET35
+// declarations on every CI platform and binary signatures on the real plugin.
+if (!portable)
+{
+    Verify("1.0.0", actual);
+    Verify("1.1.0.additions", actual);
+}
 ContractTests.Run();
 var publicTypes = actual.Where(line => line.StartsWith("type DuskersAPI.", StringComparison.Ordinal))
     .Select(line => line["type DuskersAPI.".Length..].Split(' ', '`')[0]);
-Verify("1.0.0.source", ReferenceGuide.Check(false, portable ? null : publicTypes));
+var source = ReferenceGuide.Check(false, portable ? null : publicTypes);
+Verify("1.0.0.source", source);
+Verify("1.1.0.source.additions", source);
 
 static void Verify(string name, ISet<string> current)
 {

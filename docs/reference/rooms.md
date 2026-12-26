@@ -25,6 +25,7 @@ public sealed class RoomHandle : MissionObject<Room>
     public bool IsContaminated { get; }
     public bool IsDiscovered { get; }
     public bool IsExplored { get; }
+    public bool IsFlagged { get; }
     public bool IsOnSchematic { get; }
     public bool IsPowered { get; }
     public bool IsPunctured { get; }
@@ -34,10 +35,12 @@ public sealed class RoomHandle : MissionObject<Room>
     public RoomItem[] Items { get; }
     public string Label { get; }
     public MotionReading Motion { get; }
+    public bool MotionBroken { get; }
     public DroneHandle[] Occupants { get; }
     public PowerInletHandle[] PossibleSources { get; }
     public bool RadiationContained { get; }
     public float RadiationFactor { get; }
+    public bool ScannerBroken { get; }
     public PowerInletHandle[] Sources { get; }
     public VentHandle[] Vents { get; }
     public Waypoint[] Waypoints { get; }
@@ -54,6 +57,8 @@ public sealed class RoomHandle : MissionObject<Room>
     public ActionResult Scan(bool useLocalScanner = true);
     public ActionResult SealBreach(bool immediately = false);
     public ActionResult SetExplored(bool explored);
+    // Set the schematic flag. Repeating the same value leaves the flag and label alone.
+    public ActionResult SetFlagged(bool flagged);
     // Direct room override. Use the inlet for a persistent routing change.
     public ActionResult SetPower(bool powered);
     public ActionResult SetSensorOutage(bool scannerBroken, bool motionBroken);
@@ -70,8 +75,11 @@ public sealed class RoomHandle : MissionObject<Room>
 ```csharp
 public sealed class PowerInletHandle : MissionObject<DungeonPowerInlet>
 {
+    // Native Power Manager capacity, including the room that contains the inlet.
+    public int Capacity { get; }
     public RoomHandle[] Connections { get; }
     public bool IsPowered { get; }
+    public int PoweredCount { get; }
     public RoomHandle Room { get; }
 
     public ActionResult Route(RoomHandle room, bool connected);
@@ -98,6 +106,7 @@ public enum RoomField
     RadiationSpreading = 9,
     RadiationVenting = 10,
     Decontaminating = 11,
+    Flagged = 12,
 }
 ```
 

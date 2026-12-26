@@ -4,7 +4,7 @@
 
 **Examples** · [Track scrap, fuel and equipment](../cargo.md) · [Offer a fuel trade](../trading.md) · [Show visible enemies and create a guard](../enemies.md)
 
-[`Cargo`](#cargo) · [`Supply`](#supply) · [`CargoChange`](#cargochange) · [`Loot`](#loot) · [`LootHandle`](#loothandle) · [`LootEntry`](#lootentry) · [`LootTable`](#loottable) · [`Trading`](#trading) · [`TradeGoods`](#tradegoods) · [`TradeOffer`](#tradeoffer) · [`TradePrice`](#tradeprice) · [`TradeRequest`](#traderequest)
+[`Cargo`](#cargo) · [`Supply`](#supply) · [`CargoChange`](#cargochange) · [`Loot`](#loot) · [`LootHandle`](#loothandle) · [`LootEntry`](#lootentry) · [`LootTable`](#loottable) · [`Trading`](#trading) · [`TradeGoods`](#tradegoods) · [`TradeOffer`](#tradeoffer) · [`TradePrice`](#tradeprice) · [`TradeRequest`](#traderequest) · [`Workshop`](#workshop) · [`WorkshopOption`](#workshopoption)
 
 ## Cargo
 
@@ -219,3 +219,49 @@ public sealed class TradeRequest : Cancellable
 ```
 
 [TradeOffer.cs](../../src/Gameplay/TradeOffer.cs)
+
+## Workshop
+
+Use the native campaign workshop on the map. Each purchase uses the game's eligibility checks and pays for one operation from the player's scrap.
+
+```csharp
+public static class Workshop
+{
+    public static bool Available { get; }
+
+    // Assemble a gatherer, generator or tow upgrade into cargo for scrap.
+    public static ActionResult Craft(DroneUpgradeType type, out BaseDroneUpgrade item);
+    // Scrap for one native assembly. Null when the recipe or definition is unavailable.
+    public static int? CraftCost(DroneUpgradeType type);
+    // List applicable options, including those above the current budget. Supply a fleet drone,
+    // cargo or installed upgrade, the player's ship or one of its slots.
+    public static WorkshopOption[] Options(object target);
+    // Permanently convert one stored upgrade into scrap. Refuses to discard an overflow.
+    public static ActionResult Recycle(IInventoryItem item);
+    // Native scrap yield for a removable upgrade in cargo. Null for installed or missing gear.
+    public static int? ScrapValue(IInventoryItem item);
+}
+```
+
+[Workshop.cs](../../src/Gameplay/Workshop.cs)
+
+## WorkshopOption
+
+One native modification, repair or refill at the quoted scrap cost. Recheck the offer after changing the target or returning to the map.
+
+```csharp
+public sealed class WorkshopOption
+{
+    public string Description { get; }
+    public Type ModificationType { get; }
+    public string Name { get; }
+    public int ScrapCost { get; }
+    public object Target { get; }
+
+    // Apply once at this price. A changed price, missing target, veto or insufficient scrap leaves
+    // the purchase unmade. Query Options again for another refill.
+    public ActionResult Apply();
+}
+```
+
+[Workshop.cs](../../src/Gameplay/Workshop.cs)

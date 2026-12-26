@@ -11,6 +11,12 @@ namespace DuskersAPI
         public static ContentRegistry<LootTable> Tables { get; } = new ContentRegistry<LootTable>();
         public static GameEvent<LootHandle> Dropped { get; } = new GameEvent<LootHandle>("loot.drop");
         public static GameEvent<Ingredient> Delivered { get; } = new GameEvent<Ingredient>("loot.delivered");
+        internal static bool Contains(LootItem item)
+        {
+            var items = DungeonManager.Instance?.LootItems;
+            return item != null && !item.collected && items != null && Array.IndexOf(items, item) >= 0;
+        }
+
         public static LootHandle[] All
         {
             get
@@ -64,8 +70,7 @@ namespace DuskersAPI
     public sealed class LootHandle : MissionObject<LootItem>
     {
         internal LootHandle(LootItem loot) : base(loot) { }
-        internal override bool Contains(LootItem item) => DungeonManager.Instance.LootItems != null &&
-            Array.IndexOf(DungeonManager.Instance.LootItems, item) >= 0 && !item.collected;
+        internal override bool Contains(LootItem item) => Loot.Contains(item);
 
         public Ingredient Bonus => Loot.bonuses.TryGetValue(Native, out var item) ? item : null;
         public RoomHandle Room => World.Wrap(Native.roomLocation);

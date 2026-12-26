@@ -132,7 +132,7 @@ namespace DuskersAPI
                         SetDuration(item.Door, item.Remaining);
                         SetStun(item.Door, true);
                     }
-                    if (item.Kind == Kind.Seal && !DoorHandle.Flag(item.Door, "isBlinkingAirlockSeal"))
+                    if (item.Kind == Kind.Seal && !DoorHandle.SealFailing(item.Door))
                         item.Door.BeginSealFailureVisual();
                     timers.Add(item);
                 }

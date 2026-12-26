@@ -77,6 +77,7 @@ public sealed partial class Probe
         Ok(sentry.Relocate(other), "relocate sentry");
         Check(sentry.Room.Native == other.Native && moved > before, "enemy room movement");
         Ok(Enemies.Spawn(EnemyKind.Swarm, other, out swarm, 3), "swarm");
+        Check(!swarm.Remove().Succeeded && swarm.IsCurrent, "premature swarm removal");
         Ok(Enemies.Spawn(EnemyKind.Slime, den, out slime), "slime");
         Ok(Enemies.Spawn(EnemyKind.Companion, other, out friend), "companion");
         Log("AI ticks " + thought + ", room transitions " + moved);
@@ -96,7 +97,15 @@ public sealed partial class Probe
         Check(dropped != null && dropped.IsCurrent && dropped.Bonus.Count == 2, "salvage drop");
         Ok(sentry.Remove(), "remove sentry");
         Check(!sentry.IsCurrent, "stale sentry");
-        Ok(swarm.Remove(), "remove swarm");
+        var group = ((SwarmEnemy)swarm.Native).swarmManager;
+        var last = Array.FindLast(Enemies.All, e => e.Native is SwarmEnemy member && member.swarmManager == group);
+        Check(!last.IsAlpha, "expected a follower");
+        var key = MissionEntities.Identify(last.Native);
+        var memberToRemove = last.Native;
+        Ok(last.Remove(), "remove one follower");
+        Check(!last.IsCurrent && swarm.IsCurrent && swarm.IsAlpha, "follower removal destroyed the group");
+        Check(key != null && MissionEntities.Resolve(key) == null && MissionEntities.Identify(memberToRemove) == null,
+            "removed follower still bound");
         Ok(slime.Remove(), "remove slime");
         Ok(friend.Remove(), "remove companion");
         Log("enemy bookkeeping, AI, rescue, damage and removal passed");

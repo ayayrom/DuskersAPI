@@ -11,18 +11,18 @@ namespace DuskersAPI
 
     public sealed class VentHandle : MissionObject<SwamSpawnVent>
     {
-        private static readonly FieldInfo delay = AccessTools.Field(typeof(SwamSpawnVent), "timeAtNextSpawn");
-        private static readonly FieldInfo timer = AccessTools.Field(typeof(SwamSpawnVent), "timer");
-        private static readonly FieldInfo released = AccessTools.Field(typeof(SwamSpawnVent), "enemiesReleased");
+        internal static readonly FieldInfo DelayField = StateFields.Field(typeof(SwamSpawnVent), "timeAtNextSpawn");
+        internal static readonly FieldInfo TimerField = StateFields.Field(typeof(SwamSpawnVent), "timer");
+        internal static readonly FieldInfo ReleasedField = StateFields.Field(typeof(SwamSpawnVent), "enemiesReleased");
         internal VentHandle(SwamSpawnVent vent) : base(vent) { }
         internal override bool Contains(SwamSpawnVent value) => value.roomLocation != null &&
             Array.IndexOf(DungeonManager.Instance.rooms, value.roomLocation) >= 0 &&
             value.roomLocation.roomItems.Contains(value);
 
         public RoomHandle Room => World.Wrap(Native.roomLocation);
-        public int Released => (int)released.GetValue(Native);
+        public int Released => (int)ReleasedField.GetValue(Native);
         public bool Active => !Native.benign && Released < 20;
-        public float Remaining => Math.Max(0f, (float)delay.GetValue(Native) - (float)timer.GetValue(Native));
+        public float Remaining => Math.Max(0f, (float)DelayField.GetValue(Native) - (float)TimerField.GetValue(Native));
 
         public ActionResult SetActive(bool active, float seconds = 0, bool resetLimit = false) =>
             Act("vent.schedule", vent =>
@@ -30,9 +30,9 @@ namespace DuskersAPI
                 if (!ItemSpec.Valid(seconds)) return ActionResult.Reject("Use a nonnegative delay.");
                 if (active && !resetLimit && Released >= 20) return World.Blocked("Vent is exhausted.");
                 vent.benign = !active;
-                if (resetLimit) released.SetValue(vent, 0);
-                timer.SetValue(vent, 0f);
-                delay.SetValue(vent, seconds);
+                if (resetLimit) ReleasedField.SetValue(vent, 0);
+                TimerField.SetValue(vent, 0f);
+                DelayField.SetValue(vent, seconds);
                 return ActionResult.Success;
             });
 
@@ -41,7 +41,7 @@ namespace DuskersAPI
             if (!Active || EnemyManager.Instance == null || count <= 0 || count > 20 - Released)
                 return World.Blocked("Inactive vent or too many swarm members.");
             var swarm = EnemyManager.Instance.SpawnSwarm(vent.transform.position, count, vent.roomLocation);
-            released.SetValue(vent, Released + count);
+            ReleasedField.SetValue(vent, Released + count);
             swarm.NavigateToRoomMainWaypoint(vent.roomLocation);
             Enemies.Outbreak.Raise(this);
             return ActionResult.Success;

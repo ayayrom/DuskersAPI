@@ -29,7 +29,7 @@ in cargo, then [equip it](cargo.md#move-equipment).
 | Action | What to look for |
 | --- | --- |
 | `drone.Motion(true)` | Read `room.Motion`. Inactive or inconclusive readings tell you less than a clear room. |
-| `drone.Teleport(room)` | Choose a known room. Check `drone.Room` after the move. |
+| `drone.Teleport(room)` | Check `TeleportReady` and choose a known room with a unique label. Release any tow first. |
 | `drone.Shield(true)` | Check `ShieldHealth`. `RadiationProtection(true)` also needs the radiation modification. |
 | `drone.Stealth(true)` or `drone.Sonic(true)` | Read `Hidden` or `SonicActive`. Pass `false` to turn it off. |
 | `drone.Restock(type, count)` or `Charge(type, power)` | Pass the desired total within native limits. |
@@ -39,6 +39,31 @@ For field repairs, choose an object from `drone.RepairTargets`. The default
 `FieldRepair(target)` consumes a repair kit. The tested 1.205 build lacks
 a native kit definition. A mod that charges its own cost can pass
 `useKit: false` after collecting payment.
+
+## Approach an object
+
+These 1.2.0 calls can start a walk before the upgrade acts. For a result
+after arrival, use the corresponding [queued order](drone-control.md#chain-orders).
+
+| Action | What happens |
+| --- | --- |
+| `drone.GatherAll()` | The gatherer approaches a known pump and collects accessible scrap. Watch `IsPumpingFuel`, `IsGathering`, `PropulsionFuel`, `JumpFuel` and `Scrap`. Use `Gather(pile)` or `Extract(pump, days, cells)` for direct transfers. |
+| `drone.Generator(true)` | The generator supplies a working inlet. If another source activates the inlet before arrival, the order stops. |
+| `drone.Interface(true)` | The interface approaches a known, powered terminal in this room. Check `panel.Connected`. For either the generator or interface, pass `false` to disconnect or cancel the approach. |
+| `drone.Pry(door)` | Use the pry upgrade on a closed door in this room. Vacuum exposure blocks the action by default, including at arrival. |
+
+## Transfer an upgrade
+
+Use `drone.SwapUpgrade(0, other, 1)` to exchange the first slot on this
+drone and the second on a nearby drone. An empty slot receives the other
+item. Both indexes are zero-based. Finish pumping, gathering, towing
+and upgrade approaches first. `Cargo.Equip` handles loadouts on the map.
+
+When `Api.Supports("drone-upgrades")` is true, `World.DroneSlotChanged`
+reports each removal and installation. `World.DroneUpgradeChanged`
+reports native activation, cancellation, power, low charge and expiry
+notifications with the current owner and slot. Reviving a disabled drone
+restores power to previously working upgrades.
 
 ## Prefer patrol bots with a turret
 
@@ -67,6 +92,12 @@ can override `SetConnection(true)`.
 `Retrieve(type, out int count)` uses normal pickup rules. A recovered device's
 handle expires, so check `IsCurrent` before using it again. Only traps,
 mines and stun devices support `Detonate()`.
+
+A teleporter with `ModificationStorageIdEnum.TeleportMod` can move a
+nearby sensor or trap. Call `drone.TeleportDevice(device, room, out var moved)`
+and use `moved` after success. The game replaces the original object, so
+its old handle and entity key expire. The drone stays in its room. Keep
+only one device of that kind within four units of the drone.
 
 [Drone actions](reference/drones.md#dronehandle) · [Devices](reference/devices.md) ·
 [Guide index](README.md)

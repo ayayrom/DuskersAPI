@@ -1,6 +1,7 @@
 # DuskersAPI feature checklist
 
-Checked items are available in **DuskersAPI 1.0.0**. To try one,
+Checked items are available in **DuskersAPI 1.2.0**. See the
+[game coverage audit](game-coverage-audit.md) for fixes and measured limits. To try one,
 follow the link under its heading. If you're just getting started,
 [build a working mod](starters.md) or [browse the guides by task](README.md).
 
@@ -11,7 +12,7 @@ follow the link under its heading. If you're just getting started,
 | Missions, navigation, devices, combat and cargo | [Additional gameplay hooks](#additional-gameplay-hooks) |
 | Maps, travel, boarding, custom ships and stories | [Campaign and scenarios](#campaign-and-scenarios) |
 | Controls, screens, graphics and audio | [Interface and assets](#interface-and-assets) |
-| Examples, diagnostics and tests | [Developer support](#developer-support) |
+| Multiplayer, examples, diagnostics and tests | [Developer support](#developer-support) |
 
 See [which build to install](compatibility.md#choose-the-right-build)
 before using these features. The [original 0.2.1 report](../tests/Validation.md)
@@ -126,6 +127,7 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Selection controls and events
 - [x] Movement, turning and braking
 - [x] Room and coordinate navigation
+- [x] Order queues with per-step results and interruption handling
 - [x] Movement cancellation
 - [x] Damage and repair
 - [x] Disable and revive
@@ -140,6 +142,7 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Room geometry and coordinates
 - [x] Corridors and adjacency
 - [x] Occupants, items and devices
+- [x] Room flags, clearing and change notifications
 - [x] Room labels and boarding assignments
 - [x] Discovery and exploration controls
 - [x] Discovery and occupancy events
@@ -182,11 +185,13 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 
 ### Upgrades and modifications
 
-[Create a repair upgrade and a crafting recipe](equipment.md).
+[Use the native workshop](cargo.md#use-the-native-workshop) or
+[create a repair upgrade and a crafting recipe](equipment.md).
 
 - [x] Custom drone upgrades
 - [x] Custom ship upgrades
 - [x] Permanent ship systems
+- [x] Native repair and modification quotes, crafting, refills and cargo recycling
 - [x] Custom upgrade modifications
 - [x] Upgrade costs, weights and availability
 - [x] Installation, removal and swapping
@@ -305,6 +310,7 @@ See [fleet and travel](fleet-and-travel.md) for notes and flight history.
 - [x] Arrival and collision events
 - [x] Movement command queues
 - [x] Towing and release
+- [x] Loose ship upgrade targets
 
 ### Shipboard devices
 
@@ -314,6 +320,7 @@ See [ship systems and devices](ship-systems.md) for terminal links and device co
 - [x] Surveys and ship scans
 - [x] Automated defenses
 - [x] Device damage and repair
+- [x] Device discovery and stun state
 - [x] Transporter receivers and destinations
 - [x] Scanner and sensor outages
 
@@ -322,13 +329,15 @@ See [ship systems and devices](ship-systems.md) for terminal links and device co
 See [drone abilities and deployables](drone-abilities.md).
 
 - [x] Hidden salvage scans
-- [x] Gathering
+- [x] Gathering, automatic fuel pumping and scrap collection
+- [x] Drone-operated generators, terminals and pry commands
+- [x] In-mission upgrade transfers and native slot and ability events
 - [x] Motion and area sensors
 - [x] Probes and connection status
 - [x] Sensor readings
 - [x] Field repairs
 - [x] Speed boosts
-- [x] Teleport targeting
+- [x] Teleporting drones, sensors and traps
 - [x] Turret targeting and ammunition
 - [x] Lures
 - [x] Mines and traps
@@ -343,7 +352,9 @@ See [ship systems and devices](ship-systems.md) for native upgrade actions and t
 
 - [x] Surveys and radiation detection
 - [x] Remote power
-- [x] Transporters
+- [x] Power Manager grids and individual connections
+- [x] Single and group transport
+- [x] Ship decontamination with charge consumption
 - [x] Quarantine bypass
 - [x] Long-range scanner settings
 - [x] Cannon targeting
@@ -486,6 +497,7 @@ See [ship layouts and scenarios](boards.md) for XML, brushes and campaign encoun
 See [stories and transmissions](stories.md) for branches, rewards and recovery.
 
 - [x] Custom storylines and branching objectives
+- [x] Native investigation progress and change events
 - [x] Objective progress
 - [x] Story prerequisites and rewards
 - [x] Scripted logs and transmissions
@@ -576,6 +588,16 @@ See [sound and microphones](sound.md) for custom clips, native cues and faults.
 - [x] Alerts, calls and interface sounds
 
 ## Developer support
+
+### Multiplayer
+
+See [multiplayer](multiplayer.md) for session setup, authority decisions,
+checkpoint transfer and the parts a network mod must provide.
+
+- [x] Separate session profiles and compatibility declarations
+- [x] Seeded generation, simulation control and per-drone steering
+- [x] Campaign content transfer and mission entity bindings
+- [x] Versioned mission checkpoints and mod state providers
 
 ### Mod integration
 

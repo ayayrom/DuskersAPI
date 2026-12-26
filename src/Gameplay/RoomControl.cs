@@ -10,6 +10,30 @@ namespace DuskersAPI
     {
         public static RoomHandle BoardingRoom => IsLoaded ? Wrap(DungeonManager.Instance.BoardingVessel) : null;
 
+        // Native room commands resolve a label again, even with a live handle.
+        internal static ActionResult CheckRoomLabel(RoomHandle target)
+        {
+            if (target == null || !target.IsCurrent) return Stale();
+            var room = target.Native;
+            if (string.IsNullOrEmpty(room.Label)) return Blocked("Room has no command label.");
+            foreach (var other in DungeonManager.Instance.rooms)
+                if (other != null && other != room && string.Equals(other.Label, room.Label, StringComparison.OrdinalIgnoreCase))
+                    return Blocked("Room label is ambiguous.");
+            return null;
+        }
+
+        public static ActionResult ClearRoomFlags() => GameActions.Run("room.clear-flags", null, () =>
+        {
+            if (!IsLoaded || DungeonManager.Instance.IsExiting) return Blocked("Open a mission.");
+            var rooms = DungeonManager.Instance.rooms;
+            foreach (var room in rooms)
+                if (room != null && room.isFlagged && room.labelTextObject == null)
+                    return Blocked("A flagged room has no schematic label.");
+            foreach (var room in rooms)
+                if (room != null && room.isFlagged) room.ClearRoomFlag();
+            return ActionResult.Success;
+        });
+
         public static RoomHandle RoomAt(Vector2 position)
         {
             if (!IsLoaded || !Finite(position.x) || !Finite(position.y)) return null;
@@ -31,6 +55,7 @@ namespace DuskersAPI
         public bool IsVisible => Native.IsVisible;
         public bool IsScanned => Native.isScanned;
         public bool IsOnSchematic => Native.onSchematic;
+        public bool IsFlagged => Native.isFlagged;
         public bool IsPowered => Native.isPowered;
         public bool IsDiscovered => Native.hasBeenDiscovered;
         public bool IsExplored => Native.isExplored;
@@ -58,10 +83,13 @@ namespace DuskersAPI
             {
                 var room = Native;
                 var drones = new List<DroneHandle>();
-                foreach (var handle in World.Drones)
-                    if (handle.Native.CurrentRoom == room) drones.Add(handle);
-                foreach (var handle in World.SalvageDrones)
-                    if (handle.Native.CurrentRoom == room) drones.Add(handle);
+                var fleet = DroneManager.Instance;
+                if (fleet.dronesList != null)
+                    foreach (var drone in fleet.dronesList)
+                        if (drone != null && drone.CurrentRoom == room) drones.Add(World.Wrap(drone));
+                if (fleet.LootableDronesList != null)
+                    foreach (var drone in fleet.LootableDronesList)
+                        if (drone != null && drone.CurrentRoom == room) drones.Add(World.Wrap(drone));
                 return drones.ToArray();
             }
         }
@@ -101,6 +129,16 @@ namespace DuskersAPI
             return ActionResult.Success;
         });
 
+        /// <summary>Set the schematic flag. Repeating the same value leaves the flag and label alone.</summary>
+        public ActionResult SetFlagged(bool flagged) => Act("room.flag", room =>
+        {
+            if (room.isFlagged == flagged) return ActionResult.Success;
+            if (room.labelTextObject == null) return World.Blocked("Room has no schematic label.");
+            if (flagged) room.ToggleRoomFlag();
+            else room.ClearRoomFlag();
+            return room.isFlagged == flagged ? ActionResult.Success : World.Blocked("Room flag unchanged.");
+        });
+
         public ActionResult Discover() => Act("room.discover", room =>
         {
             if (!room.hasBeenDiscovered)
@@ -138,6 +176,9 @@ namespace DuskersAPI
             return room.isPowered == powered ? ActionResult.Success : World.Blocked("Power unchanged.");
         });
 
+        public bool ScannerBroken => Native.scannerBroken;
+        public bool MotionBroken => Native.motionBroken;
+
         public ActionResult SetSensorOutage(bool scannerBroken, bool motionBroken) => Act("room.sensors", room =>
         {
             room.scannerBroken = scannerBroken;
@@ -163,6 +204,19 @@ namespace DuskersAPI
             (value.roomLocation.PowerInlet == value || value.roomLocation.roomItems.Contains(value));
 
         public bool IsPowered => Native.powered;
+        /// <summary>Native Power Manager capacity, including the room that contains the inlet.</summary>
+        public int Capacity => Native.RoomCount;
+        public int PoweredCount
+        {
+            get
+            {
+                var inlet = Native;
+                int count = 0;
+                foreach (var room in inlet.rooms)
+                    if (room != null && room.isPowered && room.currentPowerSourceList.Contains(inlet)) count++;
+                return count;
+            }
+        }
         public RoomHandle Room => World.Wrap(Native.roomLocation);
         public RoomHandle[] Connections
         {
@@ -195,21 +249,30 @@ namespace DuskersAPI
 
     public sealed partial class DroneHandle
     {
-        public ActionResult Generator(bool enabled) => Act("drone.generator", drone =>
+        public ActionResult Generator(bool enabled) => OrderAction("drone.generator", drone =>
         {
-            if (drone.IsDead) return World.Blocked("Drone is down.");
+            if (drone.IsDead || IsSalvage) return World.Blocked("Choose a working fleet drone.");
             foreach (var upgrade in drone.Upgrades)
             {
-                if (!(upgrade is GeneratorUpgrade generator) || !generator.PoweredUp) continue;
-                if (generator.IsActivated == enabled) return ActionResult.Success;
-                if (!enabled) generator.CancelAbility();
-                else
+                if (!(upgrade is GeneratorUpgrade generator) || !generator.PoweredUp || generator.IsBroken) continue;
+                if (!enabled)
                 {
-                    var command = new ExecutedCommand(new CommandDefinition("generator", ""),
-                        new List<string> { "on" }, new List<int> { drone.DroneNumber }, "generator on");
-                    generator.ExecuteCommand(command, false);
+                    CancelApproach(generator);
+                    if (!generator.IsActivated) return ActionResult.Success;
+                    generator.CancelAbility();
+                    return !generator.IsActivated ? ActionResult.Success : World.Blocked("Generator is still active.");
                 }
-                return generator.IsActivated == enabled || drone.brain.Target != null
+                if (generator.IsActivated) return ActionResult.Success;
+                var issue = CanDrive(drone);
+                if (issue != null) return issue;
+                var inlet = drone.CurrentRoom?.PowerInlet;
+                if (inlet == null || inlet.IsDead || inlet.IsStunned || inlet.powered)
+                    return World.Blocked("Choose a room with an available, unpowered inlet.");
+                // In 1.205 the explicit 'on' branch activates the ability without
+                // attaching the inlet. The ordinary command establishes both ends.
+                bool walking = Approach(generator, inlet.gameObject, () => inlet != null &&
+                    drone.CurrentRoom?.PowerInlet == inlet && !inlet.powered && !inlet.IsDead && !inlet.IsStunned);
+                return generator.IsActivated && inlet.powered || walking
                     ? ActionResult.Success : World.Blocked("No usable generator inlet.");
             }
             return World.Blocked("A powered generator upgrade is required.");

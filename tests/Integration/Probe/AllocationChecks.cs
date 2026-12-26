@@ -76,6 +76,24 @@ public sealed partial class Probe
             // Mono can satisfy small objects from free pages without reporting new
             // growth. Check the refreshed objects directly and bound gross growth.
             Check(fresh <= 512L * held.Length, "unexpected snapshot retention");
+            var rooms = World.Rooms;
+            var doors = World.Doors;
+            int occupants = 0, partial = 0;
+            MeasureGrowth("occupant sweep", 512, i =>
+            {
+                occupants = 0;
+                foreach (var room in rooms) occupants += room.Occupants.Length;
+            });
+            MeasureGrowth("door partial sweep", 1024, i =>
+            {
+                partial = 0;
+                foreach (var door in doors) if (door.IsPartial) partial++;
+            });
+            int assigned = 0;
+            foreach (var drone in World.Drones) if (drone.Room != null) assigned++;
+            foreach (var drone in World.SalvageDrones) if (drone.Room != null) assigned++;
+            Check(assigned == occupants, "occupant scan missed or duplicated a drone");
+            Log(occupants + " occupants, " + partial + " partial doors across " + rooms.Length + " rooms");
         }
         finally
         {

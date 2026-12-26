@@ -36,6 +36,39 @@ public sealed partial class Probe
         });
     }
 
+    private void CheckInvestigations()
+    {
+        Check(Api.Supports("investigations"), "investigation hooks");
+        var progress = Stories.Investigations;
+        Check(progress.Length == 5 && Stories.Investigation((StorylineId)999) == null, "native investigation count " + progress.Length);
+        foreach (var story in StorylineManager.Instance.AllStorylines)
+        {
+            var item = Array.Find(progress, p => p.Id == story.Id);
+            Check(item != null && item.Key == story.StringId && item.Steps.Count == story.StepsCount &&
+                item.Notes.Count == story.NotesCount, "investigation layout " + story.Id);
+        }
+        var file = LogManager.LogDataFile;
+        var predator = Stories.Investigation(StorylineId.SuperPredator);
+        int changes = 0;
+        using (Stories.InvestigationChanged.Subscribe(mod, change =>
+        {
+            if (change.After.Id == predator.Id && (change.Before.Steps[4] != change.After.Steps[4] ||
+                change.Before.Notes[0] != change.After.Notes[0])) changes++;
+        }))
+        {
+            file.SaveValue(predator.Key, "stepE", (int)ObjectiveManual.StepStateEnum.AddedNew);
+            file.SaveValue(predator.Key, "stepE", (int)ObjectiveManual.StepStateEnum.AddedNew);
+            file.SaveValue(predator.Key, "noteA", (int)ObjectiveManual.StepStateEnum.AddedExisting);
+            var now = Stories.Investigation(predator.Id);
+            Check(now.Steps[4] == ObjectiveManual.StepStateEnum.AddedNew &&
+                now.Notes[0] == ObjectiveManual.StepStateEnum.AddedExisting &&
+                predator.Steps[4] != now.Steps[4] && changes == 2, "read modified progress or duplicated an event " + changes);
+            file.SaveValue(predator.Key, "stepE", (int)predator.Steps[4]);
+            file.SaveValue(predator.Key, "noteA", (int)predator.Notes[0]);
+            Check(changes == 4, "restored investigation progress");
+        }
+    }
+
     private void CheckStory()
     {
         if (scenario.EndsWith("reload"))
@@ -47,6 +80,7 @@ public sealed partial class Probe
             Log("reloaded story, two reads and one pending message");
             return;
         }
+        CheckInvestigations();
         Ok(Stories.Start(arcId), "story start");
         Ok(Cargo.Add(Supply.Scrap, 1), "first scrap");
         Check(Stories.Get(arcId).Count == 1 && !Stories.Choose(arcId, "keep").Succeeded, "early choice");

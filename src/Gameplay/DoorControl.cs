@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using HarmonyLib;
 using UnityEngine;
 
@@ -48,11 +49,27 @@ namespace DuskersAPI
 
     public sealed partial class DoorHandle : MissionObject<Door>
     {
+        private static readonly FieldInfo partlyClosed = AccessTools.Field(typeof(Door), "isPartiallyClosed");
+        private static readonly FieldInfo partlyOpen = AccessTools.Field(typeof(Door), "isPartiallyOpen");
+        private static readonly FieldInfo blinking = AccessTools.Field(typeof(Door), "isBlinkingAirlockSeal");
+        private static readonly FieldInfo disconnecting = AccessTools.Field(typeof(Door), "isDisconnecting");
+        private static readonly MethodInfo obstructed = AccessTools.Method(typeof(Door), "IsCorridorBlocked");
+
         internal DoorHandle(Door door) : base(door) { }
         internal override bool Contains(Door value) => DungeonManager.Instance.doors != null &&
             Array.IndexOf(DungeonManager.Instance.doors, value) >= 0;
 
         internal static string ReadLabel(Door value) => (value.LabelSimple ?? value.Label ?? "").Replace('\0', '0');
+        internal static bool HasUniqueLabel(Door door, bool simple)
+        {
+            string label = simple ? door.LabelSimple : door.Label;
+            if (string.IsNullOrEmpty(label)) return false;
+            foreach (var other in DungeonManager.Instance.doors)
+                if (other != null && other != door &&
+                    string.Equals(simple ? other.LabelSimple : other.Label, label, StringComparison.OrdinalIgnoreCase))
+                    return false;
+            return true;
+        }
         public string Label => ReadLabel(Native);
         public DoorState State => Native.state;
         public bool IsAirlock => Native.corridor.IsAirlock;
@@ -62,8 +79,8 @@ namespace DuskersAPI
         public bool IsWelded => Native.corridor.isWelded;
         public bool IsDisconnected => Native.IsDisconnected;
         public bool IsStunned => Native.IsStunned;
-        public bool IsPartial => Flag(Native, "isPartiallyClosed") || Flag(Native, "isPartiallyOpen");
-        public bool IsObstructed => (bool)AccessTools.Method(typeof(Door), "IsCorridorBlocked").Invoke(Native, null);
+        public bool IsPartial => Partial(Native);
+        public bool IsObstructed => (bool)obstructed.Invoke(Native, null);
         public Vector3 Position => Native.transform.position;
         public float Health => Native.CurrentHitPoints;
         public float MaxHealth => Native.TotalHitpoints;
@@ -79,7 +96,10 @@ namespace DuskersAPI
             }
         }
 
-        internal static bool Flag(Door door, string field) => (bool)AccessTools.Field(typeof(Door), field).GetValue(door);
+        internal static bool PartlyClosed(Door door) => (bool)partlyClosed.GetValue(door);
+        internal static bool PartlyOpen(Door door) => (bool)partlyOpen.GetValue(door);
+        internal static bool Partial(Door door) => PartlyClosed(door) || PartlyOpen(door);
+        internal static bool SealFailing(Door door) => (bool)blinking.GetValue(door);
 
         public bool ExposesVacuum
         {
@@ -93,17 +113,17 @@ namespace DuskersAPI
             }
         }
 
-        private ActionResult CheckSafety(bool allowVacuum)
+        internal ActionResult CheckSafety(bool allowVacuum)
         {
             if (!ExposesVacuum) return null;
             World.VacuumWarning.Raise(this);
             return allowVacuum ? null : World.Blocked("Opening " + Label + " can vent a room to space.");
         }
 
-        private static ActionResult CanMove(Door door, bool needPower)
+        internal static ActionResult CanMove(Door door, bool needPower)
         {
             if (door.IsDead || door.corridor.isWelded) return World.Blocked("Door is broken or welded.");
-            if (door.IsStunned || Flag(door, "isDisconnecting") || door.IsTryingToClose || door.IsTryingToOpen ||
+            if (door.IsStunned || (bool)disconnecting.GetValue(door) || door.IsTryingToClose || door.IsTryingToOpen ||
                 DoorTimers.IsMoving(door)) return World.Blocked("Door is busy or stunned.");
             if (needPower && (!door.powered || door.IsDisconnected)) return World.Blocked("Door has no control power.");
             return null;
@@ -173,7 +193,7 @@ namespace DuskersAPI
         public ActionResult Reconnect() => Act("door.reconnect", door =>
         {
             if (door.IsDead) return World.Blocked("Repair the door first.");
-            AccessTools.Field(typeof(Door), "isDisconnecting").SetValue(door, false);
+            disconnecting.SetValue(door, false);
             AccessTools.PropertySetter(typeof(Door), "IsDisconnected").Invoke(door, new object[] { false });
             Refresh(door);
             return ActionResult.Success;
@@ -225,7 +245,7 @@ namespace DuskersAPI
 
         public ActionResult FailSeal(float delaySeconds, bool allowVacuum = false) => Act("airlock.fail", door =>
         {
-            if (!IsAirlock || IsDocked || door.IsDead || Flag(door, "isBlinkingAirlockSeal"))
+            if (!IsAirlock || IsDocked || door.IsDead || SealFailing(door))
                 return World.Blocked("Choose an intact undocked airlock.");
             if (!World.Positive(delaySeconds)) return ActionResult.Reject("Choose a positive delay.");
             var issue = CheckSafety(allowVacuum);

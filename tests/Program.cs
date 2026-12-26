@@ -41,6 +41,7 @@ class Room : UnityObject
     public int GetInstanceID() => GetHashCode();
     public string LabelSimple;
     public bool boardingVessel, hasBeenDiscovered, isExplored, isPowered;
+    public bool isFlagged, scannerBroken, motionBroken;
 }
 
 class Drone : UnityObject
@@ -95,20 +96,46 @@ class Program
         Check(Mission.Current.SelectedDrone.Health == 40, "Cache did not expire");
 
         var changes = new List<DroneRoomChange>();
+        int firstListener = 0, nextListener = 0;
+        Action<DroneRoomChange> replacement = _ => nextListener++;
+        Action<DroneRoomChange> once = null;
+        once = _ =>
+        {
+            firstListener++;
+            Mission.DroneRoomChanged -= once;
+            Mission.DroneRoomChanged += replacement;
+        };
+        Mission.DroneRoomChanged += once;
         Mission.DroneRoomChanged += changes.Add;
         monitor.Update(1002);
         drone.CurrentRoom = room;
         monitor.Update(1003);
         Check(changes.Count == 1 && changes[0].After.RoomLabel == "r2", "Room-only subscriber missed movement");
+        Check(firstListener == 1 && nextListener == 0, "Room subscribers changed during dispatch");
+        room.LabelSimple = "r3";
+        monitor.Update(1003.25f);
+        Check(changes.Count == 1 && Mission.Current.SelectedDrone.RoomLabel == "r3", "Room rename counted as movement");
+        var other = new Room { LabelSimple = "r3" };
+        DungeonManager.Instance.rooms = new[] { ship, room, other };
+        drone.CurrentRoom = other;
+        monitor.Update(1003.5f);
+        Check(changes.Count == 2 && changes[1].Before.RoomLabel == changes[1].After.RoomLabel,
+            "Missed movement between rooms with the same label");
+        var rooms = Mission.Current;
+        Check(rooms.GetRoomFor(changes[1].Before) == rooms.Rooms[1] &&
+            rooms.GetRoomFor(changes[1].After) == rooms.Rooms[2], "Duplicate label resolved to the wrong room");
+        Check(firstListener == 1 && nextListener == 1, "Stale room subscribers");
+        Mission.DroneRoomChanged -= replacement;
+        DungeonManager.Instance.rooms = new[] { ship, room };
         Mission.DroneRoomChanged -= changes.Add;
         drone.CurrentRoom = ship;
         monitor.Update(1004);
         Mission.DroneRoomChanged += changes.Add;
         monitor.Update(1005);
-        Check(changes.Count == 1, "Replayed movement from before resubscription");
+        Check(changes.Count == 2, "Replayed movement from before resubscription");
         ship.Destroyed = true;
         monitor.Update(1006);
-        Check(changes.Count == 2 && changes[1].After.RoomLabel == null &&
+        Check(changes.Count == 3 && changes[2].After.RoomLabel == null &&
             Mission.Current.Rooms.Count == 1, "Destroyed room retained");
         drone.Destroyed = true;
         monitor.Update(1007);

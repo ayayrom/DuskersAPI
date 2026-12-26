@@ -16,20 +16,36 @@ namespace DuskersAPI
     /// callbacks or commands. FromBytes checks the framing. Prepare checks the contents against a live mission.</summary>
     public sealed partial class MissionCheckpoint
     {
+        /// <summary>Original format supported by 1.1 plugins. Compilers inline this constant.</summary>
         public const int FormatVersion = 1;
+        /// <summary>Highest supported format at runtime. Advertise this value when negotiating with peers.</summary>
+        public static int LatestFormatVersion => 2;
         public const int MaxBytes = 4194304;
         private const int Signature = 0x50434B44;
         private readonly byte[] layout;
         private readonly Dictionary<CheckpointParts, byte[]> blocks;
+        /// <summary>Actual format of this checkpoint, including frames received from an older peer.</summary>
+        public int DataVersion { get; }
         public CheckpointParts Parts { get; }
         public int UniverseSeed { get; }
         public int Galaxy { get; }
         public int SystemId { get; }
         public int ShipId { get; }
 
-        internal MissionCheckpoint(CheckpointParts parts, int universeSeed, int galaxy, int system, int ship,
-            byte[] layout, Dictionary<CheckpointParts, byte[]> blocks)
+        internal static int VersionFor(CheckpointParts parts, int peerVersion)
         {
+            if (peerVersion < FormatVersion) throw new ArgumentOutOfRangeException(nameof(peerVersion));
+            if ((parts & (CheckpointParts.Environment | CheckpointParts.Drones | CheckpointParts.Equipment)) == 0)
+                return FormatVersion;
+            return Math.Min(peerVersion, LatestFormatVersion);
+        }
+
+        internal MissionCheckpoint(CheckpointParts parts, int universeSeed, int galaxy, int system, int ship,
+            byte[] layout, Dictionary<CheckpointParts, byte[]> blocks, int? version = null)
+        {
+            // Keep unchanged section sets usable by 1.1 peers. A decoded frame
+            // always retains its original version, including legacy ship state.
+            DataVersion = version ?? VersionFor(parts, LatestFormatVersion);
             Parts = parts;
             UniverseSeed = universeSeed;
             Galaxy = galaxy;
@@ -53,7 +69,7 @@ namespace DuskersAPI
             using (var w = new BinaryWriter(buffer))
             {
                 w.Write(Signature);
-                w.Write(FormatVersion);
+                w.Write(DataVersion);
                 w.Write((int)Parts);
                 w.Write(UniverseSeed);
                 w.Write(Galaxy);
@@ -78,8 +94,9 @@ namespace DuskersAPI
                 throw new InvalidDataException("Invalid mission checkpoint size.");
             using (var r = new BinaryReader(new MemoryStream(bytes, false)))
             {
-                if (r.ReadInt32() != Signature || r.ReadInt32() != FormatVersion)
+                if (r.ReadInt32() != Signature)
                     throw new InvalidDataException("Unsupported mission checkpoint format.");
+                int version = r.Number(FormatVersion, LatestFormatVersion);
                 var parts = (CheckpointParts)r.ReadInt32();
                 int seed = r.ReadInt32(), galaxy = r.ReadInt32(), system = r.ReadInt32(), ship = r.ReadInt32();
                 var layout = r.Bytes(32);
@@ -90,7 +107,7 @@ namespace DuskersAPI
                     blocks.Add(part, r.Bytes(r.Number(1, max)));
                 }
                 r.End();
-                return new MissionCheckpoint(parts, seed, galaxy, system, ship, layout, blocks);
+                return new MissionCheckpoint(parts, seed, galaxy, system, ship, layout, blocks, version);
             }
         }
     }

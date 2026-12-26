@@ -72,7 +72,7 @@ a placement limit. A swarm counts as one placement.
 | Switch custom behavior | `Transition(id)`. Store per-state values in `Data`. Missing or failed states fall back to native AI. |
 | Change pursuit | `ChoosingTarget` to adjust the target, then `Investigate`, `Pursue`, `Attack`, `Patrol` or `Retreat` for orders. Check refusals in `Reason`. |
 | Use an enemy's special ability | `Charge` for a brute, `Scan` for a patrol bot, `Hibernate` or `Replicate` for slime. Sleeping slime can wake. |
-| Control a swarm | `DirectSwarm` guides the group. Removing its alpha removes the group. `room.Vents` exposes release counts and timers. |
+| Control a swarm | `DirectSwarm` guides the group. Removing a follower leaves the swarm alive. Removing its alpha removes the group. `room.Vents` exposes release counts and timers. |
 | Keep an enemy for a revisit | `Persist()` saves type, health and room. Use the alpha for a swarm. `Persist(false)` forgets it. |
 
 Changed layouts can move returning enemies because an undiscovered room uses

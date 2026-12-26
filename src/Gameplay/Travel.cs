@@ -92,7 +92,7 @@ namespace DuskersAPI
                     if (ship != null && ship != player.CurrentDockedDungeon)
                         routes.Add(new TravelPlan(player, ship, player.CurrentStarSystem));
             }
-            if (reachableOnly) routes.RemoveAll(r => !r.Reachable);
+            if (reachableOnly) routes.RemoveAll(r => !r.Reachable || r.IsSystemJump && r.System.galaxyNode == null);
             return routes.ToArray();
         }
 
@@ -104,21 +104,26 @@ namespace DuskersAPI
             {
                 var map = GalaxyMapManager.Instance;
                 if (ship == null && system == null) return ActionResult.Reject("Select a destination.");
-                if (map == null || IsMoving || InTransit != null || processing || GalaxyMapManager.PreparingToBoard ||
+                if (map == null || IsMoving || InTransit != null || processing || destination != null || GalaxyMapManager.PreparingToBoard ||
                     map.isViewOnlyStarSystemView || map.CurrentMapState != (ship != null ? GalaxyMapState.Dungeons : GalaxyMapState.StarSystems))
                     return World.Blocked("Open the corresponding active map while stationary.");
                 var route = Array.Find(Routes(ship == null), r => ship != null ? r.Destination == ship : r.System == system);
                 if (route == null) return World.Stale();
-                if (ship != null)
-                {
-                    if (map.SelectedStarSystem != route.FromSystem) return World.Blocked("Open the current system.");
-                    map.SetSelectedDungeon(ship, true);
-                }
-                else map.SetSelectedStarSystem(system, true);
+                if (ship != null && map.SelectedStarSystem != route.FromSystem) return World.Blocked("Open the current system.");
+                if (system != null && system.galaxyNode == null) return World.Blocked("System has no map node.");
+                var selection = Maps.SelectTarget(map, ship, system);
+                if (!selection.Succeeded) return selection;
+                destination = (object)ship ?? system;
                 lastResult = null;
-                if (ship != null) visit.Invoke(map, new object[] { false });
-                else jump.Invoke(map, null);
-                return lastResult ?? World.Blocked("The native travel action did not run.");
+                try
+                {
+                    var result = ship != null ?
+                        NativeActions.Invoke(NavigationAction.TravelToShip, () => visit.Invoke(map, new object[] { false })) :
+                        NativeActions.Invoke(NavigationAction.TravelToSystem, () => jump.Invoke(map, null));
+                    if (!result.Succeeded) return result;
+                    return lastResult ?? World.Blocked("The native travel action did not run.");
+                }
+                finally { destination = null; }
             });
 
         /// <summary>Open the native gate flow. The game asks the player to choose and confirm a destination.</summary>
@@ -127,11 +132,37 @@ namespace DuskersAPI
             var map = GalaxyMapManager.Instance;
             var ship = Cargo.Player?.CurrentDockedDungeon;
             if (map == null || ship == null || ship.DungeonType != DungeonTypeEnum.Stargate ||
-                map.CurrentMapState != GalaxyMapState.Dungeons || IsMoving || map.isViewOnlyStarSystemView)
+                map.CurrentMapState != GalaxyMapState.Dungeons || IsMoving || map.isViewOnlyStarSystemView ||
+                map.SelectedStarSystem != ship.Parent || GalaxyMapManager.PreparingToBoard ||
+                processing || destination != null || InTransit != null)
                 return World.Blocked("Dock at a stargate on the active system map.");
-            map.SetSelectedDungeon(ship, true);
-            AccessTools.Method(mapType, "BoardOrTravelButtonPressed").Invoke(map, null);
-            return ActionResult.Success;
+            var selected = Maps.SelectTarget(map, ship, null);
+            if (!selected.Succeeded) return selected;
+            var from = Maps.Galaxy;
+            var to = Maps.GateDestination(ship.Parent);
+            if (GlobalSettings.gameMode != GameModeEnum.Normal || from == null || to == null)
+                return World.Blocked("This stargate has no destination.");
+            bool wasFrom = from.IsVisitedConditional, wasTo = to.IsVisitedConditional;
+            destination = ship;
+            try
+            {
+                var result = NativeActions.Invoke(NavigationAction.BoardOrTravel,
+                    () => AccessTools.Method(mapType, "BoardOrTravelButtonPressed").Invoke(map, null));
+                if (!result.Succeeded) return result;
+                return Maps.Universe?.IsInTravelMode == true && Maps.View == GalaxyMapState.Universe ?
+                    ActionResult.Success : World.Blocked("Gate travel did not open.");
+            }
+            finally
+            {
+                destination = null;
+                if (map == GalaxyMapManager.Instance && Maps.Universe?.IsInTravelMode == false)
+                {
+                    // The game marks both ends before asking to switch views.
+                    from.IsVisitedConditional = wasFrom;
+                    to.IsVisitedConditional = wasTo;
+                    if (Maps.View == GalaxyMapState.Universe) Maps.SwitchTo(GalaxyMapState.Dungeons);
+                }
+            }
         });
 
         public static ActionResult Recharge() => GameActions.Run("travel.recharge", null, () =>
@@ -143,6 +174,7 @@ namespace DuskersAPI
 
         public static ActionResult Repair(int days) => GameActions.Run("travel.repair", null, () =>
         {
+            if (repairing) return World.Blocked("Repairs are already in progress.");
             var map = GalaxyMapManager.Instance;
             if (map == null || Cargo.Player == null) return World.Blocked("Load the campaign map.");
             if (days < 1 || days > 3650) return ActionResult.Reject("Supply 1 to 3650 days.");

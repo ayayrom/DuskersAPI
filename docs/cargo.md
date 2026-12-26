@@ -63,6 +63,44 @@ During a mission inspect `drone.Equipment`, which includes empty slots.
 per category and requires enough free space to shrink. `Discard(item)`
 permanently removes an item.
 
+## Use the native workshop
+
+On the campaign map, check `Workshop.Available` before offering a
+purchase. Close the native modification and trade panels first. This
+example spends scrap on a speed upgrade for the first drone. Run it
+once from a map action after the player chooses to buy.
+
+```csharp
+var fleet = Fleet.Members;
+if (!Workshop.Available || fleet.Length == 0) return;
+var speed = System.Array.Find(Workshop.Options(fleet[0]),
+    option => option.ModificationType == typeof(DroneSpeedMod));
+if (speed == null) return;
+Logger.LogInfo(speed.Name + " costs " + speed.ScrapCost + " scrap");
+var result = speed.Apply();
+if (!result.Succeeded) Logger.LogWarning(result.Reason);
+```
+
+- `Options(target)` lists eligible work even when the player cannot yet
+  afford it. Supply a fleet drone, an installed or stored upgrade,
+  `ShipSystems.Ship` or a member of `ShipSystems.Slots`. The game only
+  offers slot repairs on the most worn working slot above its threshold.
+- Each quote buys one operation. `Apply()` rechecks ownership, eligibility,
+  price and funds after `GameActions.Before`. Ask for a fresh quote if the
+  price changes or if you want to refill again.
+- `Workshop.CraftCost(type)` returns the scrap cost for a gatherer,
+  generator or tow upgrade. A null value means the recipe is unavailable.
+  `Workshop.Craft(type, out var item)` buys one and puts it in cargo.
+- `Workshop.ScrapValue(item)` gives the native scrap yield for an upgrade
+  in cargo. `Workshop.Recycle(item)` **permanently removes it** and credits
+  the scrap. Installed equipment and purchases that would overflow storage
+  are refused. Uninstall gear first.
+
+These actions use `workshop.apply`, `workshop.craft` and
+`workshop.recycle` in [action hooks](plugin-lifecycle.md#intercept-actions).
+Their cargo notifications arrive after the inventory and balance updates.
+For items supplied by a mod, see [custom equipment](equipment.md).
+
 ## Watch changes
 
 Subscribe to `Cargo.Changed` and filter by `change.Inventory == Cargo.Native`

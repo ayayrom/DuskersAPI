@@ -140,7 +140,8 @@ namespace DuskersAPI
         internal static ActionResult Begin(DroneHandle drone, RouteStop[] stops)
         {
             if (!Api.Supports("navigation")) return World.Blocked("Navigation hooks are unavailable.");
-            if (stops == null || stops.Length == 0) return ActionResult.Reject("Supply at least one stop.");
+            if (stops == null || stops.Length == 0 || stops.Length > RouteQueue.MaxStops)
+                return ActionResult.Reject("Supply between 1 and " + RouteQueue.MaxStops + " stops.");
             foreach (var stop in stops)
             {
                 if (stop == null) return ActionResult.Reject("A route cannot contain an empty stop.");
@@ -205,6 +206,7 @@ namespace DuskersAPI
                     Api.Report(Plugin.PluginId, "route", error);
                 }
             }
+            UpdateOrders();
         }
 
         private static void Update(Trip trip)
@@ -253,6 +255,7 @@ namespace DuskersAPI
 
         internal static void Clear()
         {
+            sequences.Clear();
             foreach (var trip in routes) trip.Release();
             routes.Clear();
         }
@@ -262,7 +265,11 @@ namespace DuskersAPI
     internal static class RouteReplacementPatch
     {
         // A terminal or another mod can take over while an API queue is active.
-        private static void Prefix(Drone __instance) => Navigation.Cancel(__instance);
+        private static void Prefix(Drone __instance)
+        {
+            Navigation.Cancel(__instance);
+            Gathering.Interrupt(__instance);
+        }
     }
 
     [HarmonyPatch(typeof(StateNavigatingPath), "CalculateNavigationPath")]

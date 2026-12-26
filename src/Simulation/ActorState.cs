@@ -13,7 +13,9 @@ namespace DuskersAPI
             "HasMoved", "isMoving", "isMovingForwardBack", "isMovingBackwards", "_heading", "CurrentMaxSpeed", "CurrentRawSpeed",
             "IsStunned", "TimeStunned", "StunPosition",
             "TimeInMission", "VideoSignalLost", "TimeOfNextVideoLoss", "TimeOfNextWarningVideoLoss",
-            "VideoLossDuration", "TimeOfNextVideoRestore", "isGatheringLoot", "isPumpingFuel", "InterfaceDisconnected");
+            "VideoLossDuration", "TimeOfNextVideoRestore");
+        private static readonly StateFields life = new StateFields(typeof(Drone),
+            "IsDisabledButAlive", "CanBeFullyRepaired", "CanBeTowed", "isMicGlitching", "timerDelayUntilNextMicSound");
         private static readonly StateFields enemies = new StateFields(typeof(BaseEnemy),
             "_currentSpeed", "LastVelocity", "_isDead", "TimeStunned", "IsStunned", "StunPosition", "TravelingInShip");
         private static readonly FieldInfo enemyBrain = StateFields.Field(typeof(BaseEnemy), "_brain");
@@ -72,20 +74,33 @@ namespace DuskersAPI
             return actor;
         }
 
-        internal static void WriteDrones(BinaryWriter w)
+        internal static void WriteDrones(BinaryWriter w, bool extended)
         {
             var list = Drones();
             w.Size(list.Count, 128);
             foreach (var drone in list)
             {
                 WriteActor(w, drone, drone.transform);
-                w.Write(DroneManager.Instance.dronesList.Contains(drone));
+                bool fleet = DroneManager.Instance.dronesList.Contains(drone);
+                w.Write(fleet);
+                if (extended && fleet)
+                {
+                    // Entity keys follow slots. A drone-only transfer must also
+                    // verify the occupant when the fleet has been reordered.
+                    w.Write(drone.InternalID);
+                    if (drone.InternalID <= 0) w.Label(drone.DroneName ?? "");
+                }
                 w.Write(drone.TotalHitpoints);
                 drones.Write(w, drone);
+                // Format 1 stored all three flags at the end of its drone schema.
+                w.Write(drone.isGatheringLoot);
+                w.Write(drone.isPumpingFuel);
+                w.Write(drone.InterfaceDisconnected);
+                if (extended) life.Write(w, drone);
             }
         }
 
-        internal static void ReadDrones(BinaryReader r, List<Action> apply)
+        internal static void ReadDrones(BinaryReader r, List<Action> apply, bool extended)
         {
             var seen = new HashSet<Drone>();
             int count = r.Number(0, 128);
@@ -93,12 +108,75 @@ namespace DuskersAPI
             for (int i = 0; i < count; i++)
             {
                 var drone = ReadActor(r, seen, apply);
-                if (r.Flag() != DroneManager.Instance.dronesList.Contains(drone))
+                bool fleet = r.Flag();
+                if (fleet != DroneManager.Instance.dronesList.Contains(drone))
                     throw new InvalidDataException("Drone role mismatch.");
+                if (extended && fleet && (r.ReadInt32() != drone.InternalID ||
+                    drone.InternalID <= 0 && r.Label() != (drone.DroneName ?? "")))
+                    throw new InvalidDataException("Fleet drone identity mismatch.");
+                bool dead = drone.IsDead, repairable = drone.CanBeFullyRepaired, stunned = drone.IsStunned;
+                bool micFault = drone.isMicGlitching;
                 float maximum = r.Real(0, 10000000);
                 apply.Add(() => droneMax.SetValue(drone, maximum));
                 apply.Add(drones.Read(r, drone));
+                // Keep the original wire layout. These two flags alone must never
+                // start a pump without its source or issue an absent next command.
+                // Equipment restores active pumps and Routes cancels local approaches.
+                r.Flag();
+                r.Flag();
+                bool disconnected = r.Flag();
+                var restoreLife = extended ? life.Read(r, drone) : null;
+                apply.Add(() =>
+                {
+                    drone.InterfaceDisconnected = disconnected;
+                    if (restoreLife != null) restoreLife();
+                    else if (dead && !drone.IsDead)
+                    {
+                        drone.IsDisabledButAlive = false;
+                        drone.CanBeTowed = false;
+                    }
+                    if (drone.IsBeingTowed) drone.CanBeTowed = false;
+                    if (fleet) DroneDeathPatch.RestoreLife(drone, dead, micFault);
+                    if (dead != drone.IsDead || repairable != drone.CanBeFullyRepaired || stunned != drone.IsStunned)
+                        RefreshDrone(drone);
+                });
             }
+        }
+
+        // Restore the two views without invoking Kill, Stun or an upgrade command.
+        private static readonly FieldInfo body = StateFields.Field(typeof(Drone), "_imagePlaneRenderer");
+        private static readonly FieldInfo schematic = StateFields.Field(typeof(Drone), "_imagePlaneSVRenderer");
+        private static readonly FieldInfo original = StateFields.Field(typeof(Drone), "startMtl");
+        private static readonly FieldInfo originalSV = StateFields.Field(typeof(Drone), "startMtlSV");
+        private static readonly FieldInfo startColor = StateFields.Field(typeof(Drone), "startColor");
+
+        internal static void RefreshDrone(Drone drone)
+        {
+            var color = (Color)startColor.GetValue(drone);
+            var material = (Material)original.GetValue(drone);
+            var mapMaterial = (Material)originalSV.GetValue(drone);
+            if (drone.IsDead)
+            {
+                bool disabled = drone.CanBeFullyRepaired;
+                material = disabled ? drone.DisabledMaterialDV : drone.DeathMtl;
+                mapMaterial = disabled ? drone.DisabledMaterialSV : drone.DeathMtlSV;
+                color = disabled ? drone.DisabledColor : drone.DeadColor;
+            }
+            else if (drone.IsStunned && drone.StunMtl != null)
+            {
+                material = drone.StunMtl;
+                mapMaterial = drone.StunMtlSV;
+            }
+            else if (drone.IsHidden) color.a = 0.5f;
+            Paint((Renderer)body.GetValue(drone), material, color);
+            Paint((Renderer)schematic.GetValue(drone), mapMaterial, color);
+        }
+
+        private static void Paint(Renderer renderer, Material material, Color color)
+        {
+            if (renderer == null || material == null) return;
+            renderer.material = material;
+            renderer.material.color = color;
         }
 
         private static BaseEnemyBrain Group(BaseEnemy enemy, HashSet<SwarmManager> seen)

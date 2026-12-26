@@ -1,0 +1,237 @@
+DuskersAPI.CampaignContent.Capture() : Byte[] [Static]
+DuskersAPI.CampaignContent.CaptureClocks() : Byte[] [Static]
+DuskersAPI.CampaignContent.MaxBytes : Int32 [Static, Literal] = Int32 0x00000800
+DuskersAPI.CampaignContent.Restore(Byte[] content, Boolean persistInventory [Optional] = false) : Boolean [Static]
+DuskersAPI.CampaignContent.RestoreClocks(Byte[] clocks, Boolean persistInventory [Optional] = false) : Void [Static]
+DuskersAPI.CheckpointParts.All : DuskersAPI.CheckpointParts [Static, Literal] = Int32 0xFF070000
+DuskersAPI.CheckpointParts.Clock : DuskersAPI.CheckpointParts [Static, Literal] = Int32 0x01000000
+DuskersAPI.CheckpointParts.Drones : DuskersAPI.CheckpointParts [Static, Literal] = Int32 0x04000000
+DuskersAPI.CheckpointParts.Enemies : DuskersAPI.CheckpointParts [Static, Literal] = Int32 0x20000000
+DuskersAPI.CheckpointParts.Environment : DuskersAPI.CheckpointParts [Static, Literal] = Int32 0x02000000
+DuskersAPI.CheckpointParts.Equipment : DuskersAPI.CheckpointParts [Static, Literal] = Int32 0x10000000
+DuskersAPI.CheckpointParts.Events : DuskersAPI.CheckpointParts [Static, Literal] = Int32 0x80000000
+DuskersAPI.CheckpointParts.Mods : DuskersAPI.CheckpointParts [Static, Literal] = Int32 0x00040000
+DuskersAPI.CheckpointParts.None : DuskersAPI.CheckpointParts [Static, Literal] = Int32 0x00000000
+DuskersAPI.CheckpointParts.Projectiles : DuskersAPI.CheckpointParts [Static, Literal] = Int32 0x40000000
+DuskersAPI.CheckpointParts.Random : DuskersAPI.CheckpointParts [Static, Literal] = Int32 0x00010000
+DuskersAPI.CheckpointParts.Routes : DuskersAPI.CheckpointParts [Static, Literal] = Int32 0x08000000
+DuskersAPI.CheckpointParts.Timers : DuskersAPI.CheckpointParts [Static, Literal] = Int32 0x00020000
+DuskersAPI.CheckpointParts.value__ : Int32
+DuskersAPI.Combat.TrackedShot(Projectile projectile) : DuskersAPI.Shot [Static]
+DuskersAPI.Combat.get_InFlight() : DuskersAPI.ProjectileLaunch[] [Static]
+DuskersAPI.Combat.get_ProjectileLaunched() : DuskersAPI.GameEvent`1<DuskersAPI.ProjectileLaunch> [Static]
+DuskersAPI.Determinism.Begin(DuskersAPI.ModContext mod, Int32 seed) : System.IDisposable [Static]
+DuskersAPI.Determinism.get_Seed() : System.Nullable`1<Int32> [Static]
+DuskersAPI.Dialogs.Prompt(DuskersAPI.ModContext owner, String title, String message, System.Action`1<DuskersAPI.DialogAnswer> callback, Int32 characterLimit [Optional] = Int32 0x80000000, Boolean password [Optional] = false, String initial [Optional] = "", System.Func`2<Char, Boolean> accepts [Optional] = null) : DuskersAPI.ActionResult [Static]
+DuskersAPI.EntityKey implements System.IEquatable`1<DuskersAPI.EntityKey>
+DuskersAPI.EntityKey..ctor(DuskersAPI.EntityKind kind, Int32 number) : Void
+DuskersAPI.EntityKey.Equals(DuskersAPI.EntityKey other) : Boolean [Final, Virtual]
+DuskersAPI.EntityKey.Equals(Object obj) : Boolean [Virtual]
+DuskersAPI.EntityKey.GetHashCode() : Int32 [Virtual]
+DuskersAPI.EntityKey.ToString() : String [Virtual]
+DuskersAPI.EntityKey.get_Kind() : DuskersAPI.EntityKind
+DuskersAPI.EntityKey.get_Number() : Int32
+DuskersAPI.EntityKind.Corridor : DuskersAPI.EntityKind [Static, Literal] = Int32 0x01000000
+DuskersAPI.EntityKind.Deployable : DuskersAPI.EntityKind [Static, Literal] = Int32 0x06000000
+DuskersAPI.EntityKind.Device : DuskersAPI.EntityKind [Static, Literal] = Int32 0x04000000
+DuskersAPI.EntityKind.Door : DuskersAPI.EntityKind [Static, Literal] = Int32 0x02000000
+DuskersAPI.EntityKind.Drone : DuskersAPI.EntityKind [Static, Literal] = Int32 0x03000000
+DuskersAPI.EntityKind.Enemy : DuskersAPI.EntityKind [Static, Literal] = Int32 0x05000000
+DuskersAPI.EntityKind.Loot : DuskersAPI.EntityKind [Static, Literal] = Int32 0x07000000
+DuskersAPI.EntityKind.Projectile : DuskersAPI.EntityKind [Static, Literal] = Int32 0x08000000
+DuskersAPI.EntityKind.Room : DuskersAPI.EntityKind [Static, Literal] = Int32 0x00000000
+DuskersAPI.EntityKind.value__ : Int32
+DuskersAPI.FleetEditRequest.HandleQueue(Boolean success) : Void
+DuskersAPI.FleetEditRequest.get_Accepted() : Boolean
+DuskersAPI.FleetEditRequest.get_Confirmed() : Boolean
+DuskersAPI.FleetEditRequest.get_Item() : Object
+DuskersAPI.FleetEditRequest.get_Name() : String
+DuskersAPI.FleetEditRequest.get_Operation() : DuskersAPI.FleetOperation
+DuskersAPI.FleetEditRequest.get_OtherSlot() : Int32
+DuskersAPI.FleetEditRequest.get_Queue() : UIModItem[]
+DuskersAPI.FleetEditRequest.get_Slot() : Int32
+DuskersAPI.FleetEditRequest.get_Visible() : Boolean
+DuskersAPI.FleetOperation.Equip : DuskersAPI.FleetOperation [Static, Literal] = Int32 0x03000000
+DuskersAPI.FleetOperation.ExecuteQueue : DuskersAPI.FleetOperation [Static, Literal] = Int32 0x07000000
+DuskersAPI.FleetOperation.InstallShipUpgrade : DuskersAPI.FleetOperation [Static, Literal] = Int32 0x05000000
+DuskersAPI.FleetOperation.RemoveShipUpgrade : DuskersAPI.FleetOperation [Static, Literal] = Int32 0x06000000
+DuskersAPI.FleetOperation.Rename : DuskersAPI.FleetOperation [Static, Literal] = Int32 0x02000000
+DuskersAPI.FleetOperation.Swap : DuskersAPI.FleetOperation [Static, Literal] = Int32 0x01000000
+DuskersAPI.FleetOperation.Unequip : DuskersAPI.FleetOperation [Static, Literal] = Int32 0x04000000
+DuskersAPI.FleetOperation.Visibility : DuskersAPI.FleetOperation [Static, Literal] = Int32 0x00000000
+DuskersAPI.FleetOperation.value__ : Int32
+DuskersAPI.HazardTimer.get_Sequence() : Int32
+DuskersAPI.Hazards.SupportsCheckpoint(System.Type nativeEvent) : Boolean [Static]
+DuskersAPI.Hazards.get_Scheduled() : DuskersAPI.HazardTimer[] [Static]
+DuskersAPI.MissionCheckpoint.Capture(DuskersAPI.CheckpointParts parts [Optional] = Int32 0xFF070000) : DuskersAPI.MissionCheckpoint [Static]
+DuskersAPI.MissionCheckpoint.FormatVersion : Int32 [Static, Literal] = Int32 0x01000000
+DuskersAPI.MissionCheckpoint.FromBytes(Byte[] bytes) : DuskersAPI.MissionCheckpoint [Static]
+DuskersAPI.MissionCheckpoint.MaxBytes : Int32 [Static, Literal] = Int32 0x00004000
+DuskersAPI.MissionCheckpoint.Prepare(DuskersAPI.CheckpointParts parts [Optional] = Int32 0x00000000) : System.Action
+DuskersAPI.MissionCheckpoint.Restore(DuskersAPI.CheckpointParts parts [Optional] = Int32 0x00000000) : DuskersAPI.ActionResult
+DuskersAPI.MissionCheckpoint.ToBytes() : Byte[]
+DuskersAPI.MissionCheckpoint.get_Galaxy() : Int32
+DuskersAPI.MissionCheckpoint.get_Parts() : DuskersAPI.CheckpointParts
+DuskersAPI.MissionCheckpoint.get_Restoring() : Boolean [Static]
+DuskersAPI.MissionCheckpoint.get_ShipId() : Int32
+DuskersAPI.MissionCheckpoint.get_SystemId() : Int32
+DuskersAPI.MissionCheckpoint.get_UniverseSeed() : Int32
+DuskersAPI.MissionControl.CompleteBriefing() : DuskersAPI.ActionResult [Static]
+DuskersAPI.MissionControl.get_GeneratingBriefing() : DuskersAPI.GameEvent`1<DuskersAPI.Cancellable> [Static]
+DuskersAPI.MissionEntities.Bind(DuskersAPI.EntityKey key, UnityEngine.Object replica) : Void [Static]
+DuskersAPI.MissionEntities.Identify(UnityEngine.Object native) : DuskersAPI.EntityKey [Static]
+DuskersAPI.MissionEntities.Resolve(DuskersAPI.EntityKey key) : UnityEngine.Object [Static]
+DuskersAPI.MissionObject`1.get_Key() : DuskersAPI.EntityKey
+DuskersAPI.ModdedRun.get_RootDirectory() : String [Static]
+DuskersAPI.Multiplayer.CaptureState() : Byte[] [Static]
+DuskersAPI.Multiplayer.Find(String id) : DuskersAPI.MultiplayerMod [Static]
+DuskersAPI.Multiplayer.MaxPluginBytes : Int32 [Static, Literal] = Int32 0x00000100
+DuskersAPI.Multiplayer.MaxStateBytes : Int32 [Static, Literal] = Int32 0x00000200
+DuskersAPI.Multiplayer.PrepareState(Byte[] data) : System.Action [Static]
+DuskersAPI.Multiplayer.Register(DuskersAPI.ModContext owner, DuskersAPI.MultiplayerRole role [Optional] = Int32 0x00000000, System.Func`1<String> configuration [Optional] = null, Int32 stateVersion [Optional] = Int32 0x00000000, System.Func`1<Byte[]> capture [Optional] = null, System.Func`2<Byte[], System.Action> prepare [Optional] = null) : System.IDisposable [Static]
+DuskersAPI.Multiplayer.get_Registered() : DuskersAPI.MultiplayerMod[] [Static]
+DuskersAPI.MultiplayerMod.get_ConfigurationHash() : String
+DuskersAPI.MultiplayerMod.get_Id() : String
+DuskersAPI.MultiplayerMod.get_Role() : DuskersAPI.MultiplayerRole
+DuskersAPI.MultiplayerMod.get_StateVersion() : Int32
+DuskersAPI.MultiplayerMod.get_Version() : System.Version
+DuskersAPI.MultiplayerRole.Cosmetic : DuskersAPI.MultiplayerRole [Static, Literal] = Int32 0x02000000
+DuskersAPI.MultiplayerRole.Gameplay : DuskersAPI.MultiplayerRole [Static, Literal] = Int32 0x00000000
+DuskersAPI.MultiplayerRole.Interface : DuskersAPI.MultiplayerRole [Static, Literal] = Int32 0x01000000
+DuskersAPI.MultiplayerRole.value__ : Int32
+DuskersAPI.NativeActions.get_EditingFleet() : DuskersAPI.GameEvent`1<DuskersAPI.FleetEditRequest> [Static]
+DuskersAPI.NativeActions.get_Navigating() : DuskersAPI.GameEvent`1<DuskersAPI.NavigationRequest> [Static]
+DuskersAPI.Navigation.FindWaypoint(UnityEngine.Vector2 position, System.Nullable`1<WaypointTypeEnum> kind [Optional] = null) : Waypoint [Static]
+DuskersAPI.Navigation.QueueFor(DuskersAPI.DroneHandle drone) : DuskersAPI.RouteQueue [Static]
+DuskersAPI.Navigation.RestoreQueue(DuskersAPI.DroneHandle drone, DuskersAPI.RouteQueue queue) : Waypoint [Static]
+DuskersAPI.NavigationAction.BeginExit : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x16000000
+DuskersAPI.NavigationAction.BeginTravel : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x11000000
+DuskersAPI.NavigationAction.Board : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x04000000
+DuskersAPI.NavigationAction.BoardOrTravel : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x00000000
+DuskersAPI.NavigationAction.Cancel : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x0B000000
+DuskersAPI.NavigationAction.ConfirmBoard : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x05000000
+DuskersAPI.NavigationAction.ConfirmJump : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x09000000
+DuskersAPI.NavigationAction.DroneUpgrades : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x1B000000
+DuskersAPI.NavigationAction.ExecuteBoardOrTravel : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x01000000
+DuskersAPI.NavigationAction.ExternalJump : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x0A000000
+DuskersAPI.NavigationAction.FullReset : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x0F000000
+DuskersAPI.NavigationAction.Jump : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x08000000
+DuskersAPI.NavigationAction.JumpToGalaxy : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x10000000
+DuskersAPI.NavigationAction.JumpToNode : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x12000000
+DuskersAPI.NavigationAction.Launch : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x03000000
+DuskersAPI.NavigationAction.LeaveMission : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x15000000
+DuskersAPI.NavigationAction.Modifications : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x1D000000
+DuskersAPI.NavigationAction.MoveToNode : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x20000000
+DuskersAPI.NavigationAction.NextPreset : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x0D000000
+DuskersAPI.NavigationAction.PreviousPreset : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x0C000000
+DuskersAPI.NavigationAction.Ready : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x02000000
+DuskersAPI.NavigationAction.Reset : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x0E000000
+DuskersAPI.NavigationAction.SelectShip : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x17000000
+DuskersAPI.NavigationAction.SelectSystem : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x18000000
+DuskersAPI.NavigationAction.SelectTravelNode : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x1F000000
+DuskersAPI.NavigationAction.SelectViewNode : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x1E000000
+DuskersAPI.NavigationAction.SetMapState : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x19000000
+DuskersAPI.NavigationAction.ShipUpgrades : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x1C000000
+DuskersAPI.NavigationAction.ShowSystem : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x1A000000
+DuskersAPI.NavigationAction.StartMission : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x14000000
+DuskersAPI.NavigationAction.TravelToShip : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x06000000
+DuskersAPI.NavigationAction.TravelToSystem : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x07000000
+DuskersAPI.NavigationAction.ViewGalaxy : DuskersAPI.NavigationAction [Static, Literal] = Int32 0x13000000
+DuskersAPI.NavigationAction.value__ : Int32
+DuskersAPI.NavigationRequest.DeferLaunch(System.Action accepted) : Void
+DuskersAPI.NavigationRequest.get_Action() : DuskersAPI.NavigationAction
+DuskersAPI.NavigationRequest.get_Arguments() : Object[]
+DuskersAPI.NavigationRequest.get_IsSelection() : Boolean
+DuskersAPI.NavigationRequest.get_Source() : Object
+DuskersAPI.PresentationEvents.get_Exploding() : DuskersAPI.GameEvent`1<DuskersAPI.RoomExplosion> [Static]
+DuskersAPI.PresentationEvents.get_Playing() : DuskersAPI.GameEvent`1<DuskersAPI.SoundRequest> [Static]
+DuskersAPI.ProjectileLaunch.get_Accuracy() : Int32
+DuskersAPI.ProjectileLaunch.get_Damage() : Single
+DuskersAPI.ProjectileLaunch.get_DamageType() : DamageType
+DuskersAPI.ProjectileLaunch.get_Instant() : Boolean
+DuskersAPI.ProjectileLaunch.get_Projectile() : Projectile
+DuskersAPI.ProjectileLaunch.get_Source() : ICombatTarget
+DuskersAPI.ProjectileLaunch.get_Speed() : Single
+DuskersAPI.ProjectileLaunch.get_Target() : ICombatTarget
+DuskersAPI.ProjectileLaunch.get_Type() : ProjectileTypeEnum
+DuskersAPI.RoomExplosion.get_Damage() : Single
+DuskersAPI.RoomExplosion.get_Origin() : UnityEngine.Vector3
+DuskersAPI.RoomExplosion.get_Room() : Room
+DuskersAPI.RoomExplosion.get_Type() : DamageType
+DuskersAPI.RouteQueue..ctor(DuskersAPI.RouteStop[] stops, Boolean reached, Single waitingSince) : Void
+DuskersAPI.RouteQueue.get_Reached() : Boolean
+DuskersAPI.RouteQueue.get_Stops() : DuskersAPI.RouteStop[]
+DuskersAPI.RouteQueue.get_WaitingSince() : Single
+DuskersAPI.SessionProfile implements System.IDisposable
+DuskersAPI.SessionProfile.Dispose() : Void [Final, Virtual]
+DuskersAPI.SessionProfile.Open(DuskersAPI.ModContext owner, String group, System.Guid slot) : DuskersAPI.SessionProfile [Static]
+DuskersAPI.SessionProfile.get_Changed() : DuskersAPI.GameEvent`1<DuskersAPI.Change`1<String>> [Static]
+DuskersAPI.SessionProfile.get_Current() : DuskersAPI.SessionProfile [Static]
+DuskersAPI.SessionProfile.get_Directory() : String
+DuskersAPI.SessionProfile.get_IsActive() : Boolean
+DuskersAPI.SessionProfile.get_OwnerId() : String
+DuskersAPI.SessionProfile.get_Slot() : System.Guid
+DuskersAPI.Simulation.Control(DuskersAPI.ModContext mod, System.Func`1<DuskersAPI.SimulationSystem> suspended, System.Func`2<Drone, DuskersAPI.SteeringInput> steering [Optional] = null) : System.IDisposable [Static]
+DuskersAPI.Simulation.get_Controller() : String [Static]
+DuskersAPI.Simulation.get_Faulted() : Boolean [Static]
+DuskersAPI.Simulation.get_Suspended() : DuskersAPI.SimulationSystem [Static]
+DuskersAPI.SimulationSystem.All : DuskersAPI.SimulationSystem [Static, Literal] = Int32 0xFF070000
+DuskersAPI.SimulationSystem.Boarding : DuskersAPI.SimulationSystem [Static, Literal] = Int32 0x00020000
+DuskersAPI.SimulationSystem.Combat : DuskersAPI.SimulationSystem [Static, Literal] = Int32 0x40000000
+DuskersAPI.SimulationSystem.Devices : DuskersAPI.SimulationSystem [Static, Literal] = Int32 0x00010000
+DuskersAPI.SimulationSystem.Doors : DuskersAPI.SimulationSystem [Static, Literal] = Int32 0x10000000
+DuskersAPI.SimulationSystem.Enemies : DuskersAPI.SimulationSystem [Static, Literal] = Int32 0x01000000
+DuskersAPI.SimulationSystem.Environment : DuskersAPI.SimulationSystem [Static, Literal] = Int32 0x08000000
+DuskersAPI.SimulationSystem.Equipment : DuskersAPI.SimulationSystem [Static, Literal] = Int32 0x20000000
+DuskersAPI.SimulationSystem.Hazards : DuskersAPI.SimulationSystem [Static, Literal] = Int32 0x04000000
+DuskersAPI.SimulationSystem.Navigation : DuskersAPI.SimulationSystem [Static, Literal] = Int32 0x02000000
+DuskersAPI.SimulationSystem.None : DuskersAPI.SimulationSystem [Static, Literal] = Int32 0x00000000
+DuskersAPI.SimulationSystem.Projectiles : DuskersAPI.SimulationSystem [Static, Literal] = Int32 0x80000000
+DuskersAPI.SimulationSystem.Scenarios : DuskersAPI.SimulationSystem [Static, Literal] = Int32 0x00040000
+DuskersAPI.SimulationSystem.value__ : Int32
+DuskersAPI.SoundRequest.get_Position() : UnityEngine.Vector3
+DuskersAPI.SoundRequest.get_Positional() : Boolean
+DuskersAPI.SoundRequest.get_SingleInstance() : Boolean
+DuskersAPI.SoundRequest.get_Sound() : GameAudio+SoundEnum
+DuskersAPI.SoundRequest.get_Source() : UnityEngine.GameObject
+DuskersAPI.SoundRequest.get_Volume() : Single
+DuskersAPI.SteeringInput.Blocked : DuskersAPI.SteeringInput [Static, Literal] = Int32 0x20000000
+DuskersAPI.SteeringInput.Forward : DuskersAPI.SteeringInput [Static, Literal] = Int32 0x01000000
+DuskersAPI.SteeringInput.Left : DuskersAPI.SteeringInput [Static, Literal] = Int32 0x04000000
+DuskersAPI.SteeringInput.Manual : DuskersAPI.SteeringInput [Static, Literal] = Int32 0x10000000
+DuskersAPI.SteeringInput.Native : DuskersAPI.SteeringInput [Static, Literal] = Int32 0x00000000
+DuskersAPI.SteeringInput.Predict : DuskersAPI.SteeringInput [Static, Literal] = Int32 0x40000000
+DuskersAPI.SteeringInput.Reverse : DuskersAPI.SteeringInput [Static, Literal] = Int32 0x02000000
+DuskersAPI.SteeringInput.Right : DuskersAPI.SteeringInput [Static, Literal] = Int32 0x08000000
+DuskersAPI.SteeringInput.value__ : Int32
+DuskersAPI.Terminal.get_Output() : DuskersAPI.GameEvent`1<DuskersAPI.TerminalOutput> [Static]
+DuskersAPI.TerminalOutput.get_DuringCommand() : Boolean
+DuskersAPI.TerminalOutput.get_Icon() : SystemMessageImageType
+DuskersAPI.TerminalOutput.get_IsBanner() : Boolean
+DuskersAPI.TerminalOutput.get_Severity() : ConsoleMessageType
+DuskersAPI.TerminalOutput.get_Text() : String
+type DuskersAPI.CampaignContent : System.Object [Abstract, Sealed]
+type DuskersAPI.CheckpointParts : System.Enum [Sealed]
+type DuskersAPI.Determinism : System.Object [Abstract, Sealed]
+type DuskersAPI.EntityKey : System.Object [Sealed]
+type DuskersAPI.EntityKind : System.Enum [Sealed]
+type DuskersAPI.FleetEditRequest : DuskersAPI.Cancellable [Sealed]
+type DuskersAPI.FleetOperation : System.Enum [Sealed]
+type DuskersAPI.MissionCheckpoint : System.Object [Sealed]
+type DuskersAPI.MissionEntities : System.Object [Abstract, Sealed]
+type DuskersAPI.Multiplayer : System.Object [Abstract, Sealed]
+type DuskersAPI.MultiplayerMod : System.Object [Sealed]
+type DuskersAPI.MultiplayerRole : System.Enum [Sealed]
+type DuskersAPI.NativeActions : System.Object [Abstract, Sealed]
+type DuskersAPI.NavigationAction : System.Enum [Sealed]
+type DuskersAPI.NavigationRequest : DuskersAPI.Cancellable [Sealed]
+type DuskersAPI.PresentationEvents : System.Object [Abstract, Sealed]
+type DuskersAPI.ProjectileLaunch : System.Object [Sealed]
+type DuskersAPI.RoomExplosion : DuskersAPI.Cancellable [Sealed]
+type DuskersAPI.RouteQueue : System.Object [Sealed]
+type DuskersAPI.SessionProfile : System.Object [Sealed]
+type DuskersAPI.Simulation : System.Object [Abstract, Sealed]
+type DuskersAPI.SimulationSystem : System.Enum [Sealed]
+type DuskersAPI.SoundRequest : DuskersAPI.Cancellable [Sealed]
+type DuskersAPI.SteeringInput : System.Enum [Sealed]
+type DuskersAPI.TerminalOutput : DuskersAPI.Cancellable [Sealed]

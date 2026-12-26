@@ -48,6 +48,9 @@ public sealed class MissionSnapshot
     public DroneInfo GetDroneById(int persistentId);
     // Look up a room label such as r2, ignoring case. Returns null if absent.
     public RoomInfo GetRoom(string label);
+    // Find the room recorded by a drone sample, including either side of a room change. Returns
+    // null in transit, across mission attempts or if the room is absent from this snapshot.
+    public RoomInfo GetRoomFor(DroneInfo drone);
 }
 ```
 
@@ -81,9 +84,12 @@ public sealed class RoomInfo
     public bool IsBoardingVessel { get; }
     public bool IsDiscovered { get; }
     public bool IsExplored { get; }
+    public bool IsFlagged { get; }
     public bool IsPowered { get; }
     public string Label { get; }
     public string MissionId { get; }
+    public bool MotionBroken { get; }
+    public bool ScannerBroken { get; }
 }
 ```
 

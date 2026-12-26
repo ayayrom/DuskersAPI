@@ -9,11 +9,15 @@ namespace DuskersAPI
         public bool IsDiscovered { get; }
         public bool IsExplored { get; }
         public bool IsPowered { get; }
+        public bool IsFlagged { get; }
+        public bool ScannerBroken { get; }
+        public bool MotionBroken { get; }
 
         internal bool Matches(Room room, string missionId) =>
             MissionId == missionId && InstanceId == room.GetInstanceID() &&
             IsBoardingVessel == room.boardingVessel && IsDiscovered == room.hasBeenDiscovered &&
-            IsExplored == room.isExplored && IsPowered == room.isPowered && SameLabel(Label, room.LabelSimple);
+            IsExplored == room.isExplored && IsPowered == room.isPowered && IsFlagged == room.isFlagged &&
+            ScannerBroken == room.scannerBroken && MotionBroken == room.motionBroken && SameLabel(Label, room.LabelSimple);
 
         internal static bool SameLabel(string saved, string current)
         {
@@ -34,6 +38,9 @@ namespace DuskersAPI
             IsDiscovered = room.hasBeenDiscovered;
             IsExplored = room.isExplored;
             IsPowered = room.isPowered;
+            IsFlagged = room.isFlagged;
+            ScannerBroken = room.scannerBroken;
+            MotionBroken = room.motionBroken;
         }
 
         internal static string ReadLabel(Room room)

@@ -62,7 +62,7 @@ namespace DuskersAPI
         public float ShieldHealth => (Upgrade(DroneUpgradeType.Shield) as ShieldUpgrade)?.CurrentHitPoints ?? 0;
 
         private ActionResult Use(DroneUpgradeType type, string name, Func<BaseDroneUpgrade, ActionResult> run) =>
-            Act(name, drone =>
+            OrderAction(name, drone =>
             {
                 if (drone.IsDead || drone.IsStunned || drone.IsInSpace || IsSalvage)
                     return World.Blocked("Choose an operational fleet drone.");
@@ -72,13 +72,17 @@ namespace DuskersAPI
                 return run(item);
             });
 
-        private static void Execute(BaseDroneUpgrade item, params string[] arguments)
+        internal static ExecutedCommand CommandFor(BaseDroneUpgrade item, params string[] arguments)
         {
             string name = item.CommandValue;
-            var command = new ExecutedCommand(new CommandDefinition(name, ""), new List<string>(arguments),
-                new List<int> { item.drone.DroneNumber }, name + (arguments.Length == 0 ? "" : " " + string.Join(" ", arguments)));
-            item.ExecuteCommand(command, false);
+            // This order is already addressed to one drone. A second selector
+            // makes Drone.ExecuteCommand ignore it after a native approach.
+            return new ExecutedCommand(new CommandDefinition(name, ""), new List<string>(arguments),
+                new List<int>(), name + (arguments.Length == 0 ? "" : " " + string.Join(" ", arguments)));
         }
+
+        private static void Execute(BaseDroneUpgrade item, params string[] arguments) =>
+            item.ExecuteCommand(CommandFor(item, arguments), false);
 
         public ActionResult Restock(DroneUpgradeType type, int count) => Act("drone.restock", drone =>
         {
@@ -129,12 +133,31 @@ namespace DuskersAPI
             return ActionResult.Success;
         });
 
-        public ActionResult Teleport(RoomHandle target) => Use(DroneUpgradeType.Teleporter, "drone.teleport", item =>
+        private static readonly System.Reflection.FieldInfo canJump = StateFields.Field(typeof(TeleporterUpgrade), "canJump");
+
+        /// <summary>Whether the installed teleporter is powered, working and off cooldown.</summary>
+        public bool TeleportReady => Upgrade(DroneUpgradeType.Teleporter) is TeleporterUpgrade unit &&
+            unit.PoweredUp && !unit.IsBroken && (bool)canJump.GetValue(unit);
+
+        private ActionResult CheckTeleport(RoomHandle target)
         {
-            if (target == null || !target.IsCurrent) return World.Stale();
+            var issue = World.CheckRoomLabel(target);
+            if (issue != null) return issue;
+            if (target.Native.Label[0] != 'r' || target.Native.Label != target.Native.Label.ToLowerInvariant())
+                return World.Blocked("Choose a room with a native teleport label.");
             if (!target.IsOnSchematic && !target.IsExplored && !target.IsScanned) return World.Blocked("Reveal the destination first.");
             if (Native.CurrentRoom == target.Native) return ActionResult.Reject("Drone already there.");
-            Execute(item, target.Native.Label.ToString().ToLowerInvariant());
+            if (Native.IsBeingTowed || Native.isPumpingFuel || Native.isBeingPulledOut || Native.IsUnderShipControl || !TeleportReady)
+                return World.Blocked("The drone or teleporter is busy.");
+            return null;
+        }
+
+        public ActionResult Teleport(RoomHandle target) => Use(DroneUpgradeType.Teleporter, "drone.teleport", item =>
+        {
+            var issue = CheckTeleport(target);
+            if (issue != null) return issue;
+            if (Native.ItemBeingTowed != null) return World.Blocked("Release the tow before teleporting.");
+            Execute(item, target.Native.Label);
             return Native.CurrentRoom == target.Native ? ActionResult.Success : World.Blocked("Teleport rejected.");
         });
 

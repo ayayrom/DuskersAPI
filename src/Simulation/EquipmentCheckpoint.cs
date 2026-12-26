@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using UnityEngine;
 
 namespace DuskersAPI
@@ -14,18 +15,44 @@ namespace DuskersAPI
             "TimeInMissionPostErrorMision", "NumMissions", "ErrorMissions", "ErrorTime", "BreakTime", "BreakProbability");
         private static readonly StateFields ship = new StateFields(typeof(BaseShipUpgrade),
             "UsedMissionCount", "DaysTraveled", "DaysTraveledUntilBreaks", "NumMissions", "UsedThisMission", "BreakProbability");
+        private static readonly StateFields concealment = new StateFields(typeof(Drone), "_isHidden", "inLowUpgradeMode",
+            "flashingStealth", "delayForFlash", "delayUntilNextFlash");
+        private static readonly StateFields stealth = new StateFields(typeof(StealthUpgrade), "IsCharging", "firedLowState");
+        private static readonly StateFields sonic = new StateFields(typeof(SonicUpgrade), "IsCharging", "_visualToggleTimer");
+        private static readonly StateFields shielding = new StateFields(typeof(ShieldUpgrade), "IsDead", "firstRecharge");
+        private static readonly FieldInfo hasBoost = StateFields.Field(typeof(Drone), "hasSpeedBoost");
+        private static readonly FieldInfo engine = StateFields.Field(typeof(Drone), "speedBoostUpgrade");
         private static readonly Dictionary<Type, StateFields> special = new Dictionary<Type, StateFields>
         {
             { typeof(TeleporterUpgrade), new StateFields(typeof(TeleporterUpgrade), "canJump", "timeTilNextJump") },
             { typeof(ShieldUpgrade), new StateFields(typeof(ShieldUpgrade), "rechargeDelayTimer") },
             { typeof(StealthUpgrade), new StateFields(typeof(StealthUpgrade), "rechargeDelayTimer", "delayRechargeState") },
-            { typeof(SonicUpgrade), new StateFields(typeof(SonicUpgrade), "_delayRechargeState") },
-            { typeof(GathererUpgrade), new StateFields(typeof(GathererUpgrade), "timerTilNextFuel", "currentFuelObtained", "currentFuelType") }
+            { typeof(SonicUpgrade), new StateFields(typeof(SonicUpgrade), "_delayRechargeState") }
         };
 
         private static bool Turret(BaseUpgrade item) => item is BruteTurretUpgrade || item is SwarmTurretUpgrade;
 
-        private static void WriteItem(BinaryWriter w, BaseUpgrade item)
+        // Restoring PoweredUp skips the native upgrade notification. Rebuild
+        // only the speed keys owned by installed boosts, keeping other modifiers.
+        private static void RestoreBoosts(Drone actor)
+        {
+            SpeedBoostUpgrade active = null;
+            foreach (var item in actor.Upgrades)
+            {
+                if (!(item is SpeedBoostUpgrade boost)) continue;
+                string key = "upgrade-" + boost.Id;
+                if (!boost.PoweredUp) actor.RemoveSpeedModifier(key);
+                else
+                {
+                    actor.AddSpeedModifier(key, boost.Definition.ModifierValue);
+                    active = boost;
+                }
+            }
+            hasBoost.SetValue(actor, active != null);
+            engine.SetValue(actor, active);
+        }
+
+        private static void WriteItem(BinaryWriter w, BaseUpgrade item, bool extended)
         {
             w.Write(item != null);
             if (item == null) return;
@@ -43,10 +70,16 @@ namespace DuskersAPI
             }
             if (item is IWeapon weapon) { w.Write(weapon.isArmed()); w.Write(weapon.isSaftey()); }
             if (special.TryGetValue(item.GetType(), out var clocks)) clocks.Write(w, item);
+            if (item is GathererUpgrade gatherer) GathererCheckpoint.Write(w, gatherer, extended);
+            if (extended && item is ShieldUpgrade) shielding.Write(w, item);
+            if (extended && item is StealthUpgrade) stealth.Write(w, item);
+            if (extended && item is SonicUpgrade) sonic.Write(w, item);
+            if (extended && item is AreaSensorUpgrade sensor) MotionCheckpoint.Write(w, sensor);
             if (Turret(item)) w.Write(Time.time - (float)StateFields.Field(item.GetType(), "lastAttackTime").GetValue(item));
+            if (extended) ShipCheckpoint.WriteItem(w, item);
         }
 
-        private static void ReadItem(BinaryReader r, BaseUpgrade item, List<Action> apply)
+        private static void ReadItem(BinaryReader r, BaseUpgrade item, List<Action> apply, bool extended)
         {
             if (r.Flag() != (item != null)) throw new InvalidDataException("Equipment slot mismatch.");
             if (item == null) return;
@@ -86,15 +119,31 @@ namespace DuskersAPI
                 apply.Add(() => field.SetValue(item, safe ? UpgradeState.SafteyMode : armed ? UpgradeState.Armed : UpgradeState.Disarmed));
             }
             if (special.TryGetValue(item.GetType(), out var clocks)) apply.Add(clocks.Read(r, item));
+            if (item is GathererUpgrade gatherer) GathererCheckpoint.Read(r, gatherer, apply, extended);
+            if (extended && item is ShieldUpgrade shield)
+            {
+                var restore = shielding.Read(r, item);
+                bool dead = shield.IsDead, wasActive = shield.IsActivated;
+                apply.Add(() =>
+                {
+                    restore();
+                    bool changed = shield.IsDead != dead || shield.IsActivated != wasActive;
+                    if (changed && shield.drone != null) shield.UpdateCameraView();
+                });
+            }
+            if (extended && item is StealthUpgrade) apply.Add(stealth.Read(r, item));
+            if (extended && item is SonicUpgrade) apply.Add(sonic.Read(r, item));
+            if (extended && item is AreaSensorUpgrade sensor) MotionCheckpoint.Read(r, sensor, apply);
             if (Turret(item))
             {
                 var timestamp = StateFields.Field(item.GetType(), "lastAttackTime");
                 float age = r.Real(-10000000, 10000000);
                 apply.Add(() => timestamp.SetValue(item, Time.time - age));
             }
+            if (extended) ShipCheckpoint.ReadItem(r, item, apply);
         }
 
-        internal static void Write(BinaryWriter w)
+        internal static void Write(BinaryWriter w, bool extended)
         {
             var actors = ActorState.Drones();
             w.Size(actors.Count, 128);
@@ -102,11 +151,24 @@ namespace DuskersAPI
             {
                 w.Reference(actor, false);
                 w.Size(actor.Upgrades?.Count ?? 0, 256);
-                if (actor.Upgrades != null) foreach (var item in actor.Upgrades) WriteItem(w, item);
+                if (actor.Upgrades != null) foreach (var item in actor.Upgrades) WriteItem(w, item, extended);
+                if (!extended) continue;
+                // Kill powers down every slot. Preserve which items were
+                // already off so a later revive on another host respects them.
+                var prior = DroneDeathPatch.BeforeDisable(actor);
+                w.Write(prior != null);
+                if (prior != null)
+                {
+                    w.Write(prior.MicFault);
+                    if (actor.Upgrades != null)
+                        foreach (var item in actor.Upgrades) if (item != null) w.Write(prior.Unpowered.Contains(item));
+                }
+                concealment.Write(w, actor);
             }
+            if (extended) TowCheckpoint.Write(w, actors);
             var installed = ShipSystems.Installed;
             w.Size(installed.Length, 256);
-            foreach (var item in installed) WriteItem(w, item);
+            foreach (var item in installed) WriteItem(w, item, extended);
             var items = Equipment.Current?.Items ?? new ModItem[0];
             w.Size(items.Length, 4096);
             foreach (var item in items)
@@ -125,7 +187,7 @@ namespace DuskersAPI
             }
         }
 
-        internal static void Read(BinaryReader r, List<Action> apply)
+        internal static void Read(BinaryReader r, List<Action> apply, bool extended)
         {
             int count = r.Number(0, 128);
             if (count != ActorState.Drones().Count) throw new InvalidDataException("Equipment roster mismatch.");
@@ -135,11 +197,46 @@ namespace DuskersAPI
                 var actor = r.Reference<Drone>(false);
                 if (!seen.Add(actor) || r.Number(0, 256) != (actor.Upgrades?.Count ?? 0))
                     throw new InvalidDataException("Drone equipment layout mismatch.");
-                if (actor.Upgrades != null) foreach (var item in actor.Upgrades) ReadItem(r, item, apply);
+                if (actor.Upgrades != null)
+                {
+                    bool speed = false;
+                    foreach (var item in actor.Upgrades)
+                    {
+                        ReadItem(r, item, apply, extended);
+                        if (item is SpeedBoostUpgrade) speed = true;
+                    }
+                    if (speed) apply.Add(() => RestoreBoosts(actor));
+                }
+                if (extended)
+                {
+                    if (r.Flag())
+                    {
+                        bool micFault = r.Flag();
+                        var unpowered = new List<BaseDroneUpgrade>();
+                        if (actor.Upgrades != null)
+                            foreach (var item in actor.Upgrades) if (item != null && r.Flag()) unpowered.Add(item);
+                        apply.Add(() =>
+                        {
+                            var prior = DroneDeathPatch.BeforeDisable(actor);
+                            if (prior == null) return;
+                            prior.MicFault = micFault;
+                            prior.Unpowered.Clear();
+                            prior.Unpowered.UnionWith(unpowered);
+                        });
+                    }
+                    var restore = concealment.Read(r, actor);
+                    apply.Add(() =>
+                    {
+                        bool hidden = actor.IsHidden;
+                        restore();
+                        if (actor.IsHidden != hidden) ActorState.RefreshDrone(actor);
+                    });
+                }
             }
+            if (extended) TowCheckpoint.Read(r, seen, apply);
             var installed = ShipSystems.Installed;
             if (r.Number(0, 256) != installed.Length) throw new InvalidDataException("Ship equipment layout mismatch.");
-            foreach (var item in installed) ReadItem(r, item, apply);
+            foreach (var item in installed) ReadItem(r, item, apply, extended);
 
             var loadout = Equipment.Current;
             int length = r.Number(0, 4096);

@@ -13,9 +13,10 @@ namespace DuskersAPI
         public float Speed => Native.CurrentMaxSpeed;
         public int Slots => Native.NumberOfUpgradeSlots;
 
-        private static ActionResult CanDrive(Drone drone)
+        internal static ActionResult CanDrive(Drone drone)
         {
             if (!GlobalSettings.MissionStarted) return World.Blocked("Start the mission before moving.");
+            if (drone.brain == null) return World.Blocked("Wait for the drone to finish spawning.");
             if (drone.IsDead || drone.IsDisabledButAlive || drone.IsStunned || drone.isPumpingFuel ||
                 drone.IsBeingTowed || drone.IsInSpace || drone.IsUnderShipControl || drone.isBeingPulledOut)
                 return World.Blocked("The drone cannot move under its own power.");
@@ -70,10 +71,12 @@ namespace DuskersAPI
             drone.SetUnderPlayerControl();
             drone.CurrentRawSpeed = 0;
             drone.isMoving = drone.isMovingForwardBack = false;
+            Navigation.StopOrders(drone);
         }
 
         public ActionResult CancelMovement() => Act("drone.stop", drone =>
         {
+            if (drone.brain == null) return World.Blocked("Wait for the drone to finish spawning.");
             Stop(drone);
             drone.ClearBraking();
             return ActionResult.Success;
@@ -222,6 +225,7 @@ namespace DuskersAPI
         /// <summary>Request native removal. The manager finalizes it during its next update.</summary>
         public ActionResult Remove() => Act("drone.remove", drone =>
         {
+            if (PendingTransport != null) return World.Blocked("Wait for the scheduled transport to finish.");
             if (drone.IsBeingTowed || drone.ItemBeingTowed != null || IsSelected)
                 return World.Blocked("Select a different drone and release any tow first.");
             drone.Vaporize(false);

@@ -1,0 +1,231 @@
+DuskersAPI.CampaignContent public const int MaxBytes = 524288;
+DuskersAPI.CampaignContent public static bool Restore(byte[] content, bool persistInventory = false);
+DuskersAPI.CampaignContent public static byte[] Capture();
+DuskersAPI.CampaignContent public static byte[] CaptureClocks();
+DuskersAPI.CampaignContent public static class CampaignContent
+DuskersAPI.CampaignContent public static void RestoreClocks(byte[] clocks, bool persistInventory = false);
+DuskersAPI.CheckpointParts All = 2047
+DuskersAPI.CheckpointParts Clock = 1
+DuskersAPI.CheckpointParts Drones = 4
+DuskersAPI.CheckpointParts Enemies = 32
+DuskersAPI.CheckpointParts Environment = 2
+DuskersAPI.CheckpointParts Equipment = 16
+DuskersAPI.CheckpointParts Events = 128
+DuskersAPI.CheckpointParts Mods = 1024
+DuskersAPI.CheckpointParts None = 0
+DuskersAPI.CheckpointParts Projectiles = 64
+DuskersAPI.CheckpointParts Random = 256
+DuskersAPI.CheckpointParts Routes = 8
+DuskersAPI.CheckpointParts Timers = 512
+DuskersAPI.CheckpointParts [Flags]
+DuskersAPI.CheckpointParts public enum CheckpointParts
+DuskersAPI.Combat public static GameEvent<ProjectileLaunch> ProjectileLaunched { get; }
+DuskersAPI.Combat public static ProjectileLaunch[] InFlight { get; }
+DuskersAPI.Combat public static Shot TrackedShot(Projectile projectile);
+DuskersAPI.Determinism public static IDisposable Begin(ModContext mod, int seed);
+DuskersAPI.Determinism public static class Determinism
+DuskersAPI.Determinism public static int? Seed { get; }
+DuskersAPI.Dialogs public static ActionResult Prompt(ModContext owner, string title, string message, Action<DialogAnswer> callback, int characterLimit = 128, bool password = false, string initial = "", Func<char, bool> accepts = null);
+DuskersAPI.EntityKey public EntityKey(EntityKind kind, int number);
+DuskersAPI.EntityKey public EntityKind Kind { get; }
+DuskersAPI.EntityKey public bool Equals(EntityKey other);
+DuskersAPI.EntityKey public int Number { get; }
+DuskersAPI.EntityKey public override bool Equals(object obj);
+DuskersAPI.EntityKey public override int GetHashCode();
+DuskersAPI.EntityKey public override string ToString();
+DuskersAPI.EntityKey public sealed class EntityKey : IEquatable<EntityKey>
+DuskersAPI.EntityKind Corridor = 1
+DuskersAPI.EntityKind Deployable = 6
+DuskersAPI.EntityKind Device = 4
+DuskersAPI.EntityKind Door = 2
+DuskersAPI.EntityKind Drone = 3
+DuskersAPI.EntityKind Enemy = 5
+DuskersAPI.EntityKind Loot = 7
+DuskersAPI.EntityKind Projectile = 8
+DuskersAPI.EntityKind Room = 0
+DuskersAPI.EntityKind public enum EntityKind
+DuskersAPI.FleetEditRequest public FleetOperation Operation { get; }
+DuskersAPI.FleetEditRequest public UIModItem[] Queue { get; }
+DuskersAPI.FleetEditRequest public bool Accepted { get; }
+DuskersAPI.FleetEditRequest public bool Confirmed { get; }
+DuskersAPI.FleetEditRequest public bool Visible { get; }
+DuskersAPI.FleetEditRequest public int OtherSlot { get; }
+DuskersAPI.FleetEditRequest public int Slot { get; }
+DuskersAPI.FleetEditRequest public object Item { get; }
+DuskersAPI.FleetEditRequest public sealed class FleetEditRequest : Cancellable
+DuskersAPI.FleetEditRequest public string Name { get; }
+DuskersAPI.FleetEditRequest public void HandleQueue(bool success);
+DuskersAPI.FleetOperation Equip = 3
+DuskersAPI.FleetOperation ExecuteQueue = 7
+DuskersAPI.FleetOperation InstallShipUpgrade = 5
+DuskersAPI.FleetOperation RemoveShipUpgrade = 6
+DuskersAPI.FleetOperation Rename = 2
+DuskersAPI.FleetOperation Swap = 1
+DuskersAPI.FleetOperation Unequip = 4
+DuskersAPI.FleetOperation Visibility = 0
+DuskersAPI.FleetOperation public enum FleetOperation
+DuskersAPI.HazardTimer public int Sequence { get; }
+DuskersAPI.Hazards public static HazardTimer[] Scheduled { get; }
+DuskersAPI.Hazards public static bool SupportsCheckpoint(Type nativeEvent);
+DuskersAPI.MissionCheckpoint public Action Prepare(CheckpointParts parts = CheckpointParts.None);
+DuskersAPI.MissionCheckpoint public ActionResult Restore(CheckpointParts parts = CheckpointParts.None);
+DuskersAPI.MissionCheckpoint public CheckpointParts Parts { get; }
+DuskersAPI.MissionCheckpoint public byte[] ToBytes();
+DuskersAPI.MissionCheckpoint public const int FormatVersion = 1;
+DuskersAPI.MissionCheckpoint public const int MaxBytes = 4194304;
+DuskersAPI.MissionCheckpoint public int Galaxy { get; }
+DuskersAPI.MissionCheckpoint public int ShipId { get; }
+DuskersAPI.MissionCheckpoint public int SystemId { get; }
+DuskersAPI.MissionCheckpoint public int UniverseSeed { get; }
+DuskersAPI.MissionCheckpoint public sealed class MissionCheckpoint
+DuskersAPI.MissionCheckpoint public static MissionCheckpoint Capture(CheckpointParts parts = CheckpointParts.All);
+DuskersAPI.MissionCheckpoint public static MissionCheckpoint FromBytes(byte[] bytes);
+DuskersAPI.MissionCheckpoint public static bool Restoring { get; }
+DuskersAPI.MissionControl public static ActionResult CompleteBriefing();
+DuskersAPI.MissionControl public static GameEvent<Cancellable> GeneratingBriefing { get; }
+DuskersAPI.MissionEntities public static EntityKey Identify(Object native);
+DuskersAPI.MissionEntities public static Object Resolve(EntityKey key);
+DuskersAPI.MissionEntities public static class MissionEntities
+DuskersAPI.MissionEntities public static void Bind(EntityKey key, Object replica);
+DuskersAPI.MissionObject<T> public EntityKey Key { get; }
+DuskersAPI.ModdedRun public static string RootDirectory { get; }
+DuskersAPI.Multiplayer public const int MaxPluginBytes = 65536;
+DuskersAPI.Multiplayer public const int MaxStateBytes = 131072;
+DuskersAPI.Multiplayer public static Action PrepareState(byte[] data);
+DuskersAPI.Multiplayer public static IDisposable Register(ModContext owner, MultiplayerRole role = MultiplayerRole.Gameplay, Func<string> configuration = null, int stateVersion = 0, Func<byte[]> capture = null, Func<byte[], Action> prepare = null);
+DuskersAPI.Multiplayer public static MultiplayerMod Find(string id);
+DuskersAPI.Multiplayer public static MultiplayerMod[] Registered { get; }
+DuskersAPI.Multiplayer public static byte[] CaptureState();
+DuskersAPI.Multiplayer public static class Multiplayer
+DuskersAPI.MultiplayerMod public MultiplayerRole Role { get; }
+DuskersAPI.MultiplayerMod public Version Version { get; }
+DuskersAPI.MultiplayerMod public int StateVersion { get; }
+DuskersAPI.MultiplayerMod public sealed class MultiplayerMod
+DuskersAPI.MultiplayerMod public string ConfigurationHash { get; }
+DuskersAPI.MultiplayerMod public string Id { get; }
+DuskersAPI.MultiplayerRole Cosmetic = 2
+DuskersAPI.MultiplayerRole Gameplay = 0
+DuskersAPI.MultiplayerRole Interface = 1
+DuskersAPI.MultiplayerRole public enum MultiplayerRole
+DuskersAPI.NativeActions public static GameEvent<FleetEditRequest> EditingFleet { get; }
+DuskersAPI.NativeActions public static GameEvent<NavigationRequest> Navigating { get; }
+DuskersAPI.NativeActions public static class NativeActions
+DuskersAPI.Navigation public static RouteQueue QueueFor(DroneHandle drone);
+DuskersAPI.Navigation public static Waypoint FindWaypoint(Vector2 position, WaypointTypeEnum? kind = null);
+DuskersAPI.Navigation public static Waypoint RestoreQueue(DroneHandle drone, RouteQueue queue);
+DuskersAPI.NavigationAction BeginExit = 22
+DuskersAPI.NavigationAction BeginTravel = 17
+DuskersAPI.NavigationAction Board = 4
+DuskersAPI.NavigationAction BoardOrTravel = 0
+DuskersAPI.NavigationAction Cancel = 11
+DuskersAPI.NavigationAction ConfirmBoard = 5
+DuskersAPI.NavigationAction ConfirmJump = 9
+DuskersAPI.NavigationAction DroneUpgrades = 27
+DuskersAPI.NavigationAction ExecuteBoardOrTravel = 1
+DuskersAPI.NavigationAction ExternalJump = 10
+DuskersAPI.NavigationAction FullReset = 15
+DuskersAPI.NavigationAction Jump = 8
+DuskersAPI.NavigationAction JumpToGalaxy = 16
+DuskersAPI.NavigationAction JumpToNode = 18
+DuskersAPI.NavigationAction Launch = 3
+DuskersAPI.NavigationAction LeaveMission = 21
+DuskersAPI.NavigationAction Modifications = 29
+DuskersAPI.NavigationAction MoveToNode = 32
+DuskersAPI.NavigationAction NextPreset = 13
+DuskersAPI.NavigationAction PreviousPreset = 12
+DuskersAPI.NavigationAction Ready = 2
+DuskersAPI.NavigationAction Reset = 14
+DuskersAPI.NavigationAction SelectShip = 23
+DuskersAPI.NavigationAction SelectSystem = 24
+DuskersAPI.NavigationAction SelectTravelNode = 31
+DuskersAPI.NavigationAction SelectViewNode = 30
+DuskersAPI.NavigationAction SetMapState = 25
+DuskersAPI.NavigationAction ShipUpgrades = 28
+DuskersAPI.NavigationAction ShowSystem = 26
+DuskersAPI.NavigationAction StartMission = 20
+DuskersAPI.NavigationAction TravelToShip = 6
+DuskersAPI.NavigationAction TravelToSystem = 7
+DuskersAPI.NavigationAction ViewGalaxy = 19
+DuskersAPI.NavigationAction public enum NavigationAction
+DuskersAPI.NavigationRequest public NavigationAction Action { get; }
+DuskersAPI.NavigationRequest public bool IsSelection { get; }
+DuskersAPI.NavigationRequest public object Source { get; }
+DuskersAPI.NavigationRequest public object[] Arguments { get; }
+DuskersAPI.NavigationRequest public sealed class NavigationRequest : Cancellable
+DuskersAPI.NavigationRequest public void DeferLaunch(Action accepted);
+DuskersAPI.PresentationEvents public static GameEvent<RoomExplosion> Exploding { get; }
+DuskersAPI.PresentationEvents public static GameEvent<SoundRequest> Playing { get; }
+DuskersAPI.PresentationEvents public static class PresentationEvents
+DuskersAPI.ProjectileLaunch public DamageType DamageType { get; }
+DuskersAPI.ProjectileLaunch public ICombatTarget Source { get; }
+DuskersAPI.ProjectileLaunch public ICombatTarget Target { get; }
+DuskersAPI.ProjectileLaunch public Projectile Projectile { get; }
+DuskersAPI.ProjectileLaunch public ProjectileTypeEnum Type { get; }
+DuskersAPI.ProjectileLaunch public bool Instant { get; }
+DuskersAPI.ProjectileLaunch public float Damage { get; }
+DuskersAPI.ProjectileLaunch public float Speed { get; }
+DuskersAPI.ProjectileLaunch public int Accuracy { get; }
+DuskersAPI.ProjectileLaunch public sealed class ProjectileLaunch
+DuskersAPI.RoomExplosion public DamageType Type { get; }
+DuskersAPI.RoomExplosion public Room Room { get; }
+DuskersAPI.RoomExplosion public Vector3 Origin { get; }
+DuskersAPI.RoomExplosion public float Damage { get; }
+DuskersAPI.RoomExplosion public sealed class RoomExplosion : Cancellable
+DuskersAPI.RouteQueue public RouteQueue(RouteStop[] stops, bool reached, float waitingSince);
+DuskersAPI.RouteQueue public RouteStop[] Stops { get; }
+DuskersAPI.RouteQueue public bool Reached { get; }
+DuskersAPI.RouteQueue public float WaitingSince { get; }
+DuskersAPI.RouteQueue public sealed class RouteQueue
+DuskersAPI.SessionProfile public Guid Slot { get; }
+DuskersAPI.SessionProfile public bool IsActive { get; }
+DuskersAPI.SessionProfile public sealed class SessionProfile : IDisposable
+DuskersAPI.SessionProfile public static GameEvent<Change<string>> Changed { get; }
+DuskersAPI.SessionProfile public static SessionProfile Current { get; }
+DuskersAPI.SessionProfile public static SessionProfile Open(ModContext owner, string group, Guid slot);
+DuskersAPI.SessionProfile public string Directory { get; }
+DuskersAPI.SessionProfile public string OwnerId { get; }
+DuskersAPI.SessionProfile public void Dispose();
+DuskersAPI.Simulation public static IDisposable Control(ModContext mod, Func<SimulationSystem> suspended, Func<Drone, SteeringInput> steering = null);
+DuskersAPI.Simulation public static SimulationSystem Suspended { get; }
+DuskersAPI.Simulation public static bool Faulted { get; }
+DuskersAPI.Simulation public static class Simulation
+DuskersAPI.Simulation public static string Controller { get; }
+DuskersAPI.SimulationSystem All = 2047
+DuskersAPI.SimulationSystem Boarding = 512
+DuskersAPI.SimulationSystem Combat = 64
+DuskersAPI.SimulationSystem Devices = 256
+DuskersAPI.SimulationSystem Doors = 16
+DuskersAPI.SimulationSystem Enemies = 1
+DuskersAPI.SimulationSystem Environment = 8
+DuskersAPI.SimulationSystem Equipment = 32
+DuskersAPI.SimulationSystem Hazards = 4
+DuskersAPI.SimulationSystem Navigation = 2
+DuskersAPI.SimulationSystem None = 0
+DuskersAPI.SimulationSystem Projectiles = 128
+DuskersAPI.SimulationSystem Scenarios = 1024
+DuskersAPI.SimulationSystem [Flags]
+DuskersAPI.SimulationSystem public enum SimulationSystem
+DuskersAPI.SoundRequest public GameAudio.SoundEnum Sound { get; }
+DuskersAPI.SoundRequest public GameObject Source { get; }
+DuskersAPI.SoundRequest public Vector3 Position { get; }
+DuskersAPI.SoundRequest public bool Positional { get; }
+DuskersAPI.SoundRequest public bool SingleInstance { get; }
+DuskersAPI.SoundRequest public float Volume { get; }
+DuskersAPI.SoundRequest public sealed class SoundRequest : Cancellable
+DuskersAPI.SteeringInput Blocked = 32
+DuskersAPI.SteeringInput Forward = 1
+DuskersAPI.SteeringInput Left = 4
+DuskersAPI.SteeringInput Manual = 16
+DuskersAPI.SteeringInput Native = 0
+DuskersAPI.SteeringInput Predict = 64
+DuskersAPI.SteeringInput Reverse = 2
+DuskersAPI.SteeringInput Right = 8
+DuskersAPI.SteeringInput [Flags]
+DuskersAPI.SteeringInput public enum SteeringInput
+DuskersAPI.Terminal public static GameEvent<TerminalOutput> Output { get; }
+DuskersAPI.TerminalOutput public ConsoleMessageType Severity { get; }
+DuskersAPI.TerminalOutput public SystemMessageImageType Icon { get; }
+DuskersAPI.TerminalOutput public bool DuringCommand { get; }
+DuskersAPI.TerminalOutput public bool IsBanner { get; }
+DuskersAPI.TerminalOutput public sealed class TerminalOutput : Cancellable
+DuskersAPI.TerminalOutput public string Text { get; }

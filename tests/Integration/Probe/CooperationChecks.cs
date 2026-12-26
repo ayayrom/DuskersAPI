@@ -19,6 +19,7 @@ public sealed partial class Probe
     private Action expiredRestore;
     private float capturedTimer, capturedHealth;
     private MissionCheckpoint sharedMission;
+    private bool receiving;
 
     private void StartSharedCampaign()
     {
@@ -33,6 +34,8 @@ public sealed partial class Probe
         var group = new string('p', Math.Min(64, Math.Max(5, 176 - root.Length - 34)));
         using (var first = SessionProfile.Open(mod, group, id))
         {
+            Check(GameSaveFile.Get("GAME_VER", 0f) == GlobalSettings.Constants.GAME_VERSION,
+                "session ship generation requires the current game version");
             Check(SessionProfile.Current == first && !GlobalSettings.GameStateIsLoaded && !solo.IsCurrent && ModdedRun.RootDirectory == root &&
                 GameFileHelper.GetBaseGameFileLocation() == first.Directory, "temporary profile");
             var slot = mod.Storage(SaveScope.Profile);
@@ -102,14 +105,28 @@ public sealed partial class Probe
         Ok(bag.Install(mapUpgrade, GlobalSettings.GameState.ThePlayer.Drones[1].InternalID, 0), "map mount");
         Ok(bag.Activate(mapUpgrade), "map activation");
         suspended = SimulationSystem.All;
-        var content = CampaignContent.Capture();
-        CampaignContent.Restore(content);
-        CampaignContent.RestoreClocks(CampaignContent.CaptureClocks(), true);
         Check(Simulation.Suspended == SimulationSystem.Equipment, "only equipment is suspended on the map");
+    }
+
+    // The second game process creates a different session profile. Share only the
+    // same bytes an authority would send, never native files or Unity objects.
+    private byte[] Exchange(string name, byte[] data)
+    {
+        var path = Path.Combine(Root, name + ".bin");
+        if (receiving) return File.ReadAllBytes(path);
+        File.WriteAllBytes(path, data);
+        return data;
     }
 
     private void CheckSharedBoard(DungeonInfo ship)
     {
+        // EquipCampaign grants more keyed items after opening the boarding panel.
+        // Synchronize the final loadout before either peer enters the mission.
+        var content = Exchange("inventory", CampaignContent.Capture());
+        var clocks = Exchange("clocks", CampaignContent.CaptureClocks());
+        CampaignContent.Restore(content);
+        CampaignContent.RestoreClocks(clocks, true);
+        mapUpgrade = Equipment.Current.First(mod.ContentIdFor("mapclock"));
         Check(mapUpgrade.IsActive && mapUpgrade.Remaining == 1 && mapUpgrade.Cooldown == 2 &&
             mapUpgrade.Charges == 2, "map replica advanced equipment");
         suspended = SimulationSystem.None;

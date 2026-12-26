@@ -41,6 +41,27 @@ static class RestoreTests
             ProfileRestore.Schedule(root, null);
             Check(ProfileRestore.Apply(root, null) == null, "Cancel failed");
             ProfileRestore.Schedule(root, name);
+            int park = 0, install = 0, rollback = 0;
+            try
+            {
+                ProfileRestore.Apply(root, _ => { }, (source, target) =>
+                {
+                    if (source.EndsWith(".partial", StringComparison.Ordinal))
+                    {
+                        install++;
+                        throw new UnauthorizedAccessException("Locked during restore");
+                    }
+                    int attempt = source == root ? ++park : ++rollback;
+                    if (OperatingSystem.IsWindows() && attempt == 1) throw new IOException("Sharing violation");
+                    Directory.Move(source, target);
+                });
+                throw new Exception("Reported success after a failed restore");
+            }
+            catch (UnauthorizedAccessException) { }
+            Check(park == (OperatingSystem.IsWindows() ? 2 : 1) && rollback == park &&
+                install == (OperatingSystem.IsWindows() ? 4 : 1), "Unexpected profile swap retries");
+            Check(File.ReadAllText(file) == "later" && ProfileRestore.Pending(root) == name &&
+                ProfileRestore.List(root).Single() == name, "Failed restore lost the old profile or request");
             string warning = "";
             Check(ProfileRestore.Apply(root, message => warning = message) == name && warning.Contains(name),
                 "Missing restore notice");

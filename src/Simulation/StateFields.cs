@@ -94,7 +94,7 @@ namespace DuskersAPI
         {
             int kind = r.ReadByte() - 1;
             if (kind == -1 && optional) return null;
-            if (kind < 0 || kind > (int)EntityKind.Projectile) throw new InvalidDataException("Invalid entity kind.");
+            if (kind < 0 || kind > (int)EntityKind.ShipUpgrade) throw new InvalidDataException("Invalid entity kind.");
             var key = new EntityKey((EntityKind)kind, r.Number(1, 100000000));
             if (!(MissionEntities.Resolve(key) is T target)) throw new InvalidDataException("Missing mission entity " + key);
             return target;

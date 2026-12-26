@@ -12,6 +12,8 @@ public sealed partial class Probe
     private void TestHazards()
     {
         Check(Api.Supports("hazards"), "environment hooks");
+        Ok(swarm.Remove(), "remove remaining swarm");
+        Check(!swarm.IsCurrent, "removed swarm still current");
         testRoom = Array.Find(World.Rooms, room => !room.IsBoardingVessel &&
             Array.TrueForAll(room.Doors, door => door.State == DoorState.Closed) && !room.IsVacuum);
         Check(testRoom != null, "sealed room");

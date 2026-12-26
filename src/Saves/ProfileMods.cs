@@ -89,8 +89,31 @@ namespace DuskersAPI
             string target = Path.Combine(root, NewName());
             string partial = target + ".partial";
             CopyDirectory(directory, partial);
-            Directory.Move(partial, target);
+            MoveDirectory(partial, target, Directory.Move);
             return target;
+        }
+
+        // Windows can briefly deny a directory rename while another process
+        // holds a file open. Retry individual renames, never the entire profile swap.
+        internal static void MoveDirectory(string source, string target, Action<string, string> move)
+        {
+            source = FileSystemPath(source);
+            target = FileSystemPath(target);
+            for (int attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    move(source, target);
+                    return;
+                }
+                catch (Exception error)
+                {
+                    if (Path.DirectorySeparatorChar != '\\' || attempt >= 4 ||
+                        !(error is IOException || error is UnauthorizedAccessException) ||
+                        !Directory.Exists(source) || Directory.Exists(target) || File.Exists(target)) throw;
+                    System.Threading.Thread.Sleep(25 * attempt);
+                }
+            }
         }
 
         internal static string NewName() => DateTime.UtcNow.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)

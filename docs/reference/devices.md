@@ -31,9 +31,13 @@ public sealed class DeviceHandle : MissionObject<RoomItem>
     public bool Destroyed { get; }
     public TerminalFeatures Features { get; }
     public float? Health { get; }
+    public bool IsKnown { get; }
+    public bool IsStunned { get; }
     public bool Powered { get; }
     public bool Responding { get; }
     public RoomHandle Room { get; }
+    public float StunRemaining { get; }
+    public bool WasScanned { get; }
 
     public ActionResult Configure(TerminalFeatures features);
     // Script a remote connection. Use a drone interface upgrade for normal proximity checks.
@@ -44,6 +48,8 @@ public sealed class DeviceHandle : MissionObject<RoomItem>
     public ActionResult Scan(out RoomScan[] results, RoomHandle target = null);
     public ActionResult SetArmed(bool armed);
     public ActionResult SetReceiver(bool online);
+    // Apply a stun to a live combat device. Zero clears an existing stun.
+    public ActionResult Stun(float seconds);
     public ActionResult Survey();
 }
 ```
@@ -184,25 +190,39 @@ public static class ShipSystems
     public static bool CanBypass(DungeonInfo ship);
     // A successful shot consumes ammunition and can destroy a room and its occupants.
     public static ActionResult Cannon(RoomHandle target);
+    // Use the installed decontaminator and consume one charge when the native command accepts the
+    // room.
+    public static ActionResult Decontaminate(RoomHandle target);
     public static BaseShipUpgrade Get(ShipUpgradeType type);
     public static ActionResult Grant(ShipUpgradeType type, bool install = false);
     public static ActionResult Install(BaseShipUpgrade upgrade);
     public static ActionResult Overload(RoomHandle target);
     public static ActionResult RemotePower(RoomHandle target, bool on);
+    // Use the installed Power Manager to replace the grid. Omit the inlet's own room. The entire
+    // selection must fit and connect to the inlet through other selected rooms.
+    public static ActionResult ReroutePower(RoomHandle source, params RoomHandle[] targets);
     public static ActionResult Restock(ShipUpgradeType type, int count);
     public static ActionResult Scan(bool longRange);
     public static ActionResult ScannerRange(float near, float far);
+    // Add or remove one Power Manager connection. Disconnecting a room may also cut off rooms
+    // beyond it.
+    public static ActionResult SetPowerConnection(RoomHandle source, RoomHandle target,
+        bool connected);
     public static ActionResult SetSlot(SlotInfo slot, float failureChance, int missions,
         bool broken);
     public static ActionResult Soder(DoorHandle door);
     public static ActionResult Store(BaseShipUpgrade upgrade);
     public static ActionResult Survey(bool detectRadiation = false);
     public static ActionResult Transport(DroneHandle drone, RoomHandle destination);
+    // Issue one native transport order for fleet drones or towable salvage. Travel between
+    // receivers completes via the boarding vessel. If a landing fails, drones already moved by the
+    // game remain at their new locations.
+    public static ActionResult TransportGroup(RoomHandle destination, params DroneHandle[] drones);
     public static bool Working(ShipUpgradeType type);
 }
 ```
 
-[ShipAbilities.cs](../../src/Gameplay/ShipAbilities.cs) · [ShipSystems.cs](../../src/Gameplay/ShipSystems.cs)
+[PowerManager.cs](../../src/Gameplay/PowerManager.cs) · [ShipAbilities.cs](../../src/Gameplay/ShipAbilities.cs) · [ShipSystems.cs](../../src/Gameplay/ShipSystems.cs)
 
 ## RecoveryRoll
 

@@ -90,6 +90,10 @@ namespace DuskersAPI
                 LogManager.DeInitManager();
                 GameSaveFile.ReInitSetting();
                 GameSaveFile.Save("UNIVERSE_ID", "DEFAULT");
+                // Session profiles bypass MainMenu.Reset. Without this stamp the
+                // native generator uses pre-0.272 ship classes and unlimited cargo.
+                if (GameSaveFile.Get("GAME_VER", 0f) == 0f)
+                    GameSaveFile.Save("GAME_VER", GlobalSettings.Constants.GAME_VERSION);
                 UniverseSaveFile.ReInitSetting();
                 GalaxySaveFile.ReInitSetting();
                 GlobalSettings.ResetDiscoveredUpgrades();

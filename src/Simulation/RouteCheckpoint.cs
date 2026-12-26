@@ -10,6 +10,7 @@ namespace DuskersAPI
     /// or -1 when no door wait is in progress. Reached means the next tick should advance the queue.</summary>
     public sealed class RouteQueue
     {
+        internal const int MaxStops = 1024;
         private readonly RouteStop[] stops;
         public RouteStop[] Stops => (RouteStop[])stops.Clone();
         public bool Reached { get; }
@@ -17,8 +18,9 @@ namespace DuskersAPI
 
         public RouteQueue(RouteStop[] stops, bool reached, float waitingSince)
         {
-            if (stops == null || stops.Length == 0 || stops.Length > 1024 || !World.Finite(waitingSince) ||
-                waitingSince < 0 && waitingSince != -1) throw new ArgumentException("Invalid route queue.");
+            if (stops == null || stops.Length == 0 || stops.Length > MaxStops || !World.Finite(waitingSince) ||
+                waitingSince > MissionControl.MaxSeconds || waitingSince < 0 && waitingSince != -1)
+                throw new ArgumentException("Invalid route queue.");
             this.stops = (RouteStop[])stops.Clone();
             Reached = reached;
             WaitingSince = waitingSince;
@@ -64,6 +66,7 @@ namespace DuskersAPI
         {
             if (drone == null || !drone.IsCurrent || drone.Native.brain == null) throw new InvalidOperationException("Missing drone.");
             ValidateQueue(queue);
+            StopOrders(drone.Native, true);
             Cancel(drone.Native);
             if (queue == null) return null;
             var trip = new Trip {
@@ -96,7 +99,7 @@ namespace DuskersAPI
                 w.Reference(drone.Native, false);
                 var queue = QueueFor(drone);
                 var stops = queue?.Stops;
-                w.Size(stops?.Length ?? 0, 1024);
+                w.Size(stops?.Length ?? 0, RouteQueue.MaxStops);
                 if (queue != null)
                 {
                     w.Write(queue.Reached);
@@ -146,12 +149,12 @@ namespace DuskersAPI
                     throw new InvalidDataException("Missing or duplicate drone on route.");
                 var handle = World.Wrap(drone);
                 var brain = drone.brain;
-                var stops = new RouteStop[r.Number(0, 1024)];
+                var stops = new RouteStop[r.Number(0, RouteQueue.MaxStops)];
                 RouteQueue queue = null;
                 if (stops.Length != 0)
                 {
                     bool reached = r.Flag();
-                    float since = r.Real(-1, 10000000);
+                    float since = r.Real(-1, MissionControl.MaxSeconds);
                     for (int j = 0; j < stops.Length; j++)
                     {
                         var room = World.Wrap(r.Reference<Room>(false));

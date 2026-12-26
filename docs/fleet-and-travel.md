@@ -64,6 +64,14 @@ the trip. Only `Arrived` adds a travel record. If the game asks for
 confirmation, wait for the player's choice. `Interrupted` includes pending
 prompts, cancellations and abandoned transitions.
 
+Check the result of `Visit`, `Jump` or `RequestGate` even when the
+destination is highlighted. A `NativeActions.Navigating` listener can
+veto selection before a travel plan exists. In that case the call returns
+`ActionStatus.Cancelled` without a departure or a fuel charge.
+`RequestGate()` opens destination selection. The player still chooses
+and confirms the trip. Keep map changes out of `Repairing` while
+the game resolves travel costs.
+
 `Travel.Recharge()` invokes a propulsion recharge. `Travel.Repair(days)`
 runs daily repairs without moving. It can restore repairable drones,
 recharge upgrades and clear video loss. `Repairing` lets you adjust or

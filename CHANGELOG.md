@@ -1,5 +1,36 @@
 # DuskersAPI changelog
 
+## 1.2.0
+
+- Fixed cancelled ship and system selections spending days or fuel on
+  a previous destination. Gate requests now respect each navigation veto.
+  Ambiguous room and door commands stop before moving or welding anything.
+- Added [drone order queues](docs/drone-control.md#chain-orders), native
+  gathering, terminal and pry approaches, loose upgrade towing, equipment
+  swaps, upgrade notifications and sensor or trap teleportation.
+- Added [workshop purchases](docs/cargo.md#use-the-native-workshop) for
+  repairs, refills, permanent modifications, crafting and cargo recycling.
+- Added [power routing, group transport and decontamination](docs/ship-systems.md#ship-abilities).
+  Transport groups can include disabled drones and salvage.
+- Added room flags, sensor outage readings, `MissionSnapshot.GetRoomFor` and read-only
+  [investigation progress](docs/stories.md#read-the-games-investigations).
+- Extended [mission checkpoints](docs/multiplayer.md#transfer-a-mission) to
+  restore linked devices, power grids, vents, transporter trips, disabled
+  drones and active upgrades. Use `CaptureForPeer` to write a format 1
+  checkpoint for older readers. Seeded generation retries now keep device
+  placement repeatable.
+- Fixed swarm removal during pause and individual follower removal.
+  Removed enemies, scrap and deployable devices stop resolving through
+  their mission IDs.
+- Restored working upgrades on revival, preserved speed modifiers,
+  corrected room change events and reduced the cost of repeated door
+  and occupant queries.
+- Fixed new session profiles missing the game version. Added bounded
+  retries for transient Windows locks during backup and restore.
+
+See the [Duskers 1.205 coverage audit](docs/game-coverage-audit.md) for
+reproductions, measurements and remaining limits.
+
 ## 1.1.0
 
 - Added [multiplayer hooks](docs/multiplayer.md) for session profiles,

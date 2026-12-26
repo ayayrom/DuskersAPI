@@ -9,6 +9,7 @@ namespace DuskersAPI
         private static MissionMonitor active;
         private static ReadOnlyCollection<DroneInfo> previousDrones;
         private static Action<DroneRoomChange> roomChanged;
+        private static Delegate[] roomListeners;
         private static Action<MissionSnapshot> unloaded;
 
         /// <summary>Read on the main thread. Null outside a loaded mission.</summary>
@@ -37,10 +38,17 @@ namespace DuskersAPI
 
         public static event Action<DroneRoomChange> DroneRoomChanged
         {
-            add { roomChanged += value; }
+            // Reuse a stable snapshot for each transition. A handler can
+            // subscribe or unsubscribe without changing the current dispatch.
+            add
+            {
+                roomChanged += value;
+                roomListeners = roomChanged?.GetInvocationList();
+            }
             remove
             {
                 roomChanged -= value;
+                roomListeners = roomChanged?.GetInvocationList();
                 if (roomChanged == null) previousDrones = null;
             }
         }
@@ -76,8 +84,8 @@ namespace DuskersAPI
                 for (int j = 0; j < before.Count; j++)
                 {
                     if (after[i].InstanceId != before[j].InstanceId) continue;
-                    if (after[i].RoomLabel != before[j].RoomLabel)
-                        Raise(roomChanged, new DroneRoomChange(before[j], after[i]));
+                    if (after[i].RoomInstanceId != before[j].RoomInstanceId)
+                        Notify(roomListeners, new DroneRoomChange(before[j], after[i]));
                     break;
                 }
             }
@@ -95,10 +103,13 @@ namespace DuskersAPI
             Api.MissionUnloaded.Raise(last);
         }
 
-        internal static void Raise<T>(Action<T> handlers, T value)
+        internal static void Raise<T>(Action<T> handlers, T value) =>
+            Notify(handlers?.GetInvocationList(), value);
+
+        private static void Notify<T>(Delegate[] handlers, T value)
         {
             if (handlers == null) return;
-            foreach (Action<T> handler in handlers.GetInvocationList())
+            foreach (Action<T> handler in handlers)
             {
                 // A failing mod must not prevent other mods from observing the event.
                 try { handler(value); }

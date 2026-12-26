@@ -1,9 +1,38 @@
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 
 namespace DuskersAPI
 {
+    // Updating a list of items and charging scrap are separate native calls.
+    // During a workshop purchase, listeners must see the completed balance.
+    internal static class CargoUpdates
+    {
+        private static List<CargoChange> pending;
+
+        internal static void Notify(CargoChange change)
+        {
+            if (pending != null) pending.Add(change);
+            else Cargo.Changed.Raise(change);
+        }
+
+        internal static ActionResult Purchase(Func<ActionResult> operation)
+        {
+            if (pending != null) return World.Blocked("A purchase is already in progress.");
+            var changes = new List<CargoChange>();
+            UniverseSaveFile.BeginBatch();
+            pending = changes;
+            try { return operation(); }
+            finally
+            {
+                pending = null;
+                UniverseSaveFile.EndBatch();
+                foreach (var change in changes) Cargo.Changed.Raise(change);
+            }
+        }
+    }
+
     [HarmonyPatch(typeof(Inventory), "InitialRefresh")]
     internal static class CargoCapacityPatch
     {
@@ -15,7 +44,7 @@ namespace DuskersAPI
     {
         private static void Postfix(Inventory __instance)
         {
-            if (GameThread.IsCurrent && Cargo.Changed.Count > 0) Cargo.Changed.Raise(new CargoChange(__instance));
+            if (GameThread.IsCurrent && Cargo.Changed.Count > 0) CargoUpdates.Notify(new CargoChange(__instance));
         }
     }
 
@@ -46,7 +75,7 @@ namespace DuskersAPI
 
         private static void Postfix(CargoChange __state)
         {
-            if (__state != null) Cargo.Changed.Raise(__state);
+            if (__state != null) CargoUpdates.Notify(__state);
         }
     }
 

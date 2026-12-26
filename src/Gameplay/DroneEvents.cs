@@ -72,13 +72,15 @@ namespace DuskersAPI
     [HarmonyPatch(typeof(Drone), nameof(Drone.Kill), new[] { typeof(bool), typeof(bool) })]
     internal static class DroneDeathPatch
     {
-        private sealed class Appearance
+        internal sealed class Appearance
         {
             internal Color Name, Number;
             internal bool MicFault;
+            internal readonly HashSet<BaseDroneUpgrade> Unpowered = new HashSet<BaseDroneUpgrade>();
         }
 
         private static readonly Dictionary<Drone, Appearance> down = new Dictionary<Drone, Appearance>();
+        internal static Appearance BeforeDisable(Drone drone) => down.TryGetValue(drone, out var value) ? value : null;
         internal static void Clear() => down.Clear();
 
         private static TextMesh Number(Drone drone)
@@ -91,14 +93,22 @@ namespace DuskersAPI
         private static void Prefix(Drone __instance, TextMesh ___overlayTextMesh, out bool __state)
         {
             __state = World.IsLoaded && !__instance.IsDead && DroneManager.Instance.dronesList.Contains(__instance);
-            if (!__state) return;
-            var number = Number(__instance);
-            down[__instance] = new Appearance
+            if (__state) Remember(__instance, ___overlayTextMesh);
+        }
+
+        private static void Remember(Drone drone, TextMesh label)
+        {
+            var number = Number(drone);
+            var appearance = new Appearance
             {
-                Name = ___overlayTextMesh == null ? Color.white : ___overlayTextMesh.color,
+                Name = label == null ? Color.white : label.color,
                 Number = number == null ? Color.white : number.color,
-                MicFault = __instance.isMicGlitching
+                MicFault = drone.isMicGlitching
             };
+            if (drone.Upgrades != null)
+                foreach (var upgrade in drone.Upgrades)
+                    if (upgrade != null && !upgrade.PoweredUp) appearance.Unpowered.Add(upgrade);
+            down[drone] = appearance;
         }
 
         private static void Postfix(Drone __instance, bool __state)
@@ -109,8 +119,6 @@ namespace DuskersAPI
 
         internal static void Revive(Drone drone, float health)
         {
-            var upgradeEvent = (DroneUpgradeDelegate)Delegate.CreateDelegate(typeof(DroneUpgradeDelegate),
-                drone, AccessTools.Method(typeof(Drone), "OnDroneUpgradeEvent"));
             drone.OverrideIsDead(false);
             drone.IsDisabledButAlive = false;
             drone.OverrideCurrentHitpoints(health);
@@ -118,13 +126,23 @@ namespace DuskersAPI
             drone.CanBeFullyRepaired = true;
             // Native ClearStun restores the original materials and spotlight.
             drone.ClearStun();
+            Reconnect(drone, true);
+        }
+
+        private static TextMesh Label(Drone drone) =>
+            AccessTools.Field(typeof(Drone), "overlayTextMesh").GetValue(drone) as TextMesh;
+
+        private static void Reconnect(Drone drone, bool powerUp)
+        {
+            var upgradeEvent = (DroneUpgradeDelegate)Delegate.CreateDelegate(typeof(DroneUpgradeDelegate),
+                drone, AccessTools.Method(typeof(Drone), "OnDroneUpgradeEvent"));
             if (down.TryGetValue(drone, out var appearance))
             {
-                var label = AccessTools.Field(typeof(Drone), "overlayTextMesh").GetValue(drone) as TextMesh;
+                var label = Label(drone);
                 var number = Number(drone);
                 if (label != null) label.color = appearance.Name;
                 if (number != null) number.color = appearance.Number;
-                AccessTools.PropertySetter(typeof(Drone), "isMicGlitching").Invoke(drone,
+                if (powerUp) AccessTools.PropertySetter(typeof(Drone), "isMicGlitching").Invoke(drone,
                     new object[] { appearance.MicFault });
                 down.Remove(drone);
             }
@@ -133,9 +151,28 @@ namespace DuskersAPI
                 if (upgrade == null) continue;
                 upgrade.DroneUpgradeEvent -= upgradeEvent;
                 upgrade.DroneUpgradeEvent += upgradeEvent;
+                // Kill powers down every slot. Preserve an intentional power-off
+                // and let PowerUp apply the game's normal broken-item checks.
+                if (powerUp && appearance?.Unpowered.Contains(upgrade) != true) upgrade.PowerUp();
             }
             if (DroneManager.Instance.CurrentDrone == drone)
                 GameplayManager.Instance.OnDroneSelected(drone.DroneNumber);
+        }
+
+        // Reconcile the subscriptions and console context removed by Kill without
+        // re-running damage, upgrade commands, audio or gameplay callbacks.
+        internal static void RestoreLife(Drone drone, bool wasDead, bool previousMicFault)
+        {
+            if (drone.IsDead == wasDead) return;
+            if (!drone.IsDead) { Reconnect(drone, false); return; }
+            var label = Label(drone);
+            Remember(drone, label);
+            down[drone].MicFault = previousMicFault;
+            drone.UnsubscribeFromUpgradesEvents();
+            if (ConsoleWindow3.Instance != null) ConsoleWindow3.Instance.RemoveCommandableObject(drone);
+            var number = Number(drone);
+            if (label != null) label.color = drone.CanBeFullyRepaired ? drone.DisabledNameColor : drone.DeadNameColor;
+            if (number != null) number.color = drone.CanBeFullyRepaired ? drone.DisabledNumberColor : drone.DeadNumberColor;
         }
     }
 }

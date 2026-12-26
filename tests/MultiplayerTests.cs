@@ -83,6 +83,11 @@ internal static class MultiplayerTests
     private static void Envelope()
     {
         const CheckpointParts mask = CheckpointParts.Clock | CheckpointParts.Mods;
+        Check(MissionCheckpoint.FormatVersion == 1 && MissionCheckpoint.LatestFormatVersion == 2 &&
+            MissionCheckpoint.VersionFor(mask, 2) == 1 &&
+            MissionCheckpoint.VersionFor(CheckpointParts.All, 1) == 1 &&
+            MissionCheckpoint.VersionFor(CheckpointParts.All, int.MaxValue) == 2, "Checkpoint negotiation");
+        Reject<ArgumentOutOfRangeException>(() => MissionCheckpoint.VersionFor(mask, 0));
         var checkpoint = new MissionCheckpoint(mask, 83, 1, 3, 5, new byte[32],
             new Dictionary<CheckpointParts, byte[]> {
                 [CheckpointParts.Clock] = new byte[] { 2, 3 },
@@ -90,8 +95,23 @@ internal static class MultiplayerTests
             });
         byte[] bytes = checkpoint.ToBytes();
         var copy = MissionCheckpoint.FromBytes(bytes);
-        Check(copy.Parts == mask && copy.UniverseSeed == 83 && copy.Galaxy == 1 &&
+        Check(copy.DataVersion == 1 && copy.Parts == mask && copy.UniverseSeed == 83 && copy.Galaxy == 1 &&
             copy.SystemId == 3 && copy.ShipId == 5 && copy.ToBytes().SequenceEqual(bytes), "Checkpoint framing");
+        foreach (var part in new[] { CheckpointParts.Environment, CheckpointParts.Drones, CheckpointParts.Equipment })
+        {
+            var ship = new MissionCheckpoint(part, 83, 1, 3, 5, new byte[32],
+                new Dictionary<CheckpointParts, byte[]> { [part] = new byte[] { 4, 5, 6 } });
+            var frame = ship.ToBytes();
+            Check(ship.DataVersion == 2 && MissionCheckpoint.FromBytes(frame).DataVersion == 2,
+                "Extended checkpoint has no format version");
+            frame[4] = 1;
+            var legacy = MissionCheckpoint.FromBytes(frame);
+            Check(legacy.DataVersion == 1 && legacy.ToBytes().SequenceEqual(frame), "Legacy frame was silently upgraded");
+            frame[4] = 0;
+            Reject<InvalidDataException>(() => MissionCheckpoint.FromBytes(frame));
+            frame[4] = (byte)(MissionCheckpoint.LatestFormatVersion + 1);
+            Reject<InvalidDataException>(() => MissionCheckpoint.FromBytes(frame));
+        }
         for (int length = 0; length < bytes.Length; length++)
         {
             try { MissionCheckpoint.FromBytes(bytes.Take(length).ToArray()); }

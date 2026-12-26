@@ -49,10 +49,15 @@ static class SnapshotTests
         }
         ChangeRoom(() => bay.boardingVessel = true, r => r.IsBoardingVessel);
         ChangeRoom(() => bay.isPowered = true, r => r.IsPowered);
+        ChangeRoom(() => bay.isFlagged = true, r => r.IsFlagged);
+        ChangeRoom(() => bay.scannerBroken = true, r => r.ScannerBroken);
+        ChangeRoom(() => bay.motionBroken = true, r => r.MotionBroken);
         ChangeRoom(() => bay.isExplored = true, r => r.IsExplored);
         ChangeRoom(() => bay.hasBeenDiscovered = true, r => r.IsDiscovered);
         ChangeRoom(() => bay.LabelSimple = "r2\0", r => r.Label == "r20");
         Check(before.Drones[0].RoomLabel == "r20" && before.Drones[1] == first.Drones[1], "Stale drone location");
+        Check(before.GetRoomFor(first.SelectedDrone) == before.Rooms[1] && before.GetRoomFor(null) == null,
+            "Lost an earlier sample's room after a rename");
         bay.LabelSimple = "r20";
         Check(Sample().Rooms == before.Rooms, "Equivalent labels forced a copy");
         var replacement = new Room { LabelSimple = "r2" };
@@ -75,6 +80,8 @@ static class SnapshotTests
         var smaller = Sample();
         Check(smaller.Rooms.Count == 2 && smaller.Rooms[0] == reordered.Rooms[0] &&
             smaller.Drones.Count == 1 && smaller.SelectedDrone.RoomLabel == null, "Stale list tail");
+        Check(smaller.GetRoomFor(smaller.SelectedDrone) == null && smaller.GetRoomFor(reordered.SelectedDrone) == null,
+            "In-transit drone or missing room resolved");
         dungeon.rooms = new[] { replacement, bay, last };
         fleet.dronesList.Add(new Drone { Id = 3, DroneNumber = 3 });
         var bigger = Sample();
@@ -84,6 +91,7 @@ static class SnapshotTests
         var restarted = Sample();
         Check(restarted.Id != bigger.Id && restarted.Rooms[0].MissionId == restarted.Id &&
             restarted.SelectedDrone.MissionId == restarted.Id, "Reused data across mission attempts");
+        Check(restarted.GetRoomFor(first.SelectedDrone) == null, "Resolved a previous attempt's room");
         // On a stable board the only new managed object per refresh is the snapshot.
         // A limit above its current size leaves room for runtime alignment differences.
         for (int i = 0; i < 500; i++) Sample();

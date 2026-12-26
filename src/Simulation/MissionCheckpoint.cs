@@ -9,7 +9,7 @@ namespace DuskersAPI
     public sealed partial class MissionCheckpoint
     {
         private static string layoutMission;
-        private static byte[] fingerprint;
+        private static byte[] fingerprint, deviceFingerprint;
         private static bool busy;
         public static bool Restoring { get; private set; }
 
@@ -22,9 +22,15 @@ namespace DuskersAPI
             if (Restoring || busy) throw new InvalidOperationException("Nested mission checkpoint operation.");
         }
 
-        private static byte[] Layout()
+        private static byte[] Layout(int version)
         {
-            if (layoutMission == Mission.Id && fingerprint != null) return fingerprint;
+            if (layoutMission != Mission.Id)
+            {
+                layoutMission = Mission.Id;
+                fingerprint = deviceFingerprint = null;
+            }
+            var cached = version == 1 ? fingerprint : deviceFingerprint;
+            if (cached != null) return cached;
             using (var buffer = new MemoryStream())
             using (var w = new BinaryWriter(buffer))
             using (var hash = SHA256.Create())
@@ -47,9 +53,16 @@ namespace DuskersAPI
                     w.Write(door.IsAirlock);
                     Point(w, door.Position);
                 }
-                fingerprint = hash.ComputeHash(buffer.ToArray());
-                layoutMission = Mission.Id;
-                return fingerprint;
+                if (version == 1) return fingerprint = hash.ComputeHash(buffer.ToArray());
+                // Matching room geometry alone does not imply identical slot keys.
+                // Include the fixed devices in the exact order used by MissionEntities.
+                foreach (var device in MissionEntities.DeviceLayout())
+                {
+                    w.Label(device.GetType().Name);
+                    w.Reference(device.roomLocation, false);
+                    if (!device.roomLocation.boardingVessel) Point(w, device.transform.position);
+                }
+                return deviceFingerprint = hash.ComputeHash(buffer.ToArray());
             }
         }
 
@@ -64,9 +77,15 @@ namespace DuskersAPI
         private static int ShipNumber => GlobalSettings.GameStateIsLoaded ?
             GlobalSettings.GameState.ThePlayer?.CurrentDockedDungeon?.InternalId ?? 0 : 0;
 
-        public static MissionCheckpoint Capture(CheckpointParts parts = CheckpointParts.All)
+        public static MissionCheckpoint Capture(CheckpointParts parts = CheckpointParts.All) =>
+            CaptureForPeer(parts, LatestFormatVersion);
+
+        /// <summary>Capture using a format supported by both peers. Pass the receiver's highest supported
+        /// version. A format 1 transfer omits the extended ship, drone and equipment state.</summary>
+        public static MissionCheckpoint CaptureForPeer(CheckpointParts parts, int peerVersion)
         {
             RequireMission();
+            int version = VersionFor(parts, peerVersion);
             busy = true;
             try
             {
@@ -74,18 +93,18 @@ namespace DuskersAPI
                 long length = 60;
                 foreach (var part in Sections(parts))
                 {
-                    byte[] bytes = Save(part);
+                    byte[] bytes = Save(part, version >= 2);
                     length += 4 + bytes.Length;
                     if (length > MaxBytes) throw new InvalidDataException("Mission checkpoint is too large.");
                     data.Add(part, bytes);
                 }
                 return new MissionCheckpoint(parts, Campaign.UniverseSeed, GalaxySaveFile.CurrentGalaxyID,
-                    SystemNumber, ShipNumber, Layout(), data);
+                    SystemNumber, ShipNumber, Layout(version), data, version);
             }
             finally { busy = false; }
         }
 
-        private static byte[] Save(CheckpointParts part)
+        private static byte[] Save(CheckpointParts part, bool extended)
         {
             if (part == CheckpointParts.Mods) return Multiplayer.CaptureState();
             using (var stream = new MemoryStream())
@@ -99,10 +118,13 @@ namespace DuskersAPI
                         w.Write(MissionControl.Speed);
                         w.Write(MissionControl.IsPaused);
                         break;
-                    case CheckpointParts.Environment: EnvironmentState.Write(w); break;
-                    case CheckpointParts.Drones: ActorState.WriteDrones(w); break;
+                    case CheckpointParts.Environment:
+                        EnvironmentState.Write(w);
+                        if (extended) ShipCheckpoint.WriteEnvironment(w);
+                        break;
+                    case CheckpointParts.Drones: ActorState.WriteDrones(w, extended); break;
                     case CheckpointParts.Routes: Navigation.WriteRoutes(w); break;
-                    case CheckpointParts.Equipment: EquipmentCheckpoint.Write(w); break;
+                    case CheckpointParts.Equipment: EquipmentCheckpoint.Write(w, extended); break;
                     case CheckpointParts.Enemies: ActorState.WriteEnemies(w); break;
                     case CheckpointParts.Projectiles: Combat.WriteFlights(w); break;
                     case CheckpointParts.Events: EventCheckpoint.Write(w); break;
@@ -119,7 +141,7 @@ namespace DuskersAPI
             if (UniverseSeed != Campaign.UniverseSeed || Galaxy != GalaxySaveFile.CurrentGalaxyID ||
                 SystemId != SystemNumber || ShipId != ShipNumber)
                 throw new InvalidDataException("The checkpoint belongs to a different mission.");
-            var current = Layout();
+            var current = Layout(DataVersion);
             for (int i = 0; i < current.Length; i++)
                 if (layout[i] != current[i]) throw new InvalidDataException("Mission layout mismatch.");
         }
@@ -169,22 +191,25 @@ namespace DuskersAPI
             };
         }
 
-        private static void ReadSection(CheckpointParts part, BinaryReader r, List<Action> apply)
+        private void ReadSection(CheckpointParts part, BinaryReader r, List<Action> apply)
         {
             switch (part)
             {
                 case CheckpointParts.Clock:
                     if (r.Flag() != GlobalSettings.MissionStarted)
                         throw new InvalidDataException("Start status differs from the checkpoint.");
-                    float seconds = r.Real(0, 10000000), speed = r.Real(0, 100);
+                    float seconds = r.Real(0, MissionControl.MaxSeconds), speed = r.Real(0, MissionControl.MaxSpeed);
                     bool paused = r.Flag();
                     if (speed <= 0 && !paused) throw new InvalidDataException("Invalid active simulation speed.");
                     apply.Add(() => MissionControl.RestoreClock(seconds, speed, paused));
                     break;
-                case CheckpointParts.Environment: EnvironmentState.Read(r, apply); break;
-                case CheckpointParts.Drones: ActorState.ReadDrones(r, apply); break;
+                case CheckpointParts.Environment:
+                    EnvironmentState.Read(r, apply);
+                    if (DataVersion >= 2) ShipCheckpoint.ReadEnvironment(r, apply);
+                    break;
+                case CheckpointParts.Drones: ActorState.ReadDrones(r, apply, DataVersion >= 2); break;
                 case CheckpointParts.Routes: Navigation.ReadRoutes(r, apply); break;
-                case CheckpointParts.Equipment: EquipmentCheckpoint.Read(r, apply); break;
+                case CheckpointParts.Equipment: EquipmentCheckpoint.Read(r, apply, DataVersion >= 2); break;
                 case CheckpointParts.Enemies: ActorState.ReadEnemies(r, apply); break;
                 case CheckpointParts.Projectiles: Combat.ReadFlights(r, apply); break;
                 case CheckpointParts.Events: EventCheckpoint.Read(r, apply); break;

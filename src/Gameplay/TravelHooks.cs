@@ -5,7 +5,13 @@ namespace DuskersAPI
 {
     public static partial class Travel
     {
-        private static bool processing;
+        private static bool processing, repairing;
+        // Native code reads the selection again after repair callbacks, when fuel
+        // and elapsed days can no longer be rolled back.
+        private static object destination;
+        internal static bool Resolving => processing || destination != null;
+        internal static bool CanSelect(object value) => destination == null ||
+            !repairing && ReferenceEquals(destination, value);
         private static ActionResult lastResult, lastRepair;
 
         internal static bool Before(GalaxyMapManager map, bool system, out TravelPlan plan)
@@ -15,7 +21,8 @@ namespace DuskersAPI
             if (player?.CurrentStarSystem == null || player.Inventory == null) return true;
             if (system ? map.SelectedStarSystem == null : map.SelectedDungeon == null || player.CurrentDockedDungeon == null)
                 return true;
-            if (processing || InTransit != null || IsMoving)
+            if (processing || InTransit != null || IsMoving ||
+                !CanSelect(system ? (object)map.SelectedStarSystem : map.SelectedDungeon))
             {
                 lastResult = World.Blocked("Travel is already in progress.");
                 return false;
@@ -41,6 +48,7 @@ namespace DuskersAPI
                 processing = false;
                 return false;
             }
+            destination = (object)next.Destination ?? next.System;
             distance.SetValue(map, next.Days);
             plan = next;
             return true;
@@ -52,6 +60,7 @@ namespace DuskersAPI
         internal static void After(TravelPlan plan)
         {
             if (plan == null) return;
+            destination = null;
             try
             {
                 var player = Cargo.Player;
@@ -91,8 +100,13 @@ namespace DuskersAPI
 
         internal static bool Repairs(ref int days)
         {
+            // Even re-selecting the same destination overwrites the price
+            // approved by Departing. Native travel reads that field after repairs.
+            if (repairing) return false;
             var request = new FleetRepair(days);
-            Repairing.Raise(request);
+            repairing = true;
+            try { Repairing.Raise(request); }
+            finally { repairing = false; }
             if (request.IsCancelled || request.Days < 0 || request.Days > 3650)
             {
                 lastRepair = request.IsCancelled ? ActionResult.Reject(request.Reason, ActionStatus.Cancelled) :
@@ -106,6 +120,7 @@ namespace DuskersAPI
 
         internal static void Abort()
         {
+            destination = null;
             processing = false;
             if (InTransit == null) return;
             var plan = InTransit;

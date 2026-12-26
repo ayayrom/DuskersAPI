@@ -68,6 +68,27 @@ the save. Grant rewards from `ObjectiveCompleted` or `Completed` after
 saving and check cargo capacity. Keep the step keys stable across updates.
 Missing definitions leave saved progress inactive until the mod returns.
 
+## Read the game's investigations
+
+Use `Stories.Investigations` to read the built-in storylines or
+`Stories.Investigation(id)` for one. Until the active profile has opened
+its log, the list is empty and individual lookups return null. The
+snapshot keeps `Steps` and `Notes` in save order, with A at index zero.
+Reading it cannot complete an investigation or award an achievement.
+
+```csharp
+Stories.InvestigationChanged.Subscribe(mod, change =>
+{
+    var story = change.After;
+    Logger.LogInfo(story.Key + " complete " + story.IsComplete +
+        ", notes complete " + story.AllNotesComplete);
+});
+```
+
+Check `Api.Supports("investigations")` before relying on this event.
+It reports a changed step or note in the current log. Read an initial
+snapshot after loading a profile, since loading does not replay writes.
+
 ## Send and recover a log
 
 For a separate example, replace the code inside **Run**. Enter

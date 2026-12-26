@@ -16,6 +16,7 @@ namespace DuskersAPI
 
     public static class MissionControl
     {
+        internal const float MaxSeconds = 10000000, MaxSpeed = 100;
         private static MissionRecord record;
         private static bool pausedHere, speedChanged;
         private static float initialSpeed;
@@ -77,14 +78,16 @@ namespace DuskersAPI
 
         public static ActionResult SetTimer(float seconds) => Act("timer", () =>
         {
-            if (!World.Finite(seconds) || seconds < 0) return ActionResult.Reject("Use a nonnegative time.");
+            if (!World.Finite(seconds) || seconds < 0 || seconds > MaxSeconds)
+                return ActionResult.Reject("Use a time between 0 and 10000000 seconds.");
             GlobalSettings.MissionTime = seconds;
             return ActionResult.Success;
         });
 
         public static ActionResult SetSpeed(float multiplier) => Act("speed", () =>
         {
-            if (!World.Finite(multiplier) || multiplier <= 0) return ActionResult.Reject("Use a positive speed.");
+            if (!World.Finite(multiplier) || multiplier <= 0 || multiplier > MaxSpeed)
+                return ActionResult.Reject("Use a positive speed up to 100.");
             if (!speedChanged) initialSpeed = Time.timeScale;
             speedChanged = true;
             Time.timeScale = multiplier;

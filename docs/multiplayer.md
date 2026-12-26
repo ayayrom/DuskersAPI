@@ -1,13 +1,14 @@
 # Build a multiplayer integration
 
-Use DuskersAPI 1.1.0 or later. The multiplayer plugin owns the connection,
+The multiplayer hooks start in 1.1.0. Use DuskersAPI 1.2.0 on every peer
+for the expanded mission checkpoints. The multiplayer plugin owns the connection,
 lobby, player permissions, packet order and choice of the next host. The API
 handles local game state. Do all game work on the main thread and use
 `mod.Post` when a message arrives on a network thread.
 
 ## Register a controller
 
-Declare `[BepInDependency(DuskersAPI.Plugin.PluginId, "1.1.0")]` and start with
+Declare `[BepInDependency(DuskersAPI.Plugin.PluginId, "1.2.0")]` and start with
 `Mods.Register(this, start: Setup)`. If Setup throws, the API releases the mod's
 subscriptions, patches and controller. Keep the context and dispose it when
 your plugin unloads.
@@ -64,7 +65,10 @@ collisions, towing and disabled drones.
 `ModdedRun.ProfileDirectory` and the native save path point to the same
 active slot. `ModdedRun.RootDirectory` continues to identify the original
 modded profile. Old storage handles expire on every switch, including a
-return to the same slot.
+return to the same slot. A new session slot records the current game
+version so the native generator uses the same ship classes and cargo
+limits as a fresh single-player campaign. An existing nonzero game
+version is preserved.
 
 Generation covers normal campaigns, starting derelicts, map and layout
 rolls, device placement, transporter receivers, salvage, enemy spawns and
@@ -97,25 +101,62 @@ writing state. Invoke the returned action once in the same frame. The
 `Restore` convenience method also goes through `GameActions`. Check
 `MissionCheckpoint.Restoring` in observers that might echo an update.
 
+### Choose a compatible checkpoint
+
+Advertise `MissionCheckpoint.LatestFormatVersion` at runtime. The original
+`MissionCheckpoint.FormatVersion` constant stays at 1 because compiled
+plugins embed that value. Read `checkpoint.DataVersion` for the actual
+frame. By default, 1.2.0 writes format 2 when the selection includes
+Environment, Drones or Equipment. Other selections still use format 1.
+
+A 1.1 reader rejects format 2. When sending to an older reader, pass its
+highest supported version to `CaptureForPeer`. For example, this sends
+the original drone and room state to a 1.1 reader.
+
+```csharp
+var parts = CheckpointParts.Environment | CheckpointParts.Drones;
+byte[] outgoing = MissionCheckpoint.CaptureForPeer(parts, peerVersion: 1).ToBytes();
+```
+
+Format 1 omits the extra fields described below. A 1.2 reader can restore
+an older frame and forward it unchanged, but cannot recover omitted state.
+Use matching builds and format 2 for a full handover.
+
+For a linked ship and fleet, capture Environment, Drones, Equipment and
+Routes together. Format 2 checks the type, room and placement of fixed
+devices along with room and door geometry. A peer with the same room
+shapes can still have different devices. Rebuild a mismatched scene
+before applying any state.
+
 | Section | What the receiver needs |
 | --- | --- |
 | Clock | The same mission start status. Start an approved mission before restoring its timer, speed and pause state. |
-| Environment | The same room and door layout. |
-| Drones and Enemies | The matching roster. Recreate or remove dynamic actors first, including swarms. Let the game initialize their brains. Restore health, positions and supported AI decisions after that. |
-| Routes | Matching fleet drones and waypoints. Restoration clears queued native commands and stops an in-progress command approach. Use `Navigation.QueueFor` and `RestoreQueue` for just the remaining API stops and door waits. |
-| Equipment | Matching installed upgrades and mod item keys. Transfer campaign inventory before applying charges, wear and clocks. |
+| Environment | Matching fixed devices. Restores flags and label colors, power grids and suppliers, receivers, terminal access and capabilities, defensive guns, fuel levels, device discovery, stuns and vent schedules. Restoring a vent does not create or remove swarms. |
+| Drones and Enemies | Match fleet and salvage slots, then recreate or remove dynamic actors including swarms. Let the game initialize their brains. Format 2 also checks the fleet drone ID in each slot. Tutorial drones without IDs use names. |
+| Routes | Matching fleet drones and waypoints. Restoration clears queued native commands, local `DroneOrder` sequences and command approaches. Use `Navigation.QueueFor` and `RestoreQueue` for just the remaining API stops and door waits. |
+| Equipment | Matching installed upgrades, mod item keys and tow targets. Transfer campaign inventory first. Restores charges, wear, clocks, pending ship transports, power and terminal links, speed boosts, sensor coverage, shields, stealth, tow attachments and active pumps. A pump can continue to the next pile using local game logic. |
 | Projectiles | Matching sources, targets and weapon definitions. `Combat.InFlight` includes native and API shots. Reacquire an API shot with `Combat.TrackedShot` after restore. |
 | Events and Random | Initialized mission managers and the game's supported Mono random streams. Restore these after creating actors. `Hazards.SupportsCheckpoint` identifies supported native event types. |
 | Timers | Schedule the same mod hazards in the same order per ID. `HazardTimer.Sequence` distinguishes repeated names. The API never transmits callbacks. This section also includes door and microphone timers. |
 | Mods | The same set of versioned state providers. |
 
 Use `handle.Key` or `MissionEntities.Identify` to send the entity kind and
-number within this mission. Fixed devices use layout slots. Match transient
-enemies, loot, deployed devices and projectiles with `MissionEntities.Bind`
+number within this mission. Drone keys follow numbered slots when the
+fleet changes order. Restore the original order before applying drone
+health, position, disability and towability. Fixed devices use layout slots. Match transient
+enemies, loot, deployed devices, loose ship upgrades and projectiles with `MissionEntities.Bind`
 before resolving targets. Use `Resolve` to retrieve a live object. Discard
 old keys and queued commands on restart. Unity instance IDs are local.
 For paths outside the checkpoint, `Navigation.FindWaypoint` also resolves
 the auxiliary door waypoints used by native pathfinding.
+
+Reconcile collected scrap and the presence of loose objects separately.
+Restoring a pump needs Equipment for its target and carried fuel, and
+Environment for the fuel still in the room. When a drone carries two
+gatherers, only the first operates the pump. Equipment also records which
+upgrades were off before a drone went down so revival preserves that
+choice. Checkpoints exclude arbitrary commands, local callbacks, camera
+animations and sound playback.
 
 These checkpoints resume an existing compatible scene. The transport must
 verify the sender, session, epoch, packet order and size, regenerate the

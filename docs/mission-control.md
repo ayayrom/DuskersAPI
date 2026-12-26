@@ -55,7 +55,7 @@ granting rewards. A scene can close early and produce an interrupted report.
 | Goal | When and how |
 | --- | --- |
 | Set starting conditions | Use `Api.MissionLoaded`. The cargo baseline is already recorded. Check `HasStarted` before `MissionControl.Start()`. Pass `true` for a transporter. |
-| Pause or speed up play | `Pause()` and `Resume()` manage the API pause. Game menus still control their own pause. `SetSpeed(multiplier)` lasts for the attempt. `SetTimer(seconds)` changes the clock. |
+| Pause or speed up play | `Pause()` and `Resume()` manage the API pause. Game menus still control their own pause. `SetSpeed(multiplier)` accepts a finite value above zero through 100 for this attempt. `SetTimer(seconds)` accepts 0 through 10,000,000. |
 | Leave or retry | `Abort(reason)` returns to the main menu. `Restart()` reloads the scene with a new mission ID and possibly a different generated layout. Campaign file writes survive both operations. |
 
 [Mission report fields](reference/missions.md#missionsummary) ·

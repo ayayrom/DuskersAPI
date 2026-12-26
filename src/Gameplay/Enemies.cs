@@ -93,6 +93,12 @@ namespace DuskersAPI
             Spawned.Raise(handle);
         }
 
+        private static bool Present(BaseEnemy enemy) => enemy != null && Detail(enemy)?.Removed != true &&
+            !(enemy is SwarmEnemy member && member.swarmManager?.IsVaporizing == true);
+
+        internal static bool Contains(BaseEnemy enemy) => Present(enemy) && EnemyManager.Instance != null &&
+            EnemyManager.Instance.Enemies.Contains(enemy);
+
         public static EnemyHandle[] All
         {
             get
@@ -100,7 +106,7 @@ namespace DuskersAPI
                 var list = new List<EnemyHandle>();
                 if (World.IsLoaded && EnemyManager.Instance?.Enemies != null)
                     foreach (var value in EnemyManager.Instance.Enemies)
-                        if (value != null && Detail(value)?.Removed != true) list.Add(new EnemyHandle(value));
+                        if (Present(value)) list.Add(new EnemyHandle(value));
                 return list.ToArray();
             }
         }
@@ -193,8 +199,7 @@ namespace DuskersAPI
     public sealed partial class EnemyHandle : MissionObject<BaseEnemy>
     {
         internal EnemyHandle(BaseEnemy value) : base(value) { }
-        internal override bool Contains(BaseEnemy value) => EnemyManager.Instance != null &&
-            EnemyManager.Instance.Enemies.Contains(value) && Enemies.Detail(value)?.Removed != true;
+        internal override bool Contains(BaseEnemy value) => Enemies.Contains(value);
         public string TypeId => Enemies.Detail(Native)?.Id;
         public EnemyKind Kind => Native is SwarmEnemy ? EnemyKind.Swarm : Native is PatrolBotEnemy ? EnemyKind.PatrolBot :
             Native is SlimeEnemy ? EnemyKind.Slime : Native is DronesBestFriend ? EnemyKind.Companion : EnemyKind.Brute;
@@ -237,20 +242,32 @@ namespace DuskersAPI
             return ActionResult.Success;
         });
 
+        private static readonly FieldInfo members = AccessTools.Field(typeof(SwarmManager), "_swarmEnemies");
+
         public ActionResult Remove() => Act("enemy.remove", enemy =>
         {
-            if (enemy is SwarmEnemy swarm && swarm.swarmManager.IsAlphaEnemy(swarm))
+            if (enemy is SwarmEnemy swarm)
             {
-                foreach (var candidate in EnemyManager.Instance.Enemies)
-                    if (candidate is SwarmEnemy member && member.swarmManager == swarm.swarmManager)
-                        Enemies.Detail(member, true).Removed = true;
-                swarm.swarmManager.Vaporize();
+                var group = swarm.swarmManager;
+                // Vaporize needs the models created by the native Start callback.
+                if (group == null || !(members?.GetValue(group) is List<SwarmEnemy> list) ||
+                    !list.Contains(swarm) || list.Exists(member => member == null || member.MainVisibleObject == null))
+                    return World.Blocked("Wait for the swarm to finish spawning.");
+                var alpha = group.GetAlphaEnemy();
+                if (alpha == swarm || alpha == null)
+                {
+                    foreach (var member in list) Enemies.Detail(member, true).Removed = true;
+                    group.Vaporize();
+                    return ActionResult.Success;
+                }
+                // The manager keeps its own roster and uses the last member's
+                // sound. Destroying that member alone leaves both references stale.
+                list.Remove(swarm);
+                if (group.asRSwarmContinuous == swarm.swarmContinuousSound)
+                    group.asRSwarmContinuous = alpha.swarmContinuousSound;
             }
-            else
-            {
-                Enemies.Detail(enemy, true).Removed = true;
-                enemy.Vaporize();
-            }
+            Enemies.Detail(enemy, true).Removed = true;
+            enemy.Vaporize();
             return ActionResult.Success;
         });
 

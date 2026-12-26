@@ -205,6 +205,7 @@ public enum EntityKind
     Deployable = 6,
     Loot = 7,
     Projectile = 8,
+    ShipUpgrade = 9,
 }
 ```
 
@@ -238,10 +239,15 @@ Versioned mission data. The envelope contains no native objects, type names to i
 ```csharp
 public sealed class MissionCheckpoint
 {
+    // Original format supported by 1.1 plugins. Compilers inline this constant.
     public const int FormatVersion = 1;
     public const int MaxBytes = 4194304;
 
+    // Actual format of this checkpoint, including frames received from an older peer.
+    public int DataVersion { get; }
     public int Galaxy { get; }
+    // Highest supported format at runtime. Advertise this value when negotiating with peers.
+    public static int LatestFormatVersion { get; }
     public CheckpointParts Parts { get; }
     public static bool Restoring { get; }
     public int ShipId { get; }
@@ -249,6 +255,9 @@ public sealed class MissionCheckpoint
     public int UniverseSeed { get; }
 
     public static MissionCheckpoint Capture(CheckpointParts parts = CheckpointParts.All);
+    // Capture using a format supported by both peers. Pass the receiver's highest supported
+    // version. A format 1 transfer omits the extended ship, drone and equipment state.
+    public static MissionCheckpoint CaptureForPeer(CheckpointParts parts, int peerVersion);
     public static MissionCheckpoint FromBytes(byte[] bytes);
     // Resolve live references and validate all selected data before changing any game state. None
     // selects every captured section. Invoke the returned action once, in the same frame. Reconcile

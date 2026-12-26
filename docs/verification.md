@@ -65,7 +65,7 @@ On Windows, look for `whereis returned two native console replies`,
 ### Choose a different test
 
 Replace `--examples` with `--list` to see valid combinations. Use `--suite`
-for all 29 scenarios or choose one. For example, the last command below
+for all 33 scenarios or choose one. For example, the last command below
 tests a campaign with a generated ship and a backup restore.
 
 ```sh
@@ -94,14 +94,16 @@ For the following checks, add **one** option after `--campaign-only`.
 
 | Options | What to check |
 | --- | --- |
-| `--generated`, `--board` | Procedural or authored layouts, salvage, enemies, combat and redocking |
-| `--travel`, `--trade`, `--progression`, `--maps` | Journeys, merchant transactions, seeded resets and saved systems |
+| `--generated`, `--board` | Procedural or authored layouts, vent timers, discovery, scanner outages, salvage, swarm cleanup, combat and redocking |
+| `--travel`, `--trade`, `--progression`, `--maps` | Travel vetoes and costs, linked gates, merchant transactions, seeded resets and saved systems |
+| `--workshop` | Crafting, repairs, refills, recycling, stale prices, cancellations and saved modifications after a restart |
 | `--boarding`, `--takeover` | Deployment checks, warnings and commandeering |
-| `--story`, `--records` | Objectives, logs, challenges and scores after reloading |
+| `--story`, `--records` | Native investigation progress, custom objectives, logs, challenges and scores after reloading |
 | `--screens`, `--views`, `--assets` | Panels, cameras, signal loss, graphics, audio and cleanup |
-| `--drops`, `--abilities` | Deployed devices and drone upgrades |
-| `--systems` | Ship systems with one of `--cannon`, `--soder`, `--overload` or `--collector` |
-| `--cooperation` | [Session slots, steering, action vetoes, prompts, simulation suspension and mission recovery](multiplayer.md) |
+| `--drops`, `--abilities` | Sensor and trap teleportation, slot swaps, native upgrade events, revival and active ability restoration |
+| `--orders` | Approaches, interrupted and completed order queues, pumping with two gatherers, scrap collection and restoring a tow |
+| `--systems` | Choose one of `--cannon`, `--soder`, `--overload`, `--collector`, `--decontaminate` or `--power`. The last three cover disabled drone rescue, delayed group transport and shared power grids. |
+| `--cooperation` | [Session slots, steering, action vetoes, prompts, simulation suspension and mission recovery](multiplayer.md). A second game loads the same seeded mission in a separate profile and applies the first game's format 1 and format 2 checkpoints. |
 | `--allocations` | [Memory checks](#memory-checks) |
 
 ### Host setup
@@ -137,12 +139,11 @@ The first command checks cache invalidation and limits a steady snapshot refresh
 to 96 managed bytes on average over 10,000 calls. The second simulates 600,000
 frames at 60 Hz with four drones and 32 rooms. One drone moves each second.
 The active loop reads the snapshot every frame and listens for room changes.
-For repeatable timing, set the environment variable `DOTNET_TieredCompilation`
-to `0` before starting the process.
-
-On Windows x64, five active runs each allocated 5,574,720 bytes with no
-collections. The previous development build at `1347353` allocated 87,656,400
-bytes. Idle sampling stayed at zero. These are .NET thread allocation counts
+On Windows x64, an active run allocated 5,334,720 bytes over 600,000
+frames with no collections. The previous build allocated 5,574,720
+bytes. Disabled and idle sampling stayed at zero.
+See the [coverage audit](game-coverage-audit.md) for live room and door
+query timings. These are .NET thread allocation counts
 using stand-in game objects. The [released build measurements](../tests/Validation.md)
 cover an older implementation.
 
