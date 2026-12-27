@@ -47,6 +47,14 @@ internal static class MultiplayerTests
                 if (fail && value == 7) throw new InvalidOperationException("Apply failed");
             }));
         var data = Multiplayer.CaptureState();
+        using (var buffer = new MemoryStream())
+        using (var writer = new BinaryWriter(buffer))
+        {
+            writer.Write(new byte[Multiplayer.MaxStateBytes]);
+            Multiplayer.WriteState(writer);
+            Check(buffer.ToArray().Skip(Multiplayer.MaxStateBytes).SequenceEqual(data),
+                "Embedded mod state must have independent size limits and identical framing");
+        }
         string hash = Multiplayer.Find(a.Id).ConfigurationHash;
         Check(!Encoding.UTF8.GetString(data).Contains(config) && hash.Length > 10 && hash != config, "Configuration disclosure");
         config = "ships=four";

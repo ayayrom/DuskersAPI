@@ -19,8 +19,11 @@ namespace DuskersAPI
             MissionId = Mission.Id;
         }
 
+        // Mission.Id is null unless both managers still belong to the active attempt.
         public bool IsCurrent => GameThread.IsCurrent && MissionId != null && MissionId == Mission.Id &&
-            Mission.IsCurrent && native != null && Contains(native);
+            native != null && Contains(native);
+
+        internal bool Wraps(T value) => ReferenceEquals(native, value);
 
         internal abstract bool Contains(T value);
 
@@ -52,17 +55,44 @@ namespace DuskersAPI
         public static DroneHandle[] Drones => IsLoaded ? WrapAll(DroneManager.Instance.dronesList) : new DroneHandle[0];
         public static DroneHandle[] SalvageDrones => IsLoaded ? WrapAll(DroneManager.Instance.LootableDronesList) : new DroneHandle[0];
 
-        public static RoomHandle[] Rooms
+        // Cache handles, never the caller's array. Unity can destroy an entry or
+        // replace it in place without changing the array reference or length.
+        private static readonly List<RoomHandle> rooms = new List<RoomHandle>();
+        private static readonly List<DoorHandle> doors = new List<DoorHandle>();
+
+        internal static void ClearHandles()
         {
-            get
-            {
-                var list = new List<RoomHandle>();
-                if (IsLoaded)
-                    foreach (var room in DungeonManager.Instance.rooms)
-                        if (room != null) list.Add(new RoomHandle(room));
-                return list.ToArray();
-            }
+            rooms.Clear();
+            doors.Clear();
         }
+
+        private static H[] Handles<T, H>(T[] source, List<H> cache, Func<T, int, H> create)
+            where T : UnityEngine.Object where H : MissionObject<T>
+        {
+            int count = 0;
+            for (int i = 0; i < source.Length; i++)
+            {
+                var value = source[i];
+                if (value == null) continue;
+                if (count == cache.Count) cache.Add(create(value, i));
+                else if (!cache[count].Wraps(value)) cache[count] = create(value, i);
+                count++;
+            }
+            if (count < cache.Count) cache.RemoveRange(count, cache.Count - count);
+            return cache.ToArray();
+        }
+
+        internal static bool ContainsAt<T>(T[] source, T value, ref int index) where T : class
+        {
+            if (source == null) return false;
+            if ((uint)index < (uint)source.Length && ReferenceEquals(source[index], value)) return true;
+            index = Array.IndexOf(source, value);
+            return index >= 0;
+        }
+
+        public static RoomHandle[] Rooms => IsLoaded
+            ? Handles(DungeonManager.Instance.rooms, rooms, (room, i) => new RoomHandle(room, i))
+            : new RoomHandle[0];
 
         private static DroneHandle[] WrapAll(List<Drone> drones)
         {
@@ -125,8 +155,9 @@ namespace DuskersAPI
 
     public sealed partial class RoomHandle : MissionObject<Room>
     {
-        internal RoomHandle(Room room) : base(room) { }
-        internal override bool Contains(Room value) => Array.IndexOf(DungeonManager.Instance.rooms, value) >= 0;
+        private int index;
+        internal RoomHandle(Room room, int index = -1) : base(room) { this.index = index; }
+        internal override bool Contains(Room value) => World.ContainsAt(DungeonManager.Instance.rooms, value, ref index);
         public string Label => RoomInfo.ReadLabel(Native);
         public RoomInfo Snapshot() => new RoomInfo(Native);
     }

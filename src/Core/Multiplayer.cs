@@ -107,29 +107,36 @@ namespace DuskersAPI
 
         public static byte[] CaptureState()
         {
+            using (var buffer = new MemoryStream())
+            using (var w = new BinaryWriter(buffer))
+            {
+                WriteState(w);
+                return buffer.ToArray();
+            }
+        }
+
+        internal static void WriteState(BinaryWriter w)
+        {
             GameThread.Require();
             if (reading) throw new InvalidOperationException("Recursive state capture.");
             reading = true;
             try
             {
-                using (var buffer = new MemoryStream())
-                using (var w = new BinaryWriter(buffer))
+                var stream = w.BaseStream;
+                long start = stream.Position;
+                w.Write(Format);
+                foreach (var mod in mods.Values)
                 {
-                    w.Write(Format);
-                    foreach (var mod in mods.Values)
-                    {
-                        if (mod.StateVersion == 0) continue;
-                        byte[] id = utf8.GetBytes(mod.Id);
-                        var data = ReadLocal(mod);
-                        if (buffer.Length + 9 + id.Length + data.Length > MaxStateBytes)
-                            throw new InvalidDataException("Combined mod state is too large.");
-                        w.Write((byte)id.Length);
-                        w.Write(id);
-                        w.Write(mod.StateVersion);
-                        w.Write(data.Length);
-                        w.Write(data);
-                    }
-                    return buffer.ToArray();
+                    if (mod.StateVersion == 0) continue;
+                    byte[] id = utf8.GetBytes(mod.Id);
+                    var data = ReadLocal(mod);
+                    if (stream.Position - start + 9 + id.Length + data.Length > MaxStateBytes)
+                        throw new InvalidDataException("Combined mod state is too large.");
+                    w.Write((byte)id.Length);
+                    w.Write(id);
+                    w.Write(mod.StateVersion);
+                    w.Write(data.Length);
+                    w.Write(data);
                 }
             }
             finally { reading = false; }

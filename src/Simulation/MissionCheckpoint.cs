@@ -90,7 +90,7 @@ namespace DuskersAPI
             try
             {
                 var data = new Dictionary<CheckpointParts, byte[]>();
-                long length = 60;
+                long length = HeaderBytes;
                 foreach (var part in Sections(parts))
                 {
                     byte[] bytes = Save(part, version >= 2);
@@ -104,35 +104,84 @@ namespace DuskersAPI
             finally { busy = false; }
         }
 
+        /// <summary>Append the same bytes as Capture(parts).ToBytes() to a writer at the end of
+        /// a MemoryStream. Returns the byte count and leaves the writer open.</summary>
+        public static int CaptureTo(BinaryWriter writer, CheckpointParts parts = CheckpointParts.All)
+        {
+            if (writer == null) throw new ArgumentNullException(nameof(writer));
+            if (!(writer.BaseStream is MemoryStream stream) || stream.Position != stream.Length)
+                throw new ArgumentException("Expected a writer at the end of a memory stream.", nameof(writer));
+            RequireMission();
+            int version = VersionFor(parts, LatestFormatVersion);
+            long start = stream.Position;
+            busy = true;
+            try
+            {
+                // Capture sections in the same order as CaptureForPeer, including
+                // mod callbacks before sampling the campaign and layout.
+                stream.Position += HeaderBytes;
+                foreach (var part in Sections(parts))
+                {
+                    long sizeAt = stream.Position;
+                    writer.Write(0);
+                    WriteSection(writer, part, version >= 2);
+                    long end = stream.Position;
+                    long size = end - sizeAt - sizeof(int);
+                    if (size <= 0 || end - start > MaxBytes)
+                        throw new InvalidDataException("Checkpoint exceeds the supported size.");
+                    stream.Position = sizeAt;
+                    writer.Write((int)size);
+                    stream.Position = end;
+                }
+                stream.Position = start;
+                WriteHeader(writer, version, parts, Campaign.UniverseSeed, GalaxySaveFile.CurrentGalaxyID,
+                    SystemNumber, ShipNumber, Layout(version));
+                stream.Position = stream.Length;
+                return (int)(stream.Length - start);
+            }
+            catch
+            {
+                stream.SetLength(start);
+                stream.Position = start;
+                throw;
+            }
+            finally { busy = false; }
+        }
+
         private static byte[] Save(CheckpointParts part, bool extended)
         {
-            if (part == CheckpointParts.Mods) return Multiplayer.CaptureState();
             using (var stream = new MemoryStream())
             using (var w = new BinaryWriter(stream))
             {
-                switch (part)
-                {
-                    case CheckpointParts.Clock:
-                        w.Write(GlobalSettings.MissionStarted);
-                        w.Write(MissionControl.Seconds);
-                        w.Write(MissionControl.Speed);
-                        w.Write(MissionControl.IsPaused);
-                        break;
-                    case CheckpointParts.Environment:
-                        EnvironmentState.Write(w);
-                        if (extended) ShipCheckpoint.WriteEnvironment(w);
-                        break;
-                    case CheckpointParts.Drones: ActorState.WriteDrones(w, extended); break;
-                    case CheckpointParts.Routes: Navigation.WriteRoutes(w); break;
-                    case CheckpointParts.Equipment: EquipmentCheckpoint.Write(w, extended); break;
-                    case CheckpointParts.Enemies: ActorState.WriteEnemies(w); break;
-                    case CheckpointParts.Projectiles: Combat.WriteFlights(w); break;
-                    case CheckpointParts.Events: EventCheckpoint.Write(w); break;
-                    case CheckpointParts.Random: MissionRandom.Write(w); break;
-                    case CheckpointParts.Timers: Hazards.WriteTimers(w); DoorTimers.WriteTimers(w); MicrophoneFaults.WriteTimers(w); break;
-                    default: throw new InvalidDataException("Unknown checkpoint section.");
-                }
+                WriteSection(w, part, extended);
                 return stream.ToArray();
+            }
+        }
+
+        private static void WriteSection(BinaryWriter w, CheckpointParts part, bool extended)
+        {
+            switch (part)
+            {
+                case CheckpointParts.Clock:
+                    w.Write(GlobalSettings.MissionStarted);
+                    w.Write(MissionControl.Seconds);
+                    w.Write(MissionControl.Speed);
+                    w.Write(MissionControl.IsPaused);
+                    break;
+                case CheckpointParts.Environment:
+                    EnvironmentState.Write(w);
+                    if (extended) ShipCheckpoint.WriteEnvironment(w);
+                    break;
+                case CheckpointParts.Drones: ActorState.WriteDrones(w, extended); break;
+                case CheckpointParts.Routes: Navigation.WriteRoutes(w); break;
+                case CheckpointParts.Equipment: EquipmentCheckpoint.Write(w, extended); break;
+                case CheckpointParts.Enemies: ActorState.WriteEnemies(w); break;
+                case CheckpointParts.Projectiles: Combat.WriteFlights(w); break;
+                case CheckpointParts.Events: EventCheckpoint.Write(w); break;
+                case CheckpointParts.Random: MissionRandom.Write(w); break;
+                case CheckpointParts.Mods: Multiplayer.WriteState(w); break;
+                case CheckpointParts.Timers: Hazards.WriteTimers(w); DoorTimers.WriteTimers(w); MicrophoneFaults.WriteTimers(w); break;
+                default: throw new InvalidDataException("Unknown checkpoint section.");
             }
         }
 

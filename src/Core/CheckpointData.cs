@@ -22,6 +22,7 @@ namespace DuskersAPI
         public static int LatestFormatVersion => 2;
         public const int MaxBytes = 4194304;
         private const int Signature = 0x50434B44;
+        private const int HeaderBytes = 7 * sizeof(int) + 32;
         private readonly byte[] layout;
         private readonly Dictionary<CheckpointParts, byte[]> blocks;
         /// <summary>Actual format of this checkpoint, including frames received from an older peer.</summary>
@@ -63,19 +64,25 @@ namespace DuskersAPI
                 if (((int)parts & bit) != 0) yield return (CheckpointParts)bit;
         }
 
+        private static void WriteHeader(BinaryWriter w, int version, CheckpointParts parts,
+            int seed, int galaxy, int system, int ship, byte[] fingerprint)
+        {
+            w.Write(Signature);
+            w.Write(version);
+            w.Write((int)parts);
+            w.Write(seed);
+            w.Write(galaxy);
+            w.Write(system);
+            w.Write(ship);
+            w.Write(fingerprint);
+        }
+
         public byte[] ToBytes()
         {
             using (var buffer = new MemoryStream())
             using (var w = new BinaryWriter(buffer))
             {
-                w.Write(Signature);
-                w.Write(DataVersion);
-                w.Write((int)Parts);
-                w.Write(UniverseSeed);
-                w.Write(Galaxy);
-                w.Write(SystemId);
-                w.Write(ShipId);
-                w.Write(layout);
+                WriteHeader(w, DataVersion, Parts, UniverseSeed, Galaxy, SystemId, ShipId, layout);
                 foreach (var part in Sections(Parts))
                 {
                     byte[] block = blocks[part];

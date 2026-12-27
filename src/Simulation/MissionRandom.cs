@@ -14,6 +14,8 @@ namespace DuskersAPI
         private static readonly FieldInfo cursor = AccessTools.Field(typeof(Random), "inext");
         private static readonly FieldInfo offset = AccessTools.Field(typeof(Random), "inextp");
         private static readonly FieldInfo table = AccessTools.Field(typeof(Random), "SeedArray");
+        // Checkpoint writes are serialized on the game thread.
+        private static readonly byte[] tableBytes = new byte[56 * sizeof(int)];
         private readonly int first, second;
         private readonly int[] values = new int[56];
 
@@ -30,7 +32,12 @@ namespace DuskersAPI
             var data = Values(random);
             w.Write((int)cursor.GetValue(random));
             w.Write((int)offset.GetValue(random));
-            foreach (int n in data) w.Write(n);
+            if (BitConverter.IsLittleEndian)
+            {
+                Buffer.BlockCopy(data, 0, tableBytes, 0, tableBytes.Length);
+                w.Write(tableBytes);
+            }
+            else foreach (int n in data) w.Write(n);
         }
 
         internal RandomState(BinaryReader r)
@@ -97,7 +104,7 @@ namespace DuskersAPI
         {
             w.Write(Determinism.Rolls != null);
             if (Determinism.Rolls != null) RandomState.Write(w, Determinism.Rolls);
-            var streams = new List<Random>();
+            var streams = new List<Random>(fields.Length);
             foreach (var field in fields)
             {
                 object target = Target(field);
@@ -109,12 +116,16 @@ namespace DuskersAPI
                 streams.Add(stream);
                 RandomState.Write(w, stream);
             }
-            var probes = new SortedDictionary<int, Random>();
+            SortedDictionary<int, Random> probes = null;
             foreach (var device in Deployables.All)
                 if (device.Native is ProbeItem item && !item.Deactivated && !item.IsInSpace &&
                     scout.GetValue(item) is Random random)
+                {
+                    if (probes == null) probes = new SortedDictionary<int, Random>();
                     probes.Add(device.Key.Number, random);
-            w.Size(probes.Count, 1024);
+                }
+            w.Size(probes?.Count ?? 0, 1024);
+            if (probes == null) return;
             foreach (var pair in probes)
             {
                 w.Write(pair.Key);

@@ -101,6 +101,12 @@ writing state. Invoke the returned action once in the same frame. The
 `Restore` convenience method also goes through `GameActions`. Check
 `MissionCheckpoint.Restoring` in observers that might echo an update.
 
+For frequent captures in 2.1 or later, call `MissionCheckpoint.CaptureTo(writer, parts)`
+with a `BinaryWriter` at the end of a writable `MemoryStream`. It appends the same
+bytes as `Capture(parts).ToBytes()`, returns their length and leaves the writer
+open. A failed capture rolls back to the original length. Copy the completed
+frame before reusing a buffer that another thread or peer still needs.
+
 ### Choose a compatible checkpoint
 
 Advertise `MissionCheckpoint.LatestFormatVersion` at runtime. The original

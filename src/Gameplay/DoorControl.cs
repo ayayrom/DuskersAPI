@@ -12,11 +12,9 @@ namespace DuskersAPI
         {
             get
             {
-                var result = new List<DoorHandle>();
-                if (IsLoaded && DungeonManager.Instance.doors != null)
-                    foreach (var door in DungeonManager.Instance.doors)
-                        if (door != null) result.Add(new DoorHandle(door));
-                return result.ToArray();
+                var source = IsLoaded ? DungeonManager.Instance.doors : null;
+                return source == null ? new DoorHandle[0] :
+                    Handles(source, doors, (door, i) => new DoorHandle(door, i));
             }
         }
 
@@ -55,9 +53,9 @@ namespace DuskersAPI
         private static readonly FieldInfo disconnecting = AccessTools.Field(typeof(Door), "isDisconnecting");
         private static readonly MethodInfo obstructed = AccessTools.Method(typeof(Door), "IsCorridorBlocked");
 
-        internal DoorHandle(Door door) : base(door) { }
-        internal override bool Contains(Door value) => DungeonManager.Instance.doors != null &&
-            Array.IndexOf(DungeonManager.Instance.doors, value) >= 0;
+        private int index;
+        internal DoorHandle(Door door, int index = -1) : base(door) { this.index = index; }
+        internal override bool Contains(Door value) => World.ContainsAt(DungeonManager.Instance.doors, value, ref index);
 
         internal static string ReadLabel(Door value) => (value.LabelSimple ?? value.Label ?? "").Replace('\0', '0');
         internal static bool HasUniqueLabel(Door door, bool simple)

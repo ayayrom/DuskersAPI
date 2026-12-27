@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using DuskersAPI;
 
 public sealed partial class Probe
@@ -75,8 +76,58 @@ public sealed partial class Probe
         }
     }
 
+    private static void CheckStreaming(CheckpointParts parts)
+    {
+        var expected = MissionCheckpoint.Capture(parts).ToBytes();
+        using (var stream = new MemoryStream())
+        using (var writer = new BinaryWriter(stream))
+        {
+            writer.Write((byte)37);
+            int length = MissionCheckpoint.CaptureTo(writer, parts);
+            Check(length == expected.Length && stream.Position == length + 1 && stream.GetBuffer()[0] == 37,
+                "embedded checkpoint length and prefix");
+            var actual = stream.GetBuffer();
+            for (int i = 0; i < length; i++)
+                if (actual[i + 1] != expected[i]) throw new Exception("checkpoint byte mismatch at " + i);
+            try
+            {
+                MissionCheckpoint.CaptureTo(writer, CheckpointParts.None);
+                throw new Exception("accepted empty section set");
+            }
+            catch (InvalidDataException) { }
+            Check(stream.Position == length + 1 && stream.Length == stream.Position, "failed append rollback");
+            writer.Write((byte)42);
+            stream.Position = 0;
+            try
+            {
+                MissionCheckpoint.CaptureTo(writer, parts);
+                throw new Exception("overwrote an existing frame");
+            }
+            catch (ArgumentException) { }
+            Check(stream.Position == 0 && stream.Length == length + 2, "rejected overwrite changed the frame");
+        }
+        // A fixed buffer fails after part of the frame has already been written.
+        using (var fixedSize = new MemoryStream(new byte[expected.Length]))
+        using (var writer = new BinaryWriter(fixedSize))
+        {
+            fixedSize.SetLength(0);
+            writer.Write((byte)37);
+            try
+            {
+                MissionCheckpoint.CaptureTo(writer, parts);
+                throw new Exception("overflowed a fixed checkpoint buffer");
+            }
+            catch (NotSupportedException) { }
+            Check(fixedSize.Length == 1 && fixedSize.Position == 1 && fixedSize.ToArray()[0] == 37,
+                "partial checkpoint left trailing data");
+        }
+    }
+
     private void CheckCheckpointLimits()
     {
+        CheckStreaming(CheckpointParts.Routes | CheckpointParts.Events | CheckpointParts.Random |
+            CheckpointParts.Timers | CheckpointParts.Projectiles | CheckpointParts.Mods);
+        CheckStreaming(CheckpointParts.All);
         var clock = MissionCheckpoint.Capture(CheckpointParts.Clock);
         Ok(MissionControl.SetTimer(10000000), "maximum mission time");
         Ok(MissionControl.SetSpeed(100), "maximum speed");

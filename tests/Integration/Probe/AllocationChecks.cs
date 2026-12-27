@@ -78,6 +78,43 @@ public sealed partial class Probe
             Check(fresh <= 512L * held.Length, "unexpected snapshot retention");
             var rooms = World.Rooms;
             var doors = World.Doors;
+            var copies = World.Rooms;
+            var doorCopies = World.Doors;
+            Check(copies != rooms && doorCopies != doors && ReferenceEquals(rooms[0], copies[0]) &&
+                ReferenceEquals(doors[0], doorCopies[0]), "expected private arrays and shared handles");
+            copies[0] = null;
+            doorCopies[0] = null;
+            Check(World.Rooms[0] == rooms[0] && World.Doors[0] == doors[0], "public arrays leaked into cache");
+            var native = DungeonManager.Instance.rooms;
+            var first = rooms[0].Native;
+            var second = rooms[1].Native;
+            int a = Array.IndexOf(native, first), b = Array.IndexOf(native, second);
+            try
+            {
+                native[a] = null;
+                Check(!rooms[0].IsCurrent && World.Rooms.Length == rooms.Length - 1, "removed room still current");
+                native[b] = first;
+                native[a] = second;
+                Check(rooms[0].Native == first && World.Rooms[0].Native == second, "room index did not refresh");
+            }
+            finally { native[a] = first; native[b] = second; }
+            MeasureGrowth("room and door handles", 1024, i =>
+            {
+                foreach (var room in World.Rooms) if (!room.IsCurrent) throw new Exception("stale room");
+                foreach (var door in World.Doors) if (!door.IsCurrent) throw new Exception("stale door");
+            });
+            const CheckpointParts parts = CheckpointParts.Random | CheckpointParts.Events | CheckpointParts.Timers |
+                CheckpointParts.Projectiles | CheckpointParts.Routes | CheckpointParts.Mods;
+            using (var buffer = new System.IO.MemoryStream())
+            using (var writer = new System.IO.BinaryWriter(buffer))
+            {
+                MeasureGrowth("checkpoint array", 64, i => MissionCheckpoint.Capture(parts).ToBytes());
+                MeasureGrowth("checkpoint stream", 64, i =>
+                {
+                    buffer.SetLength(0);
+                    MissionCheckpoint.CaptureTo(writer, parts);
+                });
+            }
             int occupants = 0, partial = 0;
             MeasureGrowth("occupant sweep", 512, i =>
             {

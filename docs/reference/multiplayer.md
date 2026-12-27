@@ -258,6 +258,9 @@ public sealed class MissionCheckpoint
     // Capture using a format supported by both peers. Pass the receiver's highest supported
     // version. A format 1 transfer omits the extended ship, drone and equipment state.
     public static MissionCheckpoint CaptureForPeer(CheckpointParts parts, int peerVersion);
+    // Append the same bytes as Capture(parts).ToBytes() to a writer at the end of a MemoryStream.
+    // Returns the byte count and leaves the writer open.
+    public static int CaptureTo(BinaryWriter writer, CheckpointParts parts = CheckpointParts.All);
     public static MissionCheckpoint FromBytes(byte[] bytes);
     // Resolve live references and validate all selected data before changing any game state. None
     // selects every captured section. Invoke the returned action once, in the same frame. Reconcile

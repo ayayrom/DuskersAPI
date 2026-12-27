@@ -130,6 +130,7 @@ namespace DuskersAPI
 
         internal static void Unload()
         {
+            World.ClearHandles();
             Training.Current = null;
             Terminal.ClearSession();
             MicrophoneFaults.Clear();
