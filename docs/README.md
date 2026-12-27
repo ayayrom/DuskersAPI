@@ -10,7 +10,11 @@
    Restart after changing the list.
 
 **Where did my campaign go?** Mods use `Duskers-Modded`. Original saves
-stay in `Duskers`. [Switch back or recover a save](modded-runs.md).
+stay in `Duskers`. [Switch back to vanilla](../INSTALL.md#saves-and-removal).
+
+**What carries over?** DuskersAPI 2.0.0 imports vanilla settings, aliases,
+custom drone names and boards on launch. [See how solo and session edits
+work](modded-runs.md#what-carries-over).
 
 ## I want to make a mod
 
@@ -44,9 +48,10 @@ deployed drones. Then [try an example](starters.md#how-to-use-the-examples).
 | An upgrade still shows the old version | [Check the installed DLLs and refresh the plugin cache](compatibility.md#an-upgrade-still-shows-the-old-version). |
 | A plugin is missing | Press **F3 → L** to check the active list, then **F3 → D** for startup errors. [Load profiles](modded-runs.md#choose-which-plugins-load) |
 | A command is missing | [Check the mission, command name and aliases](terminal-commands.md#my-command-is-missing). |
+| My mod uses the old backup API | [Check the members removed in 2.0.0](compatibility.md#upgrade-to-200) and rebuild the mod. |
 | A method or type is missing | [Check the installed API version](compatibility.md#choose-the-right-build) and look for duplicate DLLs. |
 | A lookup is null or an action failed | [Check when your code runs and whether the object still exists](plugin-lifecycle.md#when-to-use-game-objects). |
-| My save needs recovery | [Restore a backup](modded-runs.md#restore-a-backup) before playing further. |
+| I need an older save | Version 2.0.0 leaves existing backups untouched. [Restore a copy manually](modded-runs.md#restore-a-backup). |
 
-[API reference](api-reference.md) · [Compatibility](compatibility.md#the-1x-compatibility-policy) ·
+[API reference](api-reference.md) · [Compatibility](compatibility.md) ·
 [Feature coverage](unsupported-systems.md) · [Testing](verification.md) · [Build ZIPs](packaging.md)

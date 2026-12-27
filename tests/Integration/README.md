@@ -14,14 +14,16 @@ To override game discovery, add `-p:GameDir="D:\Games\Duskers"` before
 ## Run one scenario
 
 Replace `--suite` with the options below. Omit `-- --suite` for the
-tutorial, missing-plugin warning and backup restore across three launches.
+tutorial and a second launch that checks saved progress, the missing-plugin
+warning and the absence of automatic backups.
 
 | Options | What to check |
 | --- | --- |
 | `--tutorial-only` | Commands, movement, mission restart and cleanup |
-| `--api-only` | Save isolation with just the API. Add `--no-patcher` to test the plugin alone. |
-| `--campaign-only --generated --restore-campaign` | Board a generated ship, remove an equipment provider and recover the original campaign and upgrade |
-| `--campaign-only --cooperation` | Transfer checkpoints between two isolated sessions |
+| `--api-only` | Check vanilla settings, aliases, drone names and boards across two launches. Verify local edits survive and campaign progress stays separate. Add `--no-patcher` to start with a fresh profile. |
+| `--profiles` | Switch plugin lists and check warnings without creating backups. |
+| `--campaign-only --generated --restore-campaign` | Remove and reinstall the equipment provider, then reactivate its upgrade in the same campaign. |
+| `--campaign-only --cooperation` | Check that session slots inherit solo preferences, keep local edits and transfer mission checkpoints. |
 | `--examples` | Build the starter mods and try them in a mission |
 | `--list` | Show all available scenarios |
 

@@ -35,15 +35,20 @@ Other platforms and mod managers still need in-game verification.
 
 ## Saves and the F3 menu
 
-**Loading the API starts a separate campaign.** On Windows, modded saves
-go to `Documents/My Games/Duskers-Modded`. Your original saves stay in
-`Documents/My Games/Duskers`. Modded runs disable Steam leaderboard,
-statistics and achievement writes.
+**Vanilla and modded campaigns stay separate.** On Windows, the original
+saves stay in `Documents/My Games/Duskers`. The API uses
+`Documents/My Games/Duskers-Modded` and disables Steam leaderboard,
+statistics and achievement writes during modded runs.
+[Return to your original campaign](INSTALL.md#saves-and-removal).
 
-Use **F3 → L** to choose plugins for the next launch. If a plugin goes
-missing or changes version, the API backs up the modded profile before
-play continues. Use **F3 → R** to [restore a backup](docs/modded-runs.md#restore-a-backup).
-[Return to your original campaign](INSTALL.md#saves-and-removal)
+**Settings, aliases, custom drone names and boards carry over** at startup,
+even when playing solo with only DuskersAPI installed. Session slots inherit
+these preferences from your modded profile. [See how local edits work](docs/modded-runs.md#what-carries-over).
+
+Press **F3** to see loaded mods or **F3 → L** to choose which ones load
+next time. DuskersAPI 2.0.0 logs plugin changes and leaves backups to you.
+Before changing mods or resetting a campaign, close the game and copy
+`Duskers-Modded` somewhere safe. [Recover an existing backup manually](docs/modded-runs.md#restore-a-backup).
 
 ## Try a terminal command
 
@@ -56,6 +61,8 @@ Use `whereis` for the selected drone.
 
 [Build your first plugin](docs/starters.md) with the included templates.
 Use `Mission.Current` for a snapshot and `World` for live controls.
+If your mod used profile backups or restores, [check the methods and
+properties removed in 2.0.0](docs/compatibility.md#upgrade-to-200) before rebuilding.
 
 - [Register commands](docs/terminal-commands.md) and [handle events](docs/plugin-lifecycle.md).
 - [Chain drone orders](docs/drone-control.md#chain-orders), [use the workshop](docs/cargo.md#use-the-native-workshop) or [control ship systems](docs/ship-systems.md).
