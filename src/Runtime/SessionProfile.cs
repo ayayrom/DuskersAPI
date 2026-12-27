@@ -72,7 +72,7 @@ namespace DuskersAPI
         private void Begin(ModContext mod, string group)
         {
             Equipment.Flush();
-            root = ModdedRun.Enter(group, Slot, message => UnityEngine.Debug.LogWarning(message));
+            root = ModdedRun.Enter(group, Slot);
             Current = this;
             Directory = ModdedRun.ProfileDirectory;
             try
@@ -94,6 +94,8 @@ namespace DuskersAPI
                 // native generator uses pre-0.272 ship classes and unlimited cargo.
                 if (GameSaveFile.Get("GAME_VER", 0f) == 0f)
                     GameSaveFile.Save("GAME_VER", GlobalSettings.Constants.GAME_VERSION);
+                ProfilePreferences.Load(ModdedRun.RootDirectory);
+                DroneNameGenerator.Reset();
                 UniverseSaveFile.ReInitSetting();
                 GalaxySaveFile.ReInitSetting();
                 GlobalSettings.ResetDiscoveredUpgrades();
@@ -105,6 +107,7 @@ namespace DuskersAPI
                 GlobalSettings.BestDaysSurvived = GameSaveFile.GetBestDaysSurvived();
                 GlobalSettings.UniverseDaysSurvived = UniverseSaveFile.Get("GSTATE", "UNIVERSE_DAYS", 0);
                 GalaxyMapManager.PreserveData = false;
+                ProfileAliases.Load(ModdedRun.RootDirectory, switching: true);
                 Api.RefreshCampaign();
                 Equipment.OnCampaign(Campaign.Id);
                 mod.Check();
@@ -164,6 +167,8 @@ namespace DuskersAPI
                     GlobalSettings.GameStateIsLoaded = loaded;
                     GlobalSettings.CommandeeringShip = commandeering;
                     GalaxyMapManager.PreserveData = preserve;
+                    DroneNameGenerator.Reset();
+                    CommandHelper.ReloadAliasFile(false);
                     Api.RefreshCampaign();
                     Equipment.OnCampaign(Campaign.Id);
                     Changed.Raise(new Change<string>(Directory, ModdedRun.ProfileDirectory));

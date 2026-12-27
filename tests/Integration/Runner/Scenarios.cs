@@ -10,7 +10,7 @@ internal sealed record Scenario(string Name, bool Restore = false, bool Graphics
     internal bool Reload => Name is "campaign-progress" or "campaign-maps" or "campaign-story" or "campaign-records"
         or "campaign-cooperation" or "campaign-workshop";
     internal string Label => Name + (ReleasePackages ? " (release ZIPs)" : "") +
-        (Restore ? " + restore" : "") + (Patcher ? "" : " (without patcher)");
+        (Restore ? " + supplier reinstall" : "") + (Patcher ? "" : " (without patcher)");
 
     private static readonly string[] Features =
     {

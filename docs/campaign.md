@@ -64,9 +64,9 @@ system map. Choose the smallest scope that fits.
 | `CampaignReset.Galaxy` | Regenerate the current galaxy with its saved layout and seed. Keep the player. |
 | `CampaignReset.Universe` | Create a new campaign ID and fleet. Only this scope accepts an optional seed. |
 
-`Resetting` can cancel. A failed backup stops the reset. `ResetStarted`
-reports the backup directory. Wait for `MapReady` before looking up the
-new objects. To undo the reset, [restore the backup](modded-runs.md#restore-a-backup).
+`Resetting` can cancel. `ResetStarted` reports the scope and optional seed.
+Wait for `MapReady` before looking up new objects. A reset changes the
+active campaign without making a recovery copy.
 
 ## Difficulty
 

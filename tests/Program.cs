@@ -236,7 +236,6 @@ class Program
         WaveTests.Run();
         ProfileModsTests.Run();
         LoadProfileTests.Run();
-        RestoreTests.Run();
         ProfileTests.Run();
         var monitor = new MissionMonitor();
         var events = new List<string>();

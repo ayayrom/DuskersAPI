@@ -10,36 +10,36 @@ On Windows, open `Documents/My Games` to find these folders.
 | --- | --- |
 | `Duskers` | Your original campaign, settings and local records. |
 | `Duskers-Modded` | Modded campaigns, daily and weekly saves, settings, aliases, boards and records. |
-| `Duskers-Modded-Backups` | Dated copies of the modded profile when a backup was needed. |
 
 To **return to your original campaign**, close the game, disable DuskersAPI
 and dependent plugins, then restart. Keep both save folders. While the API
 is loaded it blocks Steam leaderboard, statistics and achievement writes.
 
+## What carries over?
+
+On startup DuskersAPI reads your vanilla options, `config.txt`, shortcuts
+in `alias.txt`, custom names in `dronenames.txt` and XML files directly in
+`GameBoards`. This works with the API alone. A session slot inherits from
+your modded profile each time you open it.
+
+- New entries appear on the next launch. Changes to an inherited setting,
+  shortcut or board follow the source until you edit the local copy.
+  New drone names join your list. Existing drones keep their names.
+- Changes in the modded profile stay there. Session edits stay in their slot.
+  Removing a source entry does not erase a local copy.
+- Campaigns, challenge progress, scores, discoveries and statistics remain
+  separate. Only recognized game options transfer from `gamesave.txt`.
+
 ## What happens when mods change?
 
-If you see **[F3] Mods changed (backup saved)**, you can keep playing with
-the current mods. A copy of your progress from before the change is available
-if something looks wrong. Press **F3** for the backup name. Look in
-`BepInEx/LogOutput.log` for the changed plugins and full backup path.
+Press **F3** for the active plugin list. DuskersAPI compares loaded plugin
+IDs and versions with `DuskersAPI.mods` in the active profile. A missing
+plugin, a changed version or an unreadable list produces a warning in
+`BepInEx/LogOutput.log`. The list updates and play continues.
 
-| Since the previous launch | What happens before the save opens |
-| --- | --- |
-| Same plugins and versions, even in a different order | Continue without another backup. |
-| Only new plugins | Record the additions and continue. |
-| Missing plugin, upgrade or downgrade | Back up the full modded profile, warn you and continue. |
-| Existing profile with a missing or damaged plugin list | Back up the profile before replacing the list. |
-
-The check uses the IDs and versions of all loaded BepInEx plugins, including
-DuskersAPI, in `Duskers-Modded/DuskersAPI.mods`. If a required backup fails,
-the API requests a game exit and preserves the previous list. Check the log,
-disk space and folder permissions before retrying.
-
-On Windows a short file lock can prevent a backup or restore directory
-from being renamed. The API retries that rename after 25, 50 and 75 ms
-while the source still exists and the destination remains free. The
-maximum extra wait is 150 ms per rename. A persistent failure still
-stops the operation. A folder ending in `.partial` is incomplete.
+DuskersAPI 2.0.0 leaves backup management to the player. If you want a
+recovery copy before switching mods or resetting a campaign, close Duskers
+and copy the entire `Duskers-Modded` folder somewhere safe.
 
 ## Use the F3 menu
 
@@ -53,7 +53,6 @@ At the main menu press **F3**. Look for **Modded profile** at the top.
 | Check dependencies and load order | The mod's number, then **I**. |
 | Investigate startup errors or shared Harmony patches | **D** for diagnostics. Also check `BepInEx/LogOutput.log`. |
 | Change the plugin list | **L** for [load profiles](#choose-which-plugins-load). |
-| Recover a campaign | **R** to [restore a backup](#restore-a-backup). |
 
 Invalid numbers and out-of-range values leave the previous setting in place.
 If the game can still write files after a fatal error, look for
@@ -62,7 +61,7 @@ If the game can still write files after a fatal error, look for
 ## Choose which plugins load
 
 A load profile is a named list of plugins. **All lists share the same modded
-saves.** Switching lists can trigger the backup described above.
+saves.**
 
 1. Press **F3 → L**. Compare **Now** with **On restart**.
 2. To make a new list, press **S** and name it. This copies the plugins
@@ -86,22 +85,8 @@ uses normal plugin discovery. BepInEx still checks dependencies and conflicts.
 
 ## Restore a backup
 
-1. At the main menu press **F3 → R**, select a dated backup and confirm.
-2. Check **Restore on restart** in F3. To cancel, return to the restore page
-   and press **C** before closing the game.
-3. Restart. The API copies the backup into place and moves your newer
-   profile to the backup folder. It keeps the original backup too.
-
-Restoring a save leaves installed DLLs and BepInEx configuration alone.
-To recreate the old setup, use `DuskersAPI.mods` inside the backup to find
-the original versions. If the installed plugins differ, the usual backup
-and warning run again. Backups stay on disk until you remove them.
-
-### Manual restoration
-
-If the game cannot read a queued backup, close it and move
-`Duskers-Modded-Backups/restore.txt` aside to cancel the request.
-If the profile itself is missing or unusable, restore it as follows.
+Version 2.0.0 ignores earlier backup folders and queued restore requests.
+You can still recover an existing copy manually.
 
 1. With Duskers closed, find the dated backup in `Duskers-Modded-Backups`.
    Skip folders ending in `.partial`. They are incomplete.
@@ -117,12 +102,12 @@ Declare `[BepInDependency(DuskersAPI.Plugin.PluginId, "1.0.0")]`. Wait for
 `ModdedRun.ProfileDirectory`. It can be null in `Awake`. There's no need
 to call `ModdedRun.Enable()`. Existing calls check activation.
 
-To log the active list and any backup from this launch, add this to `Setup`.
+To log the active list and any compatibility warning, add this to `Setup`.
 
 ```csharp
 Logger.LogInfo("Plugins: " + (ModProfiles.Current ?? "all installed"));
-if (ModdedRun.BackupDirectory != null)
-    Logger.LogWarning(ModdedRun.CompatibilityWarning + " " + ModdedRun.BackupDirectory);
+if (ModdedRun.CompatibilityWarning != null)
+    Logger.LogWarning(ModdedRun.CompatibilityWarning);
 ```
 
 `ModProfiles.Selected` names the list for the next launch. Use

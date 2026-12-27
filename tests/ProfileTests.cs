@@ -130,6 +130,13 @@ static class ProfileTests
             RunProtection.Fail = false;
             var root = original + "-Modded";
             Directory.CreateDirectory(root);
+            // Upgrading from 1.x must ignore even a valid queued restore.
+            string backups = root + "-Backups";
+            const string dated = "20000101-000000-00000000";
+            string oldSave = Path.Combine(Directory.CreateDirectory(Path.Combine(backups, dated)).FullName, "gamesave.txt");
+            string marker = Path.Combine(backups, "restore.txt");
+            File.WriteAllText(oldSave, "previous campaign");
+            File.WriteAllText(marker, dated);
             var manifest = Path.Combine(root, ProfileMods.FileName);
             var metadata = typeof(Plugin).GetCustomAttribute<BepInPlugin>();
             if (metadata.GUID != Plugin.PluginId || metadata.Version.ToString() != Api.Version.ToString(3) ||
@@ -157,16 +164,16 @@ static class ProfileTests
             Chainloader.Finish();
             // Native file access can precede Unity Start.
             if (GameFileHelper.GetBaseGameFileLocation() != root || !File.ReadAllText(manifest).Contains("late=1.0") ||
-                !File.ReadAllText(Path.Combine(ModdedRun.BackupDirectory, ProfileMods.FileName)).Contains("missing=1.0"))
-                throw new Exception("Plugin comparison did not precede game access");
-            if (api.Logger.Warning == null || !api.Logger.Warning.Contains("missing 1.0") ||
-                !api.Logger.Warning.Contains(ModdedRun.BackupDirectory))
+                Directory.GetFileSystemEntries(backups).Length != 2 || File.ReadAllText(marker) != dated ||
+                File.ReadAllText(oldSave) != "previous campaign" || File.Exists(Path.Combine(root, "gamesave.txt")))
+                throw new Exception("Plugin list was not updated or a legacy backup was used");
+            if (api.Logger.Warning == null || !api.Logger.Warning.Contains("missing 1.0"))
                 throw new Exception("Missing plugin did not warn before opening the profile");
             Invoke(api, "Start");
             LifecycleTests.Start();
             StorageTests.Run(root);
             MultiplayerTests.Profiles(root);
-            if (Application.QuitRequested) throw new Exception("Exited after a successful backup");
+            if (Application.QuitRequested) throw new Exception("Exited after checking the plugin list");
             // Older plugins may still call Enable after DuskersAPI has loaded.
             ModdedRun.Enable();
             Invoke(api, "OnDestroy");

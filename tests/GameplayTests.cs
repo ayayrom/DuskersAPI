@@ -95,16 +95,13 @@ static class GameplayTests
         Invoke(api, "Start");
         Check(Api.IsReady && !UnityEngine.Application.QuitRequested && !SteamWrites.Allow(), "Unsafe startup");
         bool changed = phase is "missing" or "upgrade";
-        Check((ModdedRun.BackupDirectory != null) == changed && (ModdedRun.CompatibilityWarning != null) == changed,
-            "Unexpected backup or missing warning");
+        Check((ModdedRun.CompatibilityWarning != null) == changed &&
+            !Directory.Exists(ModdedRun.ProfileDirectory + "-Backups"), "Unexpected backup or missing warning");
         if (changed)
         {
             string reason = phase == "missing" ? "Missing test.gear 1.0" : "test.gear changed from 1.0 to 2.0";
-            Check(api.Logger.Warning.Contains(reason) && api.Logger.Warning.Contains(ModdedRun.BackupDirectory) &&
-                File.ReadAllText(Path.Combine(ModdedRun.BackupDirectory, ProfileMods.FileName)).Contains(Gear + "=1.0"),
-                "Backup did not precede the changed mod list");
+            Check(api.Logger.Warning.Contains(reason), "Missing compatibility warning");
         }
-        Check((ModdedRun.RestoredFrom != null) == (phase == "restored"), "Restore ran on the wrong launch");
         GameSaveFile.Instance = new GameSaveFile();
         var universe = UniverseSaveFile.Instance = new UniverseSaveFile();
         string marker = Path.Combine(ModdedRun.ProfileDirectory, "universe.txt");
@@ -113,16 +110,13 @@ static class GameplayTests
         Campaign.Identify(universe);
         if (phase == "new") File.WriteAllText(marker, universe.GetSetting("DUSKERSAPI_CAMPAIGN", ""));
         var save = ModStorage.Open(Plugin.PluginId, SaveScope.Campaign);
-        Check(save.Read("during-removal") == null, "Restore kept edits from the missing-provider run");
+        if (phase is "restored" or "upgrade" or "continue")
+            Check(save.Read("during-removal") == "continued", "Lost progress made without provider");
         if (phase == "new") save.Write("ship", new ShipLayout().Generate(53121).ToXml());
         var layout = ShipBoard.FromXml(save.Read("ship"));
         Check(layout.Validate().Length == 0, "Invalid derelict after reload");
         Fly(api, phase, save, layout);
-        if (phase == "missing")
-        {
-            save.Write("during-removal", "continued");
-            ModdedRun.ScheduleRestore(ModdedRun.Backups.Single());
-        }
+        if (phase == "missing") save.Write("during-removal", "continued");
         Check(Api.Errors.Length == 0, "Unhandled mod error");
         Invoke(locator, "OnDestroy");
         Invoke(api, "OnDestroy");

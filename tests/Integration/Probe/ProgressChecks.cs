@@ -25,8 +25,7 @@ public sealed partial class Probe
         });
         Campaign.ResetStarted.Subscribe(mod, request =>
         {
-            Check(Directory.Exists(request.Backup), "backup before reset");
-            Log("backed up before " + request.Scope);
+            Check(!Directory.Exists(ModdedRun.ProfileDirectory + "-Backups"), "unexpected reset backup");
             resets++;
         });
         if (scenario == "campaign-progress-reload")
@@ -73,7 +72,7 @@ public sealed partial class Probe
                 CheckDifficulty();
                 using (Campaign.Resetting.Subscribe(mod, request => request.Cancel("wait")))
                     Check(Campaign.Reset(CampaignReset.Player).Status == ActionStatus.Cancelled, "cancel reset");
-                Check(ModdedRun.Backups.Length == 0, "no backup for cancellation");
+                Check(!Directory.Exists(ModdedRun.ProfileDirectory + "-Backups"), "no backup for cancellation");
                 Ok(Cargo.Set(Supply.Scrap, 6), "before galaxy reset");
                 Ok(Campaign.Reset(CampaignReset.Galaxy), "galaxy reset");
                 return false;
@@ -88,7 +87,7 @@ public sealed partial class Probe
                 Ok(Campaign.Reset(CampaignReset.Universe, ReplaySeed), "seeded replay");
                 return false;
             default:
-                Check(Campaign.Id != runId && fresh == 3 && ModdedRun.Backups.Length == 3, "new campaign identity");
+                Check(Campaign.Id != runId && fresh == 3 && !Directory.Exists(ModdedRun.ProfileDirectory + "-Backups"), "new campaign identity");
                 Check(Campaign.GalaxySeed == galaxySeed && GlobalSettings.GameState.StarSystems[0].InternalId == firstStar,
                     "replay generated a different galaxy");
                 Ok(Cargo.Set(Supply.Scrap, 7), "saved amount");

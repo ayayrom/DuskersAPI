@@ -11,7 +11,7 @@ static string Metadata(string key) => Path.GetFullPath(Assembly.GetExecutingAsse
 if (args is ["--list"] or ["--help"])
 {
     Console.WriteLine("Use --suite to run all scenarios, or choose one of the following.");
-    foreach (var line in Scenario.Suite()) Console.WriteLine("  " + (line == "" ? "(no arguments) tutorial and restore" : line));
+    foreach (var line in Scenario.Suite()) Console.WriteLine("  " + (line == "" ? "(no arguments) tutorial and reload" : line));
     Console.WriteLine("  --tutorial-only");
     Console.WriteLine("  --packages (after building local Windows x86 packages)");
     Console.WriteLine("  --release-packages (after building the manual release for your platform)");
@@ -52,6 +52,52 @@ void Test(Scenario plan)
     string report = Path.Combine(copy, "probe.log");
     bool blocked = plan.Name == "blocked";
     bool apiOnly = plan.ApiOnly;
+    bool preferences = plan.Name is "api-only" or "campaign-cooperation";
+    string source = "begin=status\nvanillacheck=info\ncustom=info\nremoved=time\n";
+    string modded = vanilla + "-Modded";
+    string shortcuts = Path.Combine(vanilla, "alias.txt");
+    string options = "UNIVERSE_ID=never-copy\nST_TTL_DAYS=8675309\nO_UI_SCALE=3\nHNT_DISABLE=True\n" +
+        "DIFF_SLIME=0\nVOL_MASTER=0.7\nQ_NOISE=corrupt\n+O_CB=True\n";
+    string config = "ConsoleFontSize=16\nShowFullStats=True\n";
+    string board = "<board name='first'/>";
+    const string drones = "# test names\nRobin\nSpindle\nFinch\n";
+    Dictionary<string, string> OriginalFiles() => Directory.GetFiles(vanilla, "*", SearchOption.AllDirectories)
+        .ToDictionary(path => Path.GetRelativePath(vanilla, path), File.ReadAllText);
+    Dictionary<string, string> original = null!;
+
+    void SeedPreferences()
+    {
+        File.WriteAllText(sentinel, options);
+        File.WriteAllText(shortcuts, source);
+        File.WriteAllText(Path.Combine(vanilla, "config.txt"), config);
+        File.WriteAllText(Path.Combine(vanilla, "dronenames.txt"), drones);
+        File.WriteAllText(Path.Combine(vanilla, "gamesave_ch_dly.txt"), "challenge-progress");
+        string boards = Directory.CreateDirectory(Path.Combine(vanilla, "GameBoards")).FullName;
+        File.WriteAllText(Path.Combine(boards, "Test.xml"), board);
+        File.WriteAllText(Path.Combine(boards, "Private.xml"), board);
+        File.WriteAllText(Path.Combine(boards, "notes.txt"), "never-copy");
+        original = OriginalFiles();
+    }
+
+    void CheckPreferences(bool reload)
+    {
+        var settings = File.ReadAllLines(Path.Combine(modded, "gamesave.txt"));
+        var cfg = File.ReadAllLines(Path.Combine(modded, "config.txt"));
+        var names = File.ReadAllLines(Path.Combine(modded, "dronenames.txt"));
+        string boards = Path.Combine(modded, "GameBoards");
+        if (!settings.Contains("O_UI_SCALE=" + (reload ? "1" : "3")) || !settings.Contains("HNT_DISABLE=True") ||
+            !settings.Contains("DIFF_SLIME=0") || !settings.Contains("VOL_MASTER=" + (reload ? "0.4" : "0.7")) ||
+            settings.Any(s => s.Contains("never-copy") || s.Contains("8675309") || s.Contains("corrupt") || s == "O_CB=True") ||
+            File.Exists(Path.Combine(modded, "gamesave_ch_dly.txt")) || Directory.Exists(modded + "-Backups"))
+            throw new Exception("Unexpected preferences or campaign data in modded save: " + string.Join(", ", settings.Take(25)));
+        if (!cfg.Contains("ConsoleFontSize=" + (plan.Patcher ? "18" : reload ? "14" : "16")) ||
+            !cfg.Contains("ShowFullStats=True") || names.Count(n => n == "Robin") != 1 ||
+            names.Contains("Spindle") == reload || plan.Patcher && !names.Contains("Local"))
+            throw new Exception("Config or drone names lost local changes.");
+        if (File.ReadAllText(Path.Combine(boards, "Test.xml")) != board ||
+            File.ReadAllText(Path.Combine(boards, "Private.xml")) != (reload || plan.Patcher ? "local" : board) ||
+            File.Exists(Path.Combine(boards, "notes.txt"))) throw new Exception("Custom board import failed.");
+    }
     bool packaged = plan.Name == "campaign-packages";
 
     void Copy(string relative)
@@ -74,6 +120,18 @@ void Test(Scenario plan)
         if (Directory.Exists(scratch)) throw new IOException("Test directory already exists.");
         Directory.CreateDirectory(vanilla);
         File.WriteAllText(sentinel, "vanilla-sentinel");
+        if (preferences) SeedPreferences();
+        else original = OriginalFiles();
+        if (plan.Name == "api-only" && plan.Patcher)
+        {
+            var existing = Directory.CreateDirectory(vanilla + "-Modded");
+            File.WriteAllText(Path.Combine(modded, "config.txt"), "ConsoleFontSize=18\n");
+            File.WriteAllText(Path.Combine(modded, "dronenames.txt"), "# existing\nRobin\nLocal\n");
+            existing.CreateSubdirectory("GameBoards");
+            File.WriteAllText(Path.Combine(modded, "GameBoards", "Private.xml"), "local");
+            File.WriteAllText(Path.Combine(existing.FullName, "alias.txt"),
+                "begin=open a1;navigate 1 2 a1; generator 2; status\ncustom=time\n");
+        }
         Directory.CreateDirectory(plugins);
         // On macOS the entire app bundle, including Data, is copied as the executable below.
         if (launch.Host != GameHost.MacOS) Copy(launch.DataDirectory(game));
@@ -187,7 +245,8 @@ void Test(Scenario plan)
             if (clock.Elapsed.TotalSeconds < seconds) throw new Exception("Unity crash report in test directory.");
             throw new TimeoutException("Test exceeded " + seconds + " seconds.");
         }
-        if (File.ReadAllText(sentinel) != "vanilla-sentinel" || Directory.GetFileSystemEntries(vanilla).Length != 1)
+        var after = OriginalFiles();
+        if (after.Count != original.Count || original.Any(pair => after.GetValueOrDefault(pair.Key) != pair.Value))
             throw new Exception("Vanilla test profile was changed.");
         if (apiOnly)
         {
@@ -225,7 +284,37 @@ void Test(Scenario plan)
     try
     {
         Prepare();
-        if (apiOnly) Run(plan.Name);
+        if (plan.Name == "api-only")
+        {
+            Run(plan.Name);
+            CheckPreferences(false);
+            string path = Path.Combine(modded, "alias.txt");
+            var lines = File.ReadAllLines(path);
+            if (!lines.Contains("begin=status") || !lines.Contains("vanillacheck=info") ||
+                !lines.Contains(plan.Patcher ? "custom=time" : "custom=info") || !lines.Contains("removed=time"))
+                throw new Exception("Missing vanilla alias or lost a modded override.");
+            // Simulate changes in each editor between game launches.
+            File.WriteAllLines(path, lines.Where(line => line != "removed=time")
+                .Select(line => line == "begin=status" ? "begin=info" : line));
+            source = "begin=time\nvanillacheck=status\ncustom=info\nremoved=time\nadded=info\n";
+            string save = Path.Combine(modded, "gamesave.txt");
+            File.WriteAllText(save, File.ReadAllText(save).Replace("O_UI_SCALE=3", "O_UI_SCALE=1"));
+            string names = Path.Combine(modded, "dronenames.txt");
+            File.WriteAllLines(names, File.ReadAllLines(names).Where(n => n != "Spindle"));
+            File.WriteAllText(Path.Combine(modded, "GameBoards", "Private.xml"), "local");
+            options = options.Replace("SCALE=3", "SCALE=2").Replace("0.7", "0.4");
+            config = config.Replace("16", "14");
+            board = "<board name='second'/>";
+            SeedPreferences();
+            Run("api-only-reload");
+            CheckPreferences(true);
+            lines = File.ReadAllLines(path);
+            if (!lines.Contains("begin=info") || !lines.Contains("vanillacheck=status") ||
+                !lines.Contains("added=info") || lines.Any(line => line.StartsWith("removed=")) ||
+                lines.Count(line => line.StartsWith("vanillacheck=")) != 1)
+                throw new Exception("Alias refresh lost local edits or missed upstream changes.");
+        }
+        else if (apiOnly) Run(plan.Name);
         else if (plan.Name == "profiles")
         {
             foreach (var name in new[] { "Supplier.dll", "Choices.dll" })
@@ -259,7 +348,6 @@ void Test(Scenario plan)
             string manifest = Path.Combine(vanilla + "-Modded", "DuskersAPI.mods");
             File.WriteAllText(manifest, File.ReadAllText(manifest).Replace("end", "removed.plugin=1.0\nend"));
             Run("reload");
-            Run("restore");
         }
     }
     catch

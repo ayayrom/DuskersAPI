@@ -13,25 +13,16 @@ DuskersAPI isolates the game profile automatically when it loads.
 ```csharp
 public static class ModdedRun
 {
-    // Location of this launch's backup, or null if no backup was needed.
-    public static string BackupDirectory { get; }
-    public static string[] Backups { get; }
     // Missing plugins or version changes found before opening this profile.
     public static string CompatibilityWarning { get; }
     public static bool IsActive { get; }
-    public static string PendingRestore { get; }
     // Null while BepInEx is loading plugins. Available in Start after compatibility checks.
     public static string ProfileDirectory { get; }
-    public static string RestoredFrom { get; }
     // The modded launch directory, even during a temporary session.
     public static string RootDirectory { get; }
 
-    // Snapshot the active modded profile. Returns the completed backup directory.
-    public static string Backup();
     // Compatibility check for plugins written before automatic activation.
     public static void Enable();
-    // Apply a completed backup on the next launch. Pass null to cancel.
-    public static void ScheduleRestore(string backupName);
 }
 ```
 

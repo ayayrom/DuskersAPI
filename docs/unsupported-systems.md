@@ -85,13 +85,12 @@ See [plugin lifecycle, events and diagnostics](plugin-lifecycle.md).
 - [x] Save and load events
 - [x] Save the loaded BepInEx plugin IDs and versions for each modded profile
 - [x] Check for missing plugins and version changes before opening game files
-- [x] [Back up, warn and continue](modded-runs.md#what-happens-when-mods-change) when a plugin is missing or its version changes
+- [x] [Warn and continue](modded-runs.md#what-happens-when-mods-change) when a plugin is missing or its version changes
 - [x] Recover custom items and upgrades from missing plugins
 - [x] Custom content serialization
 - [x] Schema migrations
 - [x] Interrupted write recovery
-- [x] Back up the full modded profile and [document manual restoration](modded-runs.md#restore-a-backup)
-- [x] Restore backups in game
+- [x] Document [manual recovery of old profiles](modded-runs.md#restore-a-backup)
 
 ### Competitive safeguards
 
@@ -261,7 +260,6 @@ See [generation](generation.md) for native rules and seeds, and
 [Change settings or select a plugin list](modded-runs.md#use-the-f3-menu).
 
 - [x] Show the isolated profile on the main menu and explain Steam restrictions in F3
-- [x] Show a backup warning and identify the backup folder in F3
 - [x] Searchable mod list
 - [x] Authors, versions and descriptions
 - [x] Dependency status and conflicts
@@ -634,7 +632,7 @@ See [memory checks](verification.md#memory-checks) for allocation budgets and me
 - [x] Automate isolated game integration tests
 - [x] Verify automatic isolation with DuskersAPI as the only plugin
 - [x] Verify that a blocked modded folder leaves the vanilla save unchanged
-- [x] Test plugin removal, version changes, malformed lists and failed backups
+- [x] Test plugin removal, version changes, malformed lists and absence of automatic backups
 - [x] Test restoring full campaigns with custom content
 - [x] Steam leaderboard isolation tests with simulated writes
 - [x] Multi-mod command name conflict tests

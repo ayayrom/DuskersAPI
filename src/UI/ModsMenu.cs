@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using BepInEx.Configuration;
 using UnityEngine;
 
@@ -82,9 +81,6 @@ namespace DuskersAPI
             var all = ModDiagnostics.Plugins();
             ActiveText = "Mods (" + all.Length + ")";
             Row("Modded profile | Steam scores and achievements disabled");
-            if (ModdedRun.BackupDirectory != null)
-                Row("Backup: " + Path.GetFileName(ModdedRun.BackupDirectory));
-            if (ModdedRun.PendingRestore != null) Row("Restore on restart: " + ModdedRun.PendingRestore);
             Row("[F]ind " + search, KeyCode.F, Find);
             if (!string.IsNullOrEmpty(search))
                 Row("[C]lear filter", KeyCode.C, () => { search = ""; FirstPage(); });
@@ -94,7 +90,6 @@ namespace DuskersAPI
                     .IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0) matches.Add(mod);
             Page(matches, mod => mod.Name + " " + mod.Version + (mod.Issues.Length > 0 ? " (!)" : ""),
                 mod => { MenuPanelUI.Instance.Clear(); new ModDetails(mod); }, 5);
-            Row("[R]estore a backup", KeyCode.R, () => { MenuPanelUI.Instance.Clear(); new RestoreMenu(); });
             Row("[L]oad profiles" + (ModProfiles.Warning == null ? "" : " (!)"), KeyCode.L,
                 () => { MenuPanelUI.Instance.Clear(); new ProfileMenu(); });
             int errors = ModDiagnostics.LoaderErrors.Length + Api.Errors.Length;
@@ -141,34 +136,6 @@ namespace DuskersAPI
                     if (change.Succeeded) Refresh();
                     else Message("Setting unchanged", change.Reason);
                 });
-        }
-    }
-
-    internal sealed class RestoreMenu : ModPage
-    {
-        protected override void Build()
-        {
-            ActiveText = "Restore profile";
-            Row("Applies on restart. Current progress will be saved.");
-            if (ModdedRun.PendingRestore != null)
-                Row("[C]ancel " + ModdedRun.PendingRestore, KeyCode.C,
-                    () => { ModdedRun.ScheduleRestore(null); Refresh(); });
-            var backups = ModdedRun.Backups;
-            if (backups.Length == 0) Row("No completed backups");
-            else Page(backups, name => name, Confirm);
-        }
-
-        private void Confirm(string name)
-        {
-            DialogUI.Instance.ShowDialog("Restore on restart?",
-                "Restore all saves, settings and mod data from " + name +
-                "?\nYour current profile will become a backup. Installed plugins stay unchanged.",
-                ModalWindowType.YesNo, (result, text) =>
-                {
-                    if (result != ModalWindowResult.Yes) return;
-                    try { ModdedRun.ScheduleRestore(name); Refresh(); }
-                    catch (Exception error) { Message("Restore unavailable", error.Message); }
-                }, 1);
         }
     }
 }

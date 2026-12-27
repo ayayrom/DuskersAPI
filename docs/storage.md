@@ -32,8 +32,8 @@ before using it again. Reads and writes on expired handles throw. Save
 mission data you want to keep before unloading.
 
 A new universe receives its own campaign ID even if it reuses a seed.
-[Profile backups](modded-runs.md#restore-a-backup) include both that ID and
-the `ModData` folder, so a restored campaign can find its records.
+When [moving a campaign](modded-runs.md#restore-a-backup), keep that ID
+and the `ModData` folder together so the campaign can find its records.
 
 ## Change a record format
 

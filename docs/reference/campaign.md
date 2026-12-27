@@ -48,7 +48,7 @@ public static class Campaign
     public static ActionResult Evaluate();
     public static ActionResult IncreaseThreat();
     public static bool Knows(DroneUpgradeType type);
-    // Back up the profile, then use the game's reset and scene reload paths.
+    // Use the game's reset and scene reload paths.
     public static ActionResult Reset(CampaignReset scope, int? seed = null);
     // Start a fresh seeded universe from the main menu. Never replaces an existing universe.
     public static ActionResult StartSeeded(int seed);
@@ -105,7 +105,6 @@ public enum CampaignReset
 ```csharp
 public sealed class ResetRequest : Cancellable
 {
-    public string Backup { get; }
     public CampaignReset Scope { get; }
     public int? Seed { get; }
 }

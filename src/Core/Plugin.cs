@@ -31,6 +31,7 @@ namespace DuskersAPI
             FailureLog.Listen();
             Api.Install(harmony, "crash-reports", typeof(CrashReport));
             Api.Install(harmony, "mods-menu", typeof(ModsMenuPatch), typeof(TextPrompt));
+            Api.Install(harmony, "profile-preferences", typeof(ProfilePreferences));
             Api.Install(harmony, "save-events", typeof(LoadPatch), typeof(SavePatch), typeof(SeedPatch));
         }
 

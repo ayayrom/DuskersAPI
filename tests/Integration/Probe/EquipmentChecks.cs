@@ -100,15 +100,12 @@ public sealed partial class Probe
             Check(item.IsMissing && !bag.Activate(item).Succeeded && item.MissingModifications.Length == 1,
                 "missing item safe fallback");
             Check(ModdedRun.CompatibilityWarning != null && ModdedRun.CompatibilityWarning.Contains("test.duskers.supplier") &&
-                ModdedRun.BackupDirectory != null && ModdedRun.Backups.Length == 1, "supplier backup");
-            Ok(Cargo.Set(Supply.Rations, 90), "change campaign");
-            Ok(bag.Remove(item), "store missing orphan");
-            ModdedRun.ScheduleRestore(ModdedRun.Backups[0]);
-            Log("continued campaign with missing supplier, queued full backup");
+                !Directory.Exists(ModdedRun.ProfileDirectory + "-Backups"), "supplier warning");
+            Log("continued campaign with missing supplier");
         }
         else
         {
-            Check(ModdedRun.RestoredFrom != null && !item.IsMissing && item.MissingModifications.Length == 0 &&
+            Check(!item.IsMissing && item.MissingModifications.Length == 0 &&
                 item.Capacity == 5 && item.IsArmed && item.UsageHistory.Length == 1 &&
                 player.Drones.Exists(d => d.InternalID == item.HostId), "restored provider");
             Ok(bag.Activate(item), "reactivated restored upgrade");

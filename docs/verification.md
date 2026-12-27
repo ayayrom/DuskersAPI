@@ -31,10 +31,10 @@ original save after each run.
 | Launch | Expected result |
 | --- | --- |
 | New campaign | Craft and install a scanner. Use one of three charges. |
-| Provider removed | Back up the profile and warn. Continue with the scanner inert. Queue a restore. |
+| Provider removed | Warn and continue with the scanner inert. Keep new progress. |
 | Provider restored | Recover the original equipment and spend a second charge. |
-| Provider updated | Back up the old versions and warn. Spend the last charge. |
-| Same versions again | Keep the empty scanner. Skip the backup and warning. |
+| Provider updated | Warn about the change. Spend the last charge. |
+| Same versions again | Keep the empty scanner. Skip the warning. |
 
 The test exercises production API code with stand-ins for Unity, BepInEx
 and game objects. It checks all four launcher configurations. On Linux
@@ -66,7 +66,7 @@ On Windows, look for `whereis returned two native console replies`,
 
 Replace `--examples` with `--list` to see valid combinations. Use `--suite`
 for all 33 scenarios or choose one. For example, the last command below
-tests a campaign with a generated ship and a backup restore.
+tests a campaign with a generated ship and a supplier reinstall.
 
 ```sh
 dotnet run --project tests/Integration/Runner -c Release -- --list
@@ -83,12 +83,12 @@ tests enable graphics automatically.
 
 | Run one scenario | What to check |
 | --- | --- |
-| No arguments | Tutorial, commands, movement, doors, mission restart, profile reload and restore. Use `--tutorial-only` for just the first launch. |
-| `--api-only` or `--blocked` | Automatic protection and blocked-folder handling. Repeat with `--no-patcher`. |
+| No arguments | Tutorial, commands, movement, doors, mission restart, profile reload and plugin removal. Use `--tutorial-only` for just the first launch. |
+| `--api-only` or `--blocked` | Check preference imports across restarts, campaign isolation and blocked-folder handling. Repeat with `--no-patcher`. |
 | `--profiles` | Load selections, dependency rules and recovery from a damaged selection |
 | `--release-packages` | Verify the [platform release ZIPs](packaging.md#build-all-platforms) in a clean game copy |
 | `--packages` | Verify the [local Thunderstore packages](packaging.md#install-the-zips) in a clean Windows game copy |
-| `--campaign-only --restore-campaign` | Board, extract, remove the supplier DLL, continue, restore and reactivate equipment |
+| `--campaign-only --restore-campaign` | Board, extract, remove the supplier DLL, continue, reinstall it and reactivate equipment |
 
 For the following checks, add **one** option after `--campaign-only`.
 

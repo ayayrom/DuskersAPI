@@ -41,10 +41,16 @@ static void Verify(string name, ISet<string> current)
 {
     var expected = File.ReadAllLines(Path.Combine("tests", "contracts", name + ".txt"));
     if (expected.Length == 0) throw new InvalidDataException("Empty contract " + name);
-    var missing = expected.Where(line => !current.Contains(line)).ToArray();
+    // 2.0 retires only the profile backup surface. Keep released baselines
+    // intact and continue checking every other declaration and accessor.
+    var retired = File.ReadAllLines(Path.Combine("tests", "contracts", "2.0.0.removals.txt"))
+        .ToHashSet(StringComparer.Ordinal);
+    if (retired.Overlaps(current)) throw new InvalidOperationException("A retired backup member is still public.");
+    var retained = expected.Where(line => !retired.Contains(line)).ToArray();
+    var missing = retained.Where(line => !current.Contains(line)).ToArray();
     if (missing.Length != 0)
         throw new InvalidOperationException($"Public API differences from {name}:\n" + string.Join("\n", missing));
-    Console.WriteLine($"{expected.Length} public entries from {name} are compatible.");
+    Console.WriteLine($"{retained.Length} public entries from {name} are compatible.");
 }
 
 static void Capture(string path, ICollection<string> items)

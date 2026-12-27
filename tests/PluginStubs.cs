@@ -102,6 +102,7 @@ namespace HarmonyLib
 
 class ModsMenuPatch { }
 class TextPrompt { }
+class ProfilePreferences { }
 class LoadPatch { }
 class SavePatch { }
 class SeedPatch { }

@@ -118,18 +118,10 @@ public sealed partial class Probe : BaseUnityPlugin
                 Check(ModDiagnostics.PatchOwners(method).Length == 0, "owned patch left installed");
                 var profile = ModStorage.Open(Id, SaveScope.Profile);
                 CheckContent();
-                if (scenario == "restore")
-                {
-                    Check(ModdedRun.RestoredFrom != null && ModdedRun.PendingRestore == null, "startup restore");
-                    Check(ModdedRun.Backups.Length >= 2 && ModStorage.Open(Id, SaveScope.Campaign).Read("pilot") == "Ada",
-                        "restored campaign storage");
-                    Finish("PASS");
-                    return;
-                }
                 if (scenario == "reload")
                 {
                     Check(gain.Value == 0.5f, "setting did not persist");
-                    QueueRestore();
+                    CheckChangedPlugins();
                     Check(profile.Read("value", 2) == "pilot1", "profile migration after restart");
                     var campaign = ModStorage.Open(Id, SaveScope.Campaign);
                     Check(campaign.Read("pilot") == "Ada", "campaign data after restart");

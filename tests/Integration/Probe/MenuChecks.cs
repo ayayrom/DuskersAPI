@@ -99,20 +99,13 @@ public sealed partial class Probe
             "Clipped menu text " + label.text);
     }
 
-    private static void QueueRestore()
+    private static void CheckChangedPlugins()
     {
-        Check(ModdedRun.BackupDirectory != null, "missing plugin backup");
-        Directory.CreateDirectory(Path.Combine(ModdedRun.ProfileDirectory + "-Backups", "20000101-000000-00000000"));
-        Check(ModdedRun.Backups.Length == 1, "empty backup listed for restore");
-        CheckLabelFits("Mods changed");
+        Check(ModdedRun.CompatibilityWarning.Contains("removed.plugin") &&
+            !Directory.Exists(ModdedRun.ProfileDirectory + "-Backups"), "plugin removal");
+        CheckLabelFits("Mods (isolated profile)");
         Select(KeyCode.F3);
-        CheckLabelFits(ModdedRun.Backups[0]);
-        Select(KeyCode.R);
-        Select(KeyCode.Alpha1);
-        Answer(ModalWindowResult.No);
-        Check(ModdedRun.PendingRestore == null, "unconfirmed restore");
-        Select(KeyCode.Alpha1);
-        Answer(ModalWindowResult.Yes);
-        Check(ModdedRun.PendingRestore == ModdedRun.Backups[0], "restore not queued");
+        Check(MenuItem(KeyCode.R) == null, "retired restore menu");
+        Select(KeyCode.B);
     }
 }

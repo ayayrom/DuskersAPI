@@ -140,33 +140,30 @@ internal static class MultiplayerTests
         string slot = Path.Combine(root, "test-sessions", id.ToString("N"));
         var solo = ModStorage.Open("late", SaveScope.Profile);
         solo.Write("owner", "solo");
-        string warning = ModdedRun.CompatibilityWarning, backup = ModdedRun.BackupDirectory;
+        string warning = ModdedRun.CompatibilityWarning;
         foreach (string name in new[] { "..", "../escape", "C:", "data", "aux", "nested/slot", "a\\b", "", "LPT1" })
-            Reject<ArgumentException>(() => ModdedRun.Enter(name, id, _ => { }));
-        Reject<ArgumentException>(() => ModdedRun.Enter("test-sessions", Guid.Empty, _ => { }));
+            Reject<ArgumentException>(() => ModdedRun.Enter(name, id));
+        Reject<ArgumentException>(() => ModdedRun.Enter("test-sessions", Guid.Empty));
         Check(solo.IsCurrent, "Invalid request invalidated solo handles");
         ModStorage scoped;
-        using (ModdedRun.Enter("test-sessions", id, _ => { }))
+        using (ModdedRun.Enter("test-sessions", id))
         {
             Check(ModdedRun.RootDirectory == root && ModdedRun.ProfileDirectory == slot &&
                 GameFileHelper.GetBaseGameFileLocation() == slot && !solo.IsCurrent, "Split native and API profiles");
             Reject<InvalidOperationException>(() => solo.Write("owner", "stale"));
-            Reject<InvalidOperationException>(() => ModdedRun.Enter("test-sessions", Guid.NewGuid(), _ => { }));
+            Reject<InvalidOperationException>(() => ModdedRun.Enter("test-sessions", Guid.NewGuid()));
             scoped = ModStorage.Open("late", SaveScope.Profile);
             Check(scoped.Read("owner") == null, "Inherited solo state");
             scoped.Write("owner", "session");
-            string save = Path.GetFileName(ModdedRun.Backup());
-            scoped.Write("owner", "newer");
-            ModdedRun.ScheduleRestore(save);
         }
         Check(!solo.IsCurrent && !scoped.IsCurrent && ModdedRun.ProfileDirectory == root &&
-            ModdedRun.CompatibilityWarning == warning && ModdedRun.BackupDirectory == backup &&
-            ModdedRun.PendingRestore == null && ModStorage.Open("late", SaveScope.Profile).Read("owner") == "solo",
+            ModdedRun.CompatibilityWarning == warning &&
+            ModStorage.Open("late", SaveScope.Profile).Read("owner") == "solo",
             "Failed to restore original profile metadata");
-        using (ModdedRun.Enter("test-sessions", id, _ => { }))
+        using (ModdedRun.Enter("test-sessions", id))
         {
-            Check(!scoped.IsCurrent && ModdedRun.RestoredFrom != null &&
-                ModStorage.Open("late", SaveScope.Profile).Read("owner") == "session", "Slot backup or stale handle");
+            Check(!scoped.IsCurrent && !Directory.Exists(slot + "-Backups") &&
+                ModStorage.Open("late", SaveScope.Profile).Read("owner") == "session", "Slot state or stale handle");
         }
         Console.WriteLine("Session profile isolation, resumption and storage generation checks passed.");
     }

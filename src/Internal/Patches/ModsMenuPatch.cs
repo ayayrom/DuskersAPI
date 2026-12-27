@@ -20,8 +20,7 @@ namespace DuskersAPI
             var action = previous?.SelectAction;
             if (action?.Target is MainMenu && action.Method.Name == "ShowStats")
             {
-                string label = ModdedRun.BackupDirectory == null
-                    ? "[F3] Mods (isolated profile)" : "[F3] Mods changed (backup saved)";
+                const string label = "[F3] Mods (isolated profile)";
                 menuItem = new DuskersMenuItem(label, KeyCode.F3, Open, ___menuItems.Count, false);
                 __state = true;
             }

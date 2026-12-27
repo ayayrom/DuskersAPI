@@ -1,5 +1,22 @@
 # DuskersAPI changelog
 
+## 2.0.0
+
+- Carry over vanilla options, config settings, custom drone names and XML
+  boards. Session slots inherit these preferences from the modded profile.
+  Campaigns, challenges and statistics remain separate.
+- Removed automatic backups on plugin changes and campaign resets, the F3
+  restore screen and all public profile backup and restore members.
+  Existing backup folders and pending requests remain untouched.
+  [Update affected mods](docs/compatibility.md#upgrade-to-200).
+
+## 1.2.3
+
+- Fixed missing player aliases in modded runs. DuskersAPI imports vanilla
+  shortcuts at startup, including when it is the only plugin. Session
+  profiles inherit the modded shortcuts when opened or resumed. Local
+  edits stay in their own profile, and the vanilla file is never changed.
+
 ## 1.2.2
 
 - Fixed upgrades where BepInEx kept reporting an older plugin version.

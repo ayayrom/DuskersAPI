@@ -1,0 +1,14 @@
+DuskersAPI.ModdedRun public static string Backup();
+DuskersAPI.ModdedRun public static string BackupDirectory { get; }
+DuskersAPI.ModdedRun public static string PendingRestore { get; }
+DuskersAPI.ModdedRun public static string RestoredFrom { get; }
+DuskersAPI.ModdedRun public static string[] Backups { get; }
+DuskersAPI.ModdedRun public static void ScheduleRestore(string backupName);
+DuskersAPI.ResetRequest public string Backup { get; }
+DuskersAPI.ModdedRun.Backup() : String [Static]
+DuskersAPI.ModdedRun.ScheduleRestore(String backupName) : Void [Static]
+DuskersAPI.ModdedRun.get_BackupDirectory() : String [Static]
+DuskersAPI.ModdedRun.get_Backups() : String[] [Static]
+DuskersAPI.ModdedRun.get_PendingRestore() : String [Static]
+DuskersAPI.ModdedRun.get_RestoredFrom() : String [Static]
+DuskersAPI.ResetRequest.get_Backup() : String

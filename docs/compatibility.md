@@ -15,23 +15,21 @@ the [loader configuration](../INSTALL.md#1-set-up-the-loader) first.
 
 Check the `Loading [DuskersAPI ...]` line in `BepInEx/LogOutput.log`
 before opening a campaign. The 1.2.0 and 1.2.1 ZIPs gave the DLLs the
-same timestamp. BepInEx could reuse the old plugin version, skip the
-usual backup and reject mods that require the new version.
+same timestamp. BepInEx could reuse the old plugin version and
+reject mods that require the new version.
 
 1. Close Duskers and replace both DLLs with the pair from the latest
    [API ZIP](../INSTALL.md#2-install-the-api). Keep one copy of each.
 2. Restart and check the log. If the old version still appears, close
    the game, move `BepInEx/cache/chainloader_typeloader.dat` outside the
    game folder and start again. BepInEx rebuilds that file.
-3. Leave both save folders intact. Check **F3 → R** for available backups.
-   A new backup captures the current profile. It cannot recover progress
-   overwritten before the upgrade was detected.
+3. Leave both save folders intact.
 
 ## Choose the right build
 
 The [multiplayer hooks](multiplayer.md) require DuskersAPI 1.1.0. Use
 1.2.0 for format 2 checkpoints, drone order queues or native investigation
-progress. Mods built against 1.0.0 can also use `DuskersAPI-1.2.2.zip`.
+progress. Check the [2.0.0 changes](#upgrade-to-200) before upgrading older mods.
 Install the plugin and patcher together. Open **F3** to confirm the version. Early
 development builds shared the number 0.2.1 even when they exposed different
 features. None satisfies a 1.0.0 dependency.
@@ -41,6 +39,14 @@ The local integration tests use Duskers 1.205, Unity 5.3.4f1 and BepInEx
 Reference the assemblies from that installation with copy-local disabled.
 [Starter projects](starters.md) include the build settings. Ship your own
 plugin and its assets separately from the game and API.
+
+## Upgrade to 2.0.0
+
+DuskersAPI 2.0.0 removes `ModdedRun.Backup()`, `ScheduleRestore()`,
+`Backups`, `BackupDirectory`, `PendingRestore`, `RestoredFrom` and
+`ResetRequest.Backup`. Remove those references and rebuild affected mods.
+Use `ModdedRun.CompatibilityWarning` to report changed plugins. A campaign
+reset now proceeds without creating a recovery copy.
 
 ## The 1.x compatibility policy
 
@@ -81,7 +87,7 @@ mod needs a specific major version, check `Api.Version.Major` at startup.
   plugin already uses the original snapshot events, they remain available.
 - Loading DuskersAPI automatically isolates saves. You can remove
   `ModdedRun.Enable()` calls. Existing calls check activation. A missing mod
-  or changed version triggers a backup and warning before play continues.
+  or changed version triggers a warning before play continues.
   Keep plugin IDs stable across updates. [Profile and restore rules](modded-runs.md)
   and [storage migrations](storage.md) explain recovery.
 - Register commands once. Native commands and player aliases win conflicts.
@@ -131,12 +137,14 @@ dotnet build -c Release
 dotnet run --project tools/ApiChecks -c Release -- --assembly bin/Release/net35/DuskersAPI.dll
 ```
 
-The checker compares the compiled DLL with the 2,036 entries from 1.0.0,
+The checker excludes only the seven retired members listed in
+`tests/contracts/2.0.0.removals.txt`. It compares the DLL with the remaining
+2,029 entries from 1.0.0,
 237 additions from 1.1.0 and 98 from 1.2.0. It checks signatures, accessors,
 constants, parameter names and defaults. It also checks the older contracts
 from `2aab2ab` and `c388eb3`. Additional members are allowed.
 
-Windows, Linux and macOS CI check the 1,992 public declarations from 1.0.0,
+Windows, Linux and macOS CI check the remaining 1,985 public declarations from 1.0.0,
 231 additions from 1.1.0 and 97 from 1.2.0. This includes game-specific
 code that the portable tests cannot compile. Look for `public entries ... are compatible`
 and a verified type count. Then [test the behavior in a mission](verification.md#installed-game).

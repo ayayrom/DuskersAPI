@@ -59,7 +59,7 @@ namespace DuskersAPI
             Row("[U]se on restart", KeyCode.U, () =>
             {
                 ModProfiles.Select(Name);
-                Message("Load profile", "Using " + Name + " on restart. Removed or changed plugins trigger a save backup.");
+                Message("Load profile", "Using " + Name + " on restart.");
             });
             Row("Toggle to save. DuskersAPI always loads.");
             var installed = new HashSet<string>(ModProfiles.Installed, StringComparer.Ordinal);

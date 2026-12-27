@@ -60,7 +60,7 @@ namespace DuskersAPI
             return ActionResult.Success;
         });
 
-        /// <summary>Back up the profile, then use the game's reset and scene reload paths.</summary>
+        /// <summary>Use the game's reset and scene reload paths.</summary>
         public static ActionResult Reset(CampaignReset scope, int? seed = null) =>
             GameActions.Run("campaign.reset", scope, () =>
             {
@@ -73,7 +73,6 @@ namespace DuskersAPI
                 Resetting.Raise(request);
                 if (request.IsCancelled) return ActionResult.Reject(request.Reason, ActionStatus.Cancelled);
                 if (!Resettable(map)) return World.Stale();
-                request.Backup = ModdedRun.Backup();
                 leaving = map;
                 try
                 {

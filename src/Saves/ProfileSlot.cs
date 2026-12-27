@@ -54,43 +54,40 @@ namespace DuskersAPI
                 }
         }
 
-        internal static IDisposable Enter(string group, Guid slot, Action<string> warn)
+        internal static IDisposable Enter(string group, Guid slot)
         {
             RequireProfile();
             if (sessionDirectory != null) throw new InvalidOperationException("A session profile is already open.");
             string path = Folder(group, slot);
-            string restored = ProfileRestore.Apply(path, warn);
             Directory.CreateDirectory(path);
             ProfileMods.RejectLink(path);
             RejectLinks(path);
-            string backup = ProfileMods.Check(path, LoadedPlugins(), out string warning);
-            var previous = new PreviousProfile(BackupDirectory, CompatibilityWarning, RestoredFrom);
-            Switch(path, backup, warning, restored);
+            string warning = ProfileMods.Check(path, LoadedPlugins());
+            var previous = new PreviousProfile(CompatibilityWarning);
+            Switch(path, warning);
             return previous;
         }
 
-        private static void Switch(string path, string backup, string warning, string restored)
+        private static void Switch(string path, string warning)
         {
             sessionDirectory = path;
             Generation++;
-            BackupDirectory = backup;
             CompatibilityWarning = warning;
-            RestoredFrom = restored;
             ModStorage.EndMission();
         }
 
         private sealed class PreviousProfile : IDisposable
         {
-            private readonly string backup, warning, restored;
+            private readonly string warning;
             private bool closed;
-            internal PreviousProfile(string backup, string warning, string restored)
-            { this.backup = backup; this.warning = warning; this.restored = restored; }
+            internal PreviousProfile(string warning)
+            { this.warning = warning; }
 
             public void Dispose()
             {
                 if (closed) return;
                 closed = true;
-                Switch(null, backup, warning, restored);
+                Switch(null, warning);
             }
         }
     }

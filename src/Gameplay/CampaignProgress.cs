@@ -26,7 +26,6 @@ namespace DuskersAPI
     {
         public CampaignReset Scope { get; }
         public int? Seed { get; }
-        public string Backup { get; internal set; }
         internal ResetRequest(CampaignReset scope, int? seed) { Scope = scope; Seed = seed; }
     }
 

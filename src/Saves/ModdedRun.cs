@@ -11,6 +11,7 @@ namespace DuskersAPI
     {
         private static readonly object profileLock = new object();
         private static volatile string directory;
+        internal static string VanillaDirectory { get; private set; }
         private static volatile bool ready;
         private static volatile Exception failure;
         private static Action<string> logWarning;
@@ -18,19 +19,8 @@ namespace DuskersAPI
         public static bool IsActive => directory != null && failure == null;
         /// <summary>Null while BepInEx is loading plugins. Available in Start after compatibility checks.</summary>
         public static string ProfileDirectory => IsActive && (ready || LoaderFinished()) ? RequireProfile() : null;
-        /// <summary>Location of this launch's backup, or null if no backup was needed.</summary>
-        public static string BackupDirectory { get; private set; }
         /// <summary>Missing plugins or version changes found before opening this profile.</summary>
         public static string CompatibilityWarning { get; private set; }
-        public static string[] Backups => ProfileRestore.List(RequireProfile());
-        public static string PendingRestore => ProfileRestore.Pending(RequireProfile());
-        public static string RestoredFrom { get; private set; }
-
-        /// <summary>Apply a completed backup on the next launch. Pass null to cancel.</summary>
-        public static void ScheduleRestore(string backupName) => ProfileRestore.Schedule(RequireProfile(), backupName);
-
-        /// <summary>Snapshot the active modded profile. Returns the completed backup directory.</summary>
-        public static string Backup() => ProfileMods.Backup(RequireProfile());
 
         /// <summary>Compatibility check for plugins written before automatic activation.</summary>
         public static void Enable()
@@ -53,8 +43,7 @@ namespace DuskersAPI
                     throw new InvalidOperationException("Wait until plugin Start before accessing game files.");
                 try
                 {
-                    BackupDirectory = ProfileMods.Check(directory, LoadedPlugins(), out var warning);
-                    CompatibilityWarning = warning;
+                    CompatibilityWarning = ProfileMods.Check(directory, LoadedPlugins());
                 }
                 catch (Exception error)
                 {
@@ -64,8 +53,7 @@ namespace DuskersAPI
                 ready = true;
                 // A campaign can fail to load before Plugin.Start gets a chance to log.
                 if (CompatibilityWarning != null)
-                    logWarning(CompatibilityWarning + " Profile backed up to " + BackupDirectory +
-                        ". Continuing with the current plugins.");
+                    logWarning(CompatibilityWarning + " Continuing with the current plugins.");
                 logWarning = null;
                 return directory;
             }
@@ -89,9 +77,9 @@ namespace DuskersAPI
 
             if (string.IsNullOrEmpty(original) || !Path.IsPathRooted(original))
                 throw new InvalidOperationException("Cannot locate the Duskers profile.");
-            string path = Path.GetFullPath(original)
-                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + "-Modded";
-            RestoredFrom = ProfileRestore.Apply(path, warn);
+            VanillaDirectory = Path.GetFullPath(original)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string path = VanillaDirectory + "-Modded";
             var folder = Directory.CreateDirectory(path);
             if ((folder.Attributes & FileAttributes.ReparsePoint) != 0)
                 throw new IOException("The modded profile must be a separate directory: " + path);

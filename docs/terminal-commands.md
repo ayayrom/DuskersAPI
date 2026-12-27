@@ -129,6 +129,12 @@ for each command before retrying a sequence.
 
 ## Aliases and prediction
 
+At startup DuskersAPI imports shortcuts from the vanilla `alias.txt` into
+the modded profile. Opening a session imports the modded shortcuts into
+that slot. New definitions and updates to unchanged imports carry over.
+Local edits and deletions stay local. DuskersAPI never writes to the
+vanilla file. Use `alias` in a mission to edit the current profile.
+
 Add this after registering `locate` in `Setup`. Then `findcrew 1 2` expands
 to `locate 1 2`. Removing the mod leaves the player's alias file untouched.
 

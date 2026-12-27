@@ -28,9 +28,13 @@ public sealed partial class Probe
         var solo = mod.Storage(SaveScope.Profile);
         string root = ModdedRun.ProfileDirectory;
         solo.Write("shared", "solo");
+        // Aliases.Player requires a mission console. Inspect the native cache at the menu.
+        bool HasAlias(string name) => CommandHelper.GetAliasCommands().Exists(alias => alias.CommandName == name);
+        Check(HasAlias("vanillacheck"), "solo alias cache");
+        if (!HasAlias("solocheck")) File.AppendAllText(GameFileHelper.AliasFullPath(), "\nsolocheck=time\n");
         var id = Guid.NewGuid();
         var previousState = GlobalSettings.GameStateIsLoaded;
-        // Include a slot whose pending record and backup paths exceed MAX_PATH.
+        // Include a slot whose pending record paths exceed MAX_PATH.
         var group = new string('p', Math.Min(64, Math.Max(5, 176 - root.Length - 34)));
         using (var first = SessionProfile.Open(mod, group, id))
         {
@@ -38,19 +42,27 @@ public sealed partial class Probe
                 "session ship generation requires the current game version");
             Check(SessionProfile.Current == first && !GlobalSettings.GameStateIsLoaded && !solo.IsCurrent && ModdedRun.RootDirectory == root &&
                 GameFileHelper.GetBaseGameFileLocation() == first.Directory, "temporary profile");
+            Check(GameSaveFile.Get("O_UI_SCALE", -1) == 3 && ConfigFile.GetSetting("ConsoleFontSize") == "16" &&
+                File.ReadAllText(Path.Combine(first.Directory, "dronenames.txt")).Contains("Robin") &&
+                File.Exists(Path.Combine(Path.Combine(first.Directory, "GameBoards"), "Test.xml")), "session preferences");
+            GameSaveFile.Save("O_UI_SCALE", 1);
+            Check(HasAlias("solocheck") && HasAlias("vanillacheck"), "session alias cache");
+            File.AppendAllText(GameFileHelper.AliasFullPath(), "\nslotcheck=status\n");
+            CommandHelper.ReloadAliasFile(false);
+            Check(HasAlias("slotcheck"), "session edit");
             var slot = mod.Storage(SaveScope.Profile);
             Check(slot.Read("shared") == null, "solo profile leak");
             slot.Write("shared", "online");
-            string backup = Path.GetFileName(ModdedRun.Backup());
-            slot.Write("shared", "changed");
-            ModdedRun.ScheduleRestore(backup);
         }
         Check(GlobalSettings.GameStateIsLoaded == previousState && !solo.IsCurrent &&
             mod.Storage(SaveScope.Profile).Read("shared") == "solo" &&
             GameFileHelper.GetBaseGameFileLocation() == root, "restore solo slot");
+        Check(GameSaveFile.Get("O_UI_SCALE", -1) == 3, "session option leaked into solo");
+        Check(!HasAlias("slotcheck") && HasAlias("solocheck"), "restored solo alias cache");
         SessionProfile.Open(mod, group, id);
-        Check(ModdedRun.RestoredFrom != null && mod.Storage(SaveScope.Profile).Read("shared") == "online",
-            "reopen restored session slot");
+        Check(HasAlias("slotcheck") && GameSaveFile.Get("O_UI_SCALE", -1) == 1, "resumed session preferences");
+        Check(mod.Storage(SaveScope.Profile).Read("shared") == "online",
+            "resume session slot");
 
         var field = DialogUI.Instance.inputBox.GetComponent<InputField>();
         var filter = field.onValidateInput;

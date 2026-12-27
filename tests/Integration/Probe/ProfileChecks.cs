@@ -15,7 +15,7 @@ public sealed partial class Probe
         bool minimal = scenario == "profile-minimal";
         Log("profiles " + ModProfiles.Available + " active " + ModProfiles.Current + " next " + ModProfiles.Selected +
             " installed " + ModProfiles.Installed.Length + " loaded " + string.Join(", ", ids) +
-            " warning " + ModProfiles.Warning + " backup " + ModdedRun.CompatibilityWarning);
+            " warning " + ModProfiles.Warning + " compatibility " + ModdedRun.CompatibilityWarning);
         Check(ModProfiles.Available && ModProfiles.Installed.Length == 5, "preloader discovery");
         Check(Array.IndexOf(ids, Plugin.PluginId) >= 0 && ModdedRun.IsActive && Array.IndexOf(ids, Id) >= 0,
             "mandatory API and selected probe");
@@ -23,8 +23,8 @@ public sealed partial class Probe
             "independent Awake filter");
         Check((Array.IndexOf(ids, dependent) >= 0) == !minimal && (Array.IndexOf(ids, supplier) >= 0) == !minimal &&
             (AppDomain.CurrentDomain.GetData(dependent) != null) == !minimal, "hard dependencies");
-        Check((full && ModdedRun.BackupDirectory == null) || (!full && ModdedRun.BackupDirectory != null),
-            "backup on profile change");
+        Check(!System.IO.Directory.Exists(ModdedRun.ProfileDirectory + "-Backups") &&
+            (ModdedRun.CompatibilityWarning != null) == !full, "plugin change warning");
         switch (scenario)
         {
             case "profile-create":

@@ -69,6 +69,9 @@ namespace DuskersAPI
             if (Api.Supports("mission-control") && Api.Supports("presentation") && Api.Supports("weapons") &&
                 Api.Supports("navigation") && Api.Supports("hazards"))
                 Api.Install(harmony, "checkpoints");
+
+            // Resolve player shortcuts before mods register commands in Start.
+            ProfileAliases.Load(ModdedRun.VanillaDirectory);
         }
 
         internal static void Started() => Screens.ObserveBoot(UnityEngine.Object.FindObjectOfType<BootScreen>());
