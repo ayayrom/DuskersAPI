@@ -1,5 +1,10 @@
 # DuskersAPI changelog
 
+## 2.2.0
+
+- Added `CampaignContent.RefreshCargo()` so CoopPlay can restore the cargo
+  capacity from a fleet snapshot, including a capacity of zero.
+
 ## 2.0.0
 
 - Carry over vanilla options, config settings, custom drone names and XML

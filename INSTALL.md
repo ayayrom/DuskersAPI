@@ -1,4 +1,4 @@
-# Install DuskersAPI 2.0.0 on Windows
+# Install DuskersAPI 2.2.0 on Windows
 
 Using another platform? Follow the guide in your ZIP for
 [native Linux](https://github.com/ayayrom/DuskersAPI/blob/main/docs/install-linux.md),
@@ -34,7 +34,7 @@ Method = .cctor
 
 ## 2. Install the API
 
-Merge `BepInEx` from `DuskersAPI-2.0.0.zip` into the game folder.
+Merge `BepInEx` from `DuskersAPI-2.2.0.zip` into the game folder.
 Check that both files are present exactly once.
 
 ```text
@@ -43,11 +43,11 @@ BepInEx/patchers/DuskersAPI/DuskersAPI.Profiles.dll
 ```
 
 Start Duskers and press **F3** at the main menu. Look for **Modded profile**
-and **DuskersAPI 2.0.0**. If F3 does nothing, check the entry point above,
+and **DuskersAPI 2.2.0**. If F3 does nothing, check the entry point above,
 the two DLL paths and `BepInEx/LogOutput.log`.
 
 When upgrading, replace both DLLs even if their dates look old. Check
-for `Loading [DuskersAPI 2.0.0]` in the log. If it still reports an older
+for `Loading [DuskersAPI 2.2.0]` in the log. If it still reports an older
 version, [refresh the plugin cache](https://github.com/ayayrom/DuskersAPI/blob/main/docs/compatibility.md#an-upgrade-still-shows-the-old-version).
 
 ## 3. Try a mod

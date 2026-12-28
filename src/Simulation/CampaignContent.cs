@@ -3,7 +3,7 @@ using System.IO;
 
 namespace DuskersAPI
 {
-    /// <summary>Standard mod equipment and story progress, independent of native saves.
+    /// <summary>Shared equipment, story progress and session cargo.
     /// Only a temporary session profile can accept incoming content.</summary>
     public static class CampaignContent
     {
@@ -41,11 +41,24 @@ namespace DuskersAPI
         public static void RestoreClocks(byte[] clocks, bool persistInventory = false) =>
             Read(clocks, true, persistInventory);
 
-        private static bool Read(byte[] data, bool clocks, bool persist)
+        /// <summary>Refresh the player inventory rebuilt from a fleet snapshot on the session map.
+        /// Keep its current capacity without issuing a gameplay resize action.</summary>
+        public static void RefreshCargo()
+        {
+            RequireSession();
+            Cargo.RefreshFromSnapshot();
+        }
+
+        private static void RequireSession()
         {
             GameThread.Require();
             if (SessionProfile.Current?.IsActive != true)
                 throw new InvalidOperationException("Shared content requires an active temporary profile.");
+        }
+
+        private static bool Read(byte[] data, bool clocks, bool persist)
+        {
+            RequireSession();
             if (data == null || data.Length > MaxBytes) throw new InvalidDataException("Invalid campaign content size.");
             using (var r = new BinaryReader(new MemoryStream(data, false)))
             {

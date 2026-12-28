@@ -11,6 +11,34 @@ public sealed partial class Probe
     private void CheckCargo(LocalPlayer player)
     {
         Check(Cargo.Available && Cargo.Native == player.Inventory && Api.Supports("cargo"), "campaign cargo");
+        int capacity = Cargo.Capacity;
+        if (SessionProfile.Current == null)
+        {
+            bool refused = false;
+            try { CampaignContent.RefreshCargo(); }
+            catch (InvalidOperationException) { refused = true; }
+            Check(refused, "session cargo refresh allowed in a solo campaign");
+        }
+        else
+        {
+            var original = player.Inventory;
+            try
+            {
+                CampaignContent.RefreshCargo();
+                player.Inventory = new Inventory(0, "PLAYER", false);
+                CampaignContent.RefreshCargo();
+                Check(Cargo.Capacity == 0, "prior session limit replaced zero");
+                player.Inventory = new Inventory(capacity, "PLAYER", false);
+                player.Inventory.InitialRefresh();
+                Check(Cargo.Capacity == 0, "zero capacity lost on native reload");
+            }
+            finally
+            {
+                player.Inventory = original;
+                CampaignContent.RefreshCargo();
+            }
+        }
+        Check(Cargo.Capacity == capacity, "cargo refresh changed the live limit");
         int changes = 0, edits = 0;
         using (Cargo.Changed.Subscribe(mod, c =>
         {

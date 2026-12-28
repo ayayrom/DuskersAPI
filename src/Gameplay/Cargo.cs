@@ -120,15 +120,35 @@ namespace DuskersAPI
                 slotsPerCategory < Count(InventoryTypeEnum.ShipUpgrade))
                 return ActionResult.Reject("Remove excess cargo before reducing capacity.");
             resize.Invoke(Native, new object[] { slotsPerCategory });
-            UniverseSaveFile.Save(SpaceKey, slotsPerCategory);
+            SaveCapacity(Native);
             Changed.Raise(new CargoChange(Native));
             return ActionResult.Success;
         });
 
+        private static void SaveCapacity(Inventory inventory)
+        {
+            int slots = inventory.MaxInventorySpace;
+            if (UniverseSaveFile.Get(SpaceKey, -1) != slots) UniverseSaveFile.Save(SpaceKey, slots);
+        }
+
+        private static bool IsPlayerCargo(Inventory inventory) => inventory != null && !GlobalSettings.IsTutorial &&
+            !inventory.IsInstalledInventory && !inventory.isDataGalaxyLevel &&
+            inventory.GroupKey == "PLAYER" && UniverseSaveFile.Instance != null;
+
+        internal static void RefreshFromSnapshot()
+        {
+            var inventory = Native;
+            if (World.IsLoaded || !IsPlayerCargo(inventory) || inventory.MaxInventorySpace < 0)
+                throw new InvalidOperationException("Refresh player cargo on the campaign map.");
+            // InitialRefresh loads the saved limit. Replace the previous fleet's
+            // override first, including when the incoming limit is zero.
+            SaveCapacity(inventory);
+            inventory.InitialRefresh();
+        }
+
         internal static void Restore(Inventory inventory)
         {
-            if (GlobalSettings.IsTutorial || inventory.IsInstalledInventory || inventory.isDataGalaxyLevel ||
-                inventory.GroupKey != "PLAYER" || UniverseSaveFile.Instance == null) return;
+            if (!IsPlayerCargo(inventory)) return;
             int saved = UniverseSaveFile.Get(SpaceKey, -1);
             if (saved < 0) return;
             int drone = 0, ship = 0;

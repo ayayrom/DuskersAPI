@@ -1,8 +1,24 @@
 using System.IO.Compression;
 using System.Security.Cryptography;
+using System.Xml.Linq;
 
 static partial class PackageTests
 {
+    // The package fixtures use 1.2.3, but the published guides must name this build.
+    private static void CheckReleaseGuides(string root)
+    {
+        var project = XDocument.Load(Path.Combine(root, "build", "DuskersAPI.Version.props"));
+        string version = project.Root!.Elements("PropertyGroup").Elements("Version").Single().Value.Trim();
+        string archive = $"`DuskersAPI-{version}.zip`";
+        foreach (var target in ReleaseTarget.All)
+        {
+            string guide = File.ReadAllText(Path.Combine(root, target.Guide));
+            if (!guide.Contains(archive, StringComparison.Ordinal))
+                throw new InvalidDataException($"{target.Guide} must name {archive}.");
+        }
+        Console.WriteLine($"All platform guides reference {archive}.");
+    }
+
     // Evaluate the props shipped to mod authors with empty placeholder files.
     // No Unity or game binaries are needed in CI.
     private static async Task TestGameLayouts(string scratch, string staging, Func<string[], Task> dotnet)

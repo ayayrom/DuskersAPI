@@ -60,7 +60,6 @@ static async Task Dotnet(params string[] arguments)
     {
         UseShellExecute = false, CreateNoWindow = true, WindowStyle = ProcessWindowStyle.Hidden
     };
-    command.Environment.Remove("DUSKERS_API_PATH");
     foreach (var arg in arguments) command.ArgumentList.Add(arg);
     using var build = Process.Start(command)!;
     await build.WaitForExitAsync();
@@ -111,6 +110,7 @@ static partial class PackageTests
         var scratch = Directory.CreateTempSubdirectory("Duskers package ");
         try
         {
+            CheckReleaseGuides(root);
             await TestDownloads();
             var packages = PackageSet.Create(root, "Local", test: true);
             if (!packages.Select(p => p.Name).SequenceEqual(Package.Names))

@@ -299,7 +299,7 @@ public enum CheckpointParts
 
 ## CampaignContent
 
-Standard mod equipment and story progress, independent of native saves. Only a temporary session profile can accept incoming content.
+Shared equipment, story progress and session cargo. Only a temporary session profile can accept incoming content.
 
 ```csharp
 public static class CampaignContent
@@ -308,6 +308,9 @@ public static class CampaignContent
 
     public static byte[] Capture();
     public static byte[] CaptureClocks();
+    // Refresh the player inventory rebuilt from a fleet snapshot on the session map. Keep its
+    // current capacity without issuing a gameplay resize action.
+    public static void RefreshCargo();
     // Replace the public inventory and story fields without replaying rewards. Returns true when
     // story progress changed. Persist the inventory on host promotion.
     public static bool Restore(byte[] content, bool persistInventory = false);
