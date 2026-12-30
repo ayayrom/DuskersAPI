@@ -62,6 +62,9 @@ public sealed partial class Probe : BaseUnityPlugin
         Api.Ready.Subscribe(mod, version => ready = true);
         Api.SceneChanged.Subscribe(mod, change => scenes++);
         Api.CampaignChanged.Subscribe(mod, change => campaigns++);
+        Api.MissionLoaded.Subscribe(mod, _ => Check(
+            !(bool)AccessTools.Field(typeof(DungeonManager), "isWaitingToCleanupMemory").GetValue(DungeonManager.Instance),
+            "Asset cleanup is still scheduled for the first second of gameplay."));
         mod.Command("apiprobe", "Integration test", "apiprobe", c => commands++);
         if (scenario == "tutorial" || scenario == "campaign-screens") HookScreens();
     }

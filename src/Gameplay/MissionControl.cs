@@ -143,6 +143,14 @@ namespace DuskersAPI
         internal static void Load()
         {
             record = new MissionRecord();
+
+            // Duskers normally scans for unused assets one second after the briefing
+            // closes. Queue the same scan at load time, before the first drone move.
+            var dungeon = DungeonManager.Instance;
+            var pending = AccessTools.Field(typeof(DungeonManager), "isWaitingToCleanupMemory");
+            if (pending?.FieldType == typeof(bool) && (bool)pending.GetValue(dungeon) &&
+                Resources.UnloadUnusedAssets() != null)
+                pending.SetValue(dungeon, false);
         }
 
         internal static void Depart(List<Drone> transported, List<ShipUpgradeInGameObject> upgrades, List<Drone> collected)

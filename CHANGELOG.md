@@ -1,5 +1,15 @@
 # DuskersAPI changelog
 
+## 2.2.2
+
+- Moved the game's unused asset cleanup to mission loading to prevent a
+  brief freeze in the starting room just after the opening log closes.
+
+## 2.2.1
+
+- Fixed queued navigation being dropped while a drone pumps fuel. `gather all`
+  also collects scrap discovered during pumping before the next command runs.
+
 ## 2.2.0
 
 - Added `CampaignContent.RefreshCargo()` so CoopPlay can restore the cargo

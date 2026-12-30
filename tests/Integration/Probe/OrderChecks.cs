@@ -348,4 +348,47 @@ public sealed partial class Probe
             !worker.IsGathering && worker.PendingOrders.Length == 0, "gather queue did not finish " + finishedOrders);
         return true;
     }
+
+    private RoomHandle afterPump;
+    private int priorJump;
+    private bool sawPump, moveRejected;
+
+    private void BeginNativeGather(bool all)
+    {
+        var room = Array.Find(World.Rooms, r => r.Native == fuelSource.roomLocation);
+        var door = Array.Find(room.Doors, d => !d.IsAirlock && !d.IsWelded);
+        afterPump = Array.Find(door.Rooms, r => r.Native != room.Native);
+        Ok(afterPump.Discover(), "reveal navigation target");
+        Ok(door.SetPower(true), "power route from pump");
+        Ok(door.Open(), "open route from pump");
+        PlaceOperator(worker, room, all ? room.Center + Vector3.right * 2 : fuelSource.transform.position);
+        fuelSource.countPropulsionFuel = 1;
+        fuelSource.countJumpFuel = 1;
+        priorFuel = worker.PropulsionFuel;
+        priorJump = worker.JumpFuel;
+        priorScrap = worker.Scrap;
+        sawPump = false;
+        if (all) Terminal.Output.Subscribe(mod, line => moveRejected |= line.Text.Contains("gathering fuel - cannot move"));
+        workStart = Time.time;
+        string command = "gather " + worker.Number + (all ? " all" : "") + "; navigate " + worker.Number + " " + afterPump.Label;
+        Ok(Terminal.Execute(command), command);
+    }
+
+    private bool CheckNativeGather(bool all)
+    {
+        Check(!moveRejected, "queued movement ran during fuel collection");
+        if (worker.IsPumpingFuel && !sawPump)
+        {
+            sawPump = true;
+            Ok(Loot.Place(worker.Room, worker.Room.Center + Vector3.right, out firstPile), "scrap discovered during pumping");
+        }
+        if (worker.IsPumpingFuel) firstPile.Native.Scanned();
+        if (Time.time - workStart < 25 && (worker.Room?.Native != afterPump.Native || worker.MovementState != "Idle"))
+            return false;
+        Check(sawPump && !worker.IsPumpingFuel && !worker.IsGathering && worker.Room?.Native == afterPump.Native &&
+            worker.PropulsionFuel == priorFuel + 1 && worker.JumpFuel == priorJump + 1 &&
+            worker.Scrap == priorScrap + (all ? 1 : 0), "native gather chain failed, all=" + all);
+        Log("native " + (all ? "gather all" : "gather") + " completed before navigation to " + afterPump.Label);
+        return true;
+    }
 }

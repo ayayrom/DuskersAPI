@@ -10,7 +10,7 @@ namespace DuskersAPI
                 typeof(DroneDeathPatch), typeof(DroneDamagePatch), typeof(ArrivalPatch));
             Api.Install(harmony, "drone-upgrades", typeof(DroneUpgradePatch), typeof(DroneSlotPatch));
             Api.Install(harmony, "drone-orders", typeof(DroneHandle.ApproachPatch), typeof(ApproachRoutePatch),
-                typeof(GatheringStopPatch));
+                typeof(GatheringStopPatch), typeof(Gathering.NativeCommand), typeof(Gathering.Finished));
             Api.Install(harmony, "navigation", typeof(DestinationPatch), typeof(EdgeCostPatch),
                 typeof(CollisionPatch), typeof(RouteReplacementPatch));
             Api.Install(harmony, "rooms", typeof(RoomPatch), typeof(RoomFlagPatch));

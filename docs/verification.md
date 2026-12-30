@@ -101,7 +101,7 @@ For the following checks, add **one** option after `--campaign-only`.
 | `--story`, `--records` | Native investigation progress, custom objectives, logs, challenges and scores after reloading |
 | `--screens`, `--views`, `--assets` | Panels, cameras, signal loss, graphics, audio and cleanup |
 | `--drops`, `--abilities` | Sensor and trap teleportation, slot swaps, native upgrade events, revival and active ability restoration |
-| `--orders` | Approaches, interrupted and completed order queues, pumping with two gatherers, scrap collection and restoring a tow |
+| `--orders` | Console navigation after `gather` and `gather all`, scrap discovered while pumping, interrupted and completed order queues, pumping with two gatherers and restoring a tow |
 | `--systems` | Choose one of `--cannon`, `--soder`, `--overload`, `--collector`, `--decontaminate` or `--power`. The last three cover disabled drone rescue, delayed group transport and shared power grids. |
 | `--cooperation` | [Session slots, steering, action vetoes, prompts, simulation suspension and mission recovery](multiplayer.md). A second game loads the same seeded mission in a separate profile and applies the first game's format 1 and format 2 checkpoints. |
 | `--allocations` | [Memory checks](#memory-checks) |

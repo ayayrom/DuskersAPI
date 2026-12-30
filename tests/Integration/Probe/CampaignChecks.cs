@@ -242,8 +242,12 @@ public sealed partial class Probe
                 }
                 if (scenario == "campaign-orders")
                 {
-                    BeginOrders();
-                    phase = 129;
+                    worker = World.FindDroneById(carriers[0]);
+                    fuelSource = Array.Find(World.Rooms, r => r.ItemsOfType<FuelAccess>().Length > 0)
+                        .ItemsOfType<FuelAccess>()[0];
+                    Ok(MissionControl.SetSpeed(2), "gather speed");
+                    BeginNativeGather(true);
+                    phase = 127;
                     break;
                 }
                 if (scenario == "campaign-drops")
@@ -373,6 +377,14 @@ public sealed partial class Probe
                 if (frames < 30) return;
                 Finish("PASS");
                 return;
+            case 128:
+                if (!CheckNativeGather(true)) return;
+                BeginNativeGather(false);
+                break;
+            case 129:
+                if (!CheckNativeGather(false)) return;
+                BeginOrders();
+                break;
             case 130:
                 if (!CheckOrders()) return;
                 break;
