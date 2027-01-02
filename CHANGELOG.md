@@ -1,5 +1,10 @@
 # DuskersAPI changelog
 
+## 2.2.4
+
+- Restored button shortcuts after text prompts. Pressing O now dismisses
+  the warning after a failed lobby join.
+
 ## 2.2.3
 
 - The DuskersAPI ZIP now includes `BepInEx/config/BepInEx.cfg` with the

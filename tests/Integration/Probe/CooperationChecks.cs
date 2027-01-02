@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using DuskersAPI;
 using HarmonyLib;
@@ -20,6 +21,18 @@ public sealed partial class Probe
     private float capturedTimer, capturedHealth;
     private MissionCheckpoint sharedMission;
     private bool receiving;
+
+    [HarmonyPatch(typeof(DialogUI), nameof(DialogUI.DoTestKeyInput))]
+    private static class DialogKey
+    {
+        internal static KeyCode Pressed;
+        private static bool GetKeyDown(KeyCode key) => key == Pressed;
+
+        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) =>
+            Transpilers.MethodReplacer(instructions,
+                AccessTools.Method(typeof(Input), nameof(Input.GetKeyDown), new[] { typeof(KeyCode) }),
+                AccessTools.Method(typeof(DialogKey), nameof(GetKeyDown)));
+    }
 
     private void StartSharedCampaign()
     {
@@ -75,7 +88,23 @@ public sealed partial class Probe
         Check(field.inputType == InputField.InputType.Password && field.characterLimit == 8 &&
             field.onValidateInput("", 0, '!') == '\0' && field.onValidateInput("", 0, 'x') == 'x' &&
             !field.textComponent.text.Contains("secret"), "masked prompt");
-        Answer(ModalWindowResult.OK);
+        using (mod.Patch(typeof(DialogKey)))
+        {
+            var dialog = DialogUI.Instance;
+            var delay = AccessTools.Field(typeof(DialogUI), "delayClose");
+            DialogKey.Pressed = KeyCode.O;
+            dialog.DoTestKeyInput();
+            Check(!(bool)AccessTools.Field(typeof(DialogUI), "hasResult").GetValue(dialog), "O submitted a text prompt");
+            Answer(ModalWindowResult.OK);
+            foreach (var key in new[] { KeyCode.O, KeyCode.Return })
+            {
+                Ok(Dialogs.Warn("Online Play", "Invalid lobby code"), "warning after prompt");
+                DialogKey.Pressed = key;
+                dialog.DoTestKeyInput();
+                delay.SetValue(dialog, 0f);
+                Check(dialog.DoTestKeyInput() && !Dialogs.Visible, key + " did not dismiss the warning");
+            }
+        }
         Check(result?.Input == "secret" && field.inputType == type && field.onValidateInput == filter &&
             field.characterLimit == limit && !field.text.Contains("secret"), "masked text and cleanup");
         result = null;

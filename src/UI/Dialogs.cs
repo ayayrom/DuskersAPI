@@ -65,18 +65,24 @@ namespace DuskersAPI
         typeof(ModalWindowResultDelegate), typeof(int), typeof(string), typeof(DialogUI.Options))]
     internal static class NoticePatch
     {
-        private static bool Prefix(string __0, string __1, ModalWindowType __2, ModalWindowResultDelegate __3)
+        private static bool Prefix(string __0, string __1, ModalWindowType __2, ModalWindowResultDelegate __3,
+            ref bool ___focusOnInput, ref bool ___initialFocusOnInput)
         {
             if (!GameThread.IsCurrent) return true;
-            if (Dialogs.Opening.Count == 0)
+            if (Dialogs.Opening.Count != 0)
             {
-                InputPrompt.Replacing(__3);
-                return true;
+                var request = new DialogRequest(__0, __1, __2, __2 == ModalWindowType.OK && __3 == null);
+                Dialogs.Opening.Raise(request);
+                if (request.Suppressed) return false;
             }
-            var request = new DialogRequest(__0, __1, __2, __2 == ModalWindowType.OK && __3 == null);
-            Dialogs.Opening.Raise(request);
-            if (!request.Suppressed) InputPrompt.Replacing(__3);
-            return !request.Suppressed;
+            InputPrompt.Replacing(__3);
+            // Duskers reuses DialogUI and leaves text focus set, skipping button shortcuts like O.
+            if (__2 != ModalWindowType.OKCancelInput)
+            {
+                ___focusOnInput = false;
+                ___initialFocusOnInput = false;
+            }
+            return true;
         }
     }
 
