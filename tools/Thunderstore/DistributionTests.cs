@@ -4,6 +4,16 @@ using System.Xml.Linq;
 
 static partial class PackageTests
 {
+    private static void CheckEntrypoint(ZipArchive zip, Package package)
+    {
+        if (package.Name is not ("DuskersAPI" or "DuskersLoader")) return;
+        var config = zip.GetEntry("BepInEx/config/BepInEx.cfg")
+            ?? throw new InvalidDataException("Missing BepInEx.cfg in " + package.FileName);
+        using var reader = new StreamReader(config.Open());
+        if (reader.ReadToEnd() != "[Preloader.Entrypoint]\nAssembly = UnityEngine.dll\nType = MonoBehaviour\nMethod = .cctor\n")
+            throw new InvalidDataException("Incorrect BepInEx entry point in " + package.FileName);
+    }
+
     // The package fixtures use 1.2.3, but the published guides must name this build.
     private static void CheckReleaseGuides(string root)
     {
@@ -129,6 +139,7 @@ static partial class PackageTests
             string path = Path.Combine(output, package.FileName);
             package.ReadBack(path, game);
             using var zip = ZipFile.OpenRead(path);
+            CheckEntrypoint(zip, package);
             if (zip.GetEntry(package.Name + ".md") == null || zip.GetEntry("manifest.json") != null ||
                 zip.GetEntry("icon.png") != null || zip.GetEntry("README.md") != null)
                 throw new Exception("Wrong manual ZIP layout: " + package.Name);

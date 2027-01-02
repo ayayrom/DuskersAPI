@@ -73,12 +73,14 @@ internal static class PackageSet
         const string install = "Close Duskers and merge the BepInEx folder into the game directory. ";
         var api = new Package(team, "DuskersAPI", apiVersion.ToString(3),
             "Shared Duskers mod API with automatic save isolation and F3 plugin management.",
-            $"Requires BepInEx {LoaderVersion} for your game executable with the MonoBehaviour entry point. " +
+            $"Requires BepInEx {LoaderVersion} for your game executable. This ZIP sets the MonoBehaviour entry point. " +
+            "If you customized BepInEx.cfg, merge only the [Preloader.Entrypoint] section into your file. " +
             install + "Keep the plugin and patcher from this ZIP together. On startup press F3 to check for " +
             $"DuskersAPI {apiVersion.ToString(3)} and the modded profile.\n\n" +
             "Loading the API writes to Duskers-Modded and disables Steam leaderboard, statistics and achievement writes. " +
             "Install Locator separately to try `whereis 1 2` in a mission.",
             Icon("DuskersAPI"), loaders[0]);
+        api.AddEntrypoint();
         api.Add("BepInEx/plugins/DuskersAPI/DuskersAPI.dll", Plugin("DuskersAPI"));
         api.Add("BepInEx/patchers/DuskersAPI/DuskersAPI.Profiles.dll", test ? "patcher"u8.ToArray() :
             File.ReadAllBytes(patcher));
@@ -135,8 +137,7 @@ internal static class PackageSet
             foreach (var (file, hash, _) in Sources(root))
                 loader.Add("licenses/" + file, Verified(file, File.ReadAllBytes(Path.Combine(cache, file)), hash));
         }
-        loader.Add("BepInEx/config/BepInEx.cfg", Encoding.UTF8.GetBytes(
-            "[Preloader.Entrypoint]\nAssembly = UnityEngine.dll\nType = MonoBehaviour\nMethod = .cctor\n"));
+        loader.AddEntrypoint();
         return loader;
     }
 

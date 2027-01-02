@@ -1,5 +1,11 @@
 # DuskersAPI changelog
 
+## 2.2.3
+
+- The DuskersAPI ZIP now includes `BepInEx/config/BepInEx.cfg` with the
+  `MonoBehaviour` entry point so existing BepInEx installations can load
+  the API without reinstalling the loader.
+
 ## 2.2.2
 
 - Moved the game's unused asset cleanup to mission loading to prevent a

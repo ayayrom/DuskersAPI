@@ -9,6 +9,7 @@ using System.Text.RegularExpressions;
 internal sealed class Package
 {
     internal const string Project = "https://github.com/ayayrom/DuskersAPI";
+    private const string ConfigPath = "BepInEx/config/BepInEx.cfg";
     internal static readonly string[] Names = { "DuskersLoader", "DuskersAPI", "Locator", "HazardWatch", "HoldPosition" };
 
     internal readonly string Name;
@@ -64,6 +65,9 @@ internal sealed class Package
         Add("icon.png", icon);
         Add("README.md", guide);
     }
+
+    internal void AddEntrypoint() => Add(ConfigPath,
+        "[Preloader.Entrypoint]\nAssembly = UnityEngine.dll\nType = MonoBehaviour\nMethod = .cctor\n"u8.ToArray());
 
     internal void Add(string path, byte[] contents)
     {
@@ -131,6 +135,10 @@ internal sealed class Package
                     "run_bepinex.sh" or "libdoorstop.so" or "libdoorstop.dylib"))) continue;
             // Only allow known, byte-checked runtime entries in a new test fixture.
             string target = Path.Combine(game, entry.FullName);
+            // The loader and API both ship the same config. Reject conflicting files as usual.
+            if (entry.FullName == ConfigPath && File.Exists(target) &&
+                File.ReadAllBytes(target).AsSpan().SequenceEqual(actual))
+                continue;
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             using (var file = new FileStream(target, FileMode.CreateNew, FileAccess.Write))
                 file.Write(actual);

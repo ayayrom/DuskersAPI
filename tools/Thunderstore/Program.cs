@@ -122,6 +122,7 @@ static partial class PackageTests
                 string path = Path.Combine(scratch.FullName, package.Name + ".zip");
                 package.ReadBack(path, game);
                 using var zip = ZipFile.OpenRead(path);
+                CheckEntrypoint(zip, package);
                 using var file = zip.GetEntry("manifest.json")!.Open();
                 using var json = JsonDocument.Parse(file);
                 var manifest = json.RootElement;
