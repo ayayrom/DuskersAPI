@@ -8,10 +8,10 @@ patcher, three optional mods, project templates and checksums.
 
 | Game | Archive | Install |
 | --- | --- | --- |
-| Windows `Duskers.exe`, including on 64-bit Windows | `DuskersAPI-2.2.3-Windows-x86.zip` | [Windows](../INSTALL.md) |
-| Native Linux, including native play on Steam Deck | `DuskersAPI-2.2.3-Linux.zip` | [Choose the x64 or x86 loader](install-linux.md) |
-| `Duskers_mac.app` | `DuskersAPI-2.2.3-macOS.zip` | [macOS](install-macos.md) |
-| Windows `Duskers.exe` on Linux or Steam Deck | `DuskersAPI-2.2.3-Proton-SteamDeck.zip` | [Proton](install-proton.md) |
+| Windows `Duskers.exe`, including on 64-bit Windows | `DuskersAPI-2.2.4-Windows-x86.zip` | [Windows](../INSTALL.md) |
+| Native Linux, including native play on Steam Deck | `DuskersAPI-2.2.4-Linux.zip` | [Choose the x64 or x86 loader](install-linux.md) |
+| `Duskers_mac.app` | `DuskersAPI-2.2.4-macOS.zip` | [macOS](install-macos.md) |
+| Windows `Duskers.exe` on Linux or Steam Deck | `DuskersAPI-2.2.4-Proton-SteamDeck.zip` | [Proton](install-proton.md) |
 
 Manual Windows installation has been tested in the game. Other platforms
 and mod-manager installs still need live verification.
@@ -48,7 +48,7 @@ executable or app bundle. Run this from the repository root.
 dotnet run --project tools/Thunderstore -c Release -- --release-all
 ```
 
-Find the four archives and `SHA256SUMS.txt` in `bin/Release/Platforms/2.2.3/`.
+Find the four archives and `SHA256SUMS.txt` in `bin/Release/Platforms/2.2.4/`.
 The tool builds the AnyCPU assemblies once, checks their architecture and
 packages the same DLLs with each [official native loader](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6).
 It checks the downloaded archives against [pinned hashes](../tools/Thunderstore/ReleaseTarget.cs)
@@ -88,14 +88,14 @@ into `obj/package-sources`. Later builds verify the cached files. The release
 build checks the [API contract](compatibility.md#verify-an-api-change) and
 builds the examples against the DLL it packages.
 
-Look in `bin/Release/Distribution/2.2.3/`.
+Look in `bin/Release/Distribution/2.2.4/`.
 
 | Files | Who needs them |
 | --- | --- |
 | `DuskersLoader-5.4.23.6-win-x86.zip` | Players with a clean Windows installation |
-| `DuskersAPI-2.2.3.zip` | Everyone using API mods. Includes the profile patcher. |
+| `DuskersAPI-2.2.4.zip` | Everyone using API mods. Includes the profile patcher. |
 | `Locator-1.0.0.zip`, `HazardWatch-1.0.0.zip`, `HoldPosition-1.0.0.zip` | Players who want to [try an example](../INSTALL.md#3-try-a-mod) |
-| `DuskersAPI.Templates.2.2.3.nupkg` | Authors who want to [start a plugin](starters.md#generate-a-project) |
+| `DuskersAPI.Templates.2.2.4.nupkg` | Authors who want to [start a plugin](starters.md#generate-a-project) |
 | `INSTALL.md`, `CHANGELOG.md`, `SHA256SUMS.txt` | Installation steps, changes and checksums for the eight other files |
 
 To check a download, compare the hash from the following command with
@@ -103,7 +103,7 @@ the line for the same filename in `SHA256SUMS.txt`. Run it in the folder
 containing the ZIP.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\DuskersAPI-2.2.3.zip
+Get-FileHash -Algorithm SHA256 .\DuskersAPI-2.2.4.zip
 ```
 
 ## Build local Thunderstore packages
